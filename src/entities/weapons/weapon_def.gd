@@ -15,8 +15,7 @@ class_name WeaponDef
 ## Maximum deviation of a shot from the aim direction, to either side.
 @export_range(0.0, 45.0, 0.1, "suffix:°") var spread_degrees: float = 0.0
 @export_range(1, 20) var pellets: int = 1
-## How pellets are spread: random, or evenly fanned (a new pattern also needs
-## a case in WeaponRules.shot_offsets).
+## Random or evenly fanned. New patterns go in WeaponRules.shot_offsets.
 @export_enum("random", "even") var fire_pattern: String = "random"
 
 @export_group("Damage")
@@ -50,6 +49,11 @@ class_name WeaponDef
 ## Landed hits before the blade breaks and is gone (0 = never breaks). Misses
 ## don't count. The HUD shows the hits left. With Dual Wield each blade has its own.
 @export_range(0, 50) var durability: int = 0
+
+@export_group("Map")
+## Only one weapon spot per map may hold this weapon (the katana has its own
+## room). The map checks and tests enforce it.
+@export var one_location: bool = false
 
 @export_group("Visuals")
 ## Scene with a WeaponView root (sprite, animations, muzzle marker).

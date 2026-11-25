@@ -12,7 +12,7 @@ const PAUSE_MENU_SCENE := preload("res://src/ui/menus/pause_menu.tscn")
 const PLAYER_ROW_SCENE := preload("res://src/ui/library/lobby_player_row.tscn")
 const MAIN_MENU_SCENE := "res://src/ui/menus/main.tscn"
 const DEBUG_MAP := "res://src/scenes/debug.tscn"
-## Dropdown entries: [setting value, label, description (also the tooltip)].
+## [value, label, tooltip]
 const GAME_TYPES := [
 	[GameManager.GAME_TYPE_DEATHMATCH, "Deathmatch",
 		"Everyone for themselves. Players are ranked by damage dealt."],
@@ -306,10 +306,12 @@ func close_menu_overlay() -> void:
 	if not is_instance_valid(_active_map):
 		show()
 
+## Every peer builds the map from the same `layout_seed`.
 @rpc("authority", "call_local", "reliable")
-func start_game(map_path: String) -> void:
+func start_game(map_path: String, layout_seed: int = 0) -> void:
 	close_menu_overlay()
 	_free_active_map()
+	GameManager.map_seed = layout_seed
 	
 	_active_map = load(map_path).instantiate()
 	get_tree().root.add_child(_active_map)
@@ -385,7 +387,7 @@ func _reset_lobby_for_new_match() -> void:
 func _on_start_pressed() -> void:
 	if multiplayer.is_server():
 		_broadcast_settings()
-		start_game.rpc(GameManager.get_map())
+		start_game.rpc(GameManager.get_map(), randi())
 
 func _on_ready_pressed() -> void:
 	var player_id = multiplayer.get_unique_id()

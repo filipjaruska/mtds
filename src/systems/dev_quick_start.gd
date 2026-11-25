@@ -12,7 +12,7 @@ class_name DevQuickStart
 const DEV_PORT := 18080
 const DEBUG_MAP := "res://src/scenes/debug.tscn"
 const LOBBY_SCENE := "res://src/ui/menus/lobby.tscn"
-## Wait this long after the last join before (re)starting the match.
+## Wait after the last join before (re)starting.
 const SETTLE_SECONDS := 2.5
 ## A dev match runs for an hour instead of the usual five minutes.
 const MATCH_SECONDS := 3600.0
@@ -74,4 +74,4 @@ func _start_debug_match() -> void:
 	GameManager.set_map(DEBUG_MAP)
 	print("[dev] starting the debug match with %d player(s)" % GameManager.get_player_count())
 	lobby._broadcast_settings()
-	lobby.start_game.rpc(DEBUG_MAP)
+	lobby.start_game.rpc(DEBUG_MAP, randi())

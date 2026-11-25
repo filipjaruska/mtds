@@ -19,7 +19,7 @@ enum GameState {
 const GAME_TYPE_DEATHMATCH := "deathmatch"
 const GAME_TYPE_TEAMS := "teams"
 
-const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
+const RULES: GameRules = preload("res://src/game_rules.tres")
 ## Players per match, host included. Maps need this many spawn points.
 var MAX_PLAYERS: int = RULES.max_players
 
@@ -31,6 +31,8 @@ var game_settings: Dictionary = {
 	"match_duration_seconds": RULES.match_seconds
 }
 
+## Map layout seed, same on every peer.
+var map_seed: int = 0
 var match_time_remaining: float = 0.0
 ## A single-player tutorial session (TutorialLauncher); cleared on return to menu.
 var tutorial_mode := false
@@ -186,7 +188,7 @@ func _ensure_player_stats(player_id: int) -> void:
 			"damage_dealt": 0.0,
 		}
 
-## Host only: called by HealthComponent when damage is applied.
+## Host only.
 func record_damage(attacker_id: int, amount: float) -> void:
 	if not multiplayer.is_server() or amount <= 0.0:
 		return
