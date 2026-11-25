@@ -17,13 +17,12 @@ func _ready() -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	GameManager.tutorial_mode = true
 	GameManager.set_game_type(GameManager.GAME_TYPE_DEATHMATCH)
-	GameManager.set_card_rules(GameManager.CARD_RULES_STANDARD)
 	GameManager.set_map(TUTORIAL_MAP)
 	GameManager.game_settings["match_duration_seconds"] = 36000.0
 	if GameManager.local_player_name.is_empty():
 		GameManager.local_player_name = "Player"
 	get_tree().change_scene_to_file(LOBBY_SCENE)
-	# Wait for the lobby to set itself up, then go straight into the map.
+	# give the lobby a few frames to set up
 	for i in range(3):
 		await get_tree().process_frame
 	var lobby := get_tree().get_first_node_in_group("Lobby")

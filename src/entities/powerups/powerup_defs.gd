@@ -1,7 +1,6 @@
 extends RefCounted
 class_name PowerupDefs
-## Registry of every PowerupDef in DEFS_DIR, keyed by id. Ids are what goes over
-## the network and what poker mode features.
+## Every PowerupDef in DEFS_DIR by id. Only ids are sent over the network.
 
 const DEFS_DIR := "res://src/entities/powerups/defs/"
 
@@ -16,7 +15,7 @@ static func has(id: StringName) -> bool:
 	_ensure_loaded()
 	return _by_id.has(id)
 
-## All ids in a stable (alphabetical) order, identical on every peer.
+## Sorted, so every peer has the same order.
 static func ids() -> Array[StringName]:
 	_ensure_loaded()
 	return _ids

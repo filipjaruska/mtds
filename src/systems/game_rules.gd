@@ -1,13 +1,8 @@
 extends Resource
 class_name GameRules
-## The game's tuning numbers in one place. The values are in
-## res://src/game_rules.tres: open it in Godot and change them in the inspector.
-## They are read when the game starts, so restart the game after a change.
-##
-## Weapon and card numbers are not here: they live in each weapon and card file
-## (src/entities/weapons/defs, src/entities/powerups/defs). Neither are the
-## camera zoom levels and how far ahead it looks: every weapon's range is
-## measured against those, so they stay fixed in ViewRules.
+## Tuning numbers. Edit src/game_rules.tres in the inspector and restart the game.
+## Weapons and cards have their own files. Camera zoom is fixed in ViewRules
+## because weapon ranges depend on it.
 
 @export_group("Match")
 ## Length of a match.
@@ -48,12 +43,6 @@ class_name GameRules
 @export_range(0.0, 2.0, 0.05, "suffix:s") var switch_cooldown_seconds: float = 0.3
 ## Minimum time between dropping weapons.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var drop_cooldown_seconds: float = 1.0
-
-@export_group("Poker")
-## Time between board cards (the board has 4).
-@export_range(1.0, 60.0, 0.5, "suffix:s") var poker_reveal_seconds: float = 15.0
-## A new board is dealt this often. Keep it at 4 x the reveal time or more.
-@export_range(4.0, 300.0, 1.0, "suffix:s") var poker_round_seconds: float = 60.0
 
 @export_group("Chat")
 ## Longest message, in characters.

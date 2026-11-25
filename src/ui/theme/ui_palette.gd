@@ -1,14 +1,8 @@
 extends RefCounted
 class_name UiPalette
-## The look of the whole UI lives in one file: src/ui/theme/main_theme.tres.
-## Open it in Godot (double-click it in the FileSystem dock) to change it in
-## the Theme editor. Every UI scene uses it: buttons, panels, the label styles
-## (TitleLabel, CaptionLabel, HudValueLabel, ...) and so on.
-##
-## UI drawn in code (bars, tints, floating numbers) takes its colours from the
-## theme's "Palette" type, read here. Change them in the Theme editor too.
-## Note: a colour in Palette is not linked to the panels and buttons; those
-## have their own colours in their styles.
+## The UI look is all in src/ui/theme/main_theme.tres (open it in the Theme editor).
+## Colors for UI drawn in code come from the theme's "Palette" type. Panels and
+## buttons have their own colors in their styles.
 
 const THEME_PATH := "res://src/ui/theme/main_theme.tres"
 
@@ -37,7 +31,7 @@ static var GOOD: Color
 static var WARN: Color
 static var BAD: Color
 static var INFO: Color
-static var GOLD: Color # strong poker hands
+static var GOLD: Color
 
 static func _static_init() -> void:
 	var theme: Theme = load(THEME_PATH)

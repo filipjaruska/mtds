@@ -1,15 +1,6 @@
 extends Control
 class_name PowerupHandUI
-## The player's powerup cards as a fanned hand at the bottom centre.
-## This node sits at the bottom-centre of the screen; HandLayout gives every
-## slot its place. Each update is compared with the previous inventory
-## (HandLayout.diff) to decide what to animate:
-##   collected  card rises into its slot
-##   merged     (shuffle) a copy flies from the source slot onto the pile, which thunks
-##   played     a copy lifts, grows and fades upwards (Poker shows the hand, e.g. "FLUSH x3")
-##   cleared    (death) the card drops away
-## Holding details spreads the fan into a flat row with descriptions; holding
-## shuffle makes the cards jiggle, lifts the picked card and lights up matches.
+## The fanned card hand. Diffs each update (HandLayout.diff) to pick animations.
 
 const SLOT_COUNT := 4
 const MOVE_DURATION := 0.18
@@ -17,7 +8,7 @@ const GAMEPAD_HOTKEYS := ["←", "↑", "→", "↓"]
 
 var _views: Array[CardView] = []
 var _targets: Array[StringName] = []
-var _inventory: Array = [] # [{def, count}] as last shown
+var _inventory: Array = [] # as last shown
 var _selected := -1
 var _played_slot := -1
 var _expanded := false
@@ -35,12 +26,12 @@ func _ready() -> void:
 		_targets.append(&"")
 		_inventory.append({"def": &"", "count": 0})
 		_place(i, &"normal", false)
-	move_child(_hint, -1) # above the cards
+	move_child(_hint, -1)
 
 func _process(delta: float) -> void:
 	_time += delta
 	_expanded = InputManager.is_powerup_details_held()
-	_shuffle_held = GameManager.is_shuffle_mode() and InputManager.is_powerup_shuffle_held() and not _expanded
+	_shuffle_held = InputManager.is_powerup_shuffle_held() and not _expanded
 	var selected_def: StringName = _inventory[_selected].def if _selected >= 0 else &""
 	for i in range(SLOT_COUNT):
 		var view := _views[i]
@@ -59,8 +50,7 @@ func _process(delta: float) -> void:
 	_hint.visible = _shuffle_held
 	_hint.text = "Merge"
 
-## `inventory` is PowerupManager.get_inventory_display_data():
-## one {card: PowerupDef or null, count, selected, hole, hand} per slot.
+## From PowerupManager.get_inventory_display_data().
 func update_inventory(inventory: Array) -> void:
 	var next: Array = []
 	_selected = -1
@@ -77,7 +67,7 @@ func update_inventory(inventory: Array) -> void:
 		old_textures.append(view.art_texture())
 	for i in range(SLOT_COUNT):
 		var entry: Dictionary = inventory[i] if i < inventory.size() else {}
-		_views[i].set_card(entry.get("card", null), int(entry.get("count", 0)), int(entry.get("hole", -1)), entry.get("hand", {}))
+		_views[i].set_card(entry.get("card", null), int(entry.get("count", 0)))
 	_inventory = next
 	for change in changes:
 		match change.kind:
@@ -89,8 +79,7 @@ func update_inventory(inventory: Array) -> void:
 			&"cleared":
 				_views[change.slot].animate_clear(old_textures[change.slot])
 
-## The player used the card in `slot`. Call before update_inventory() so the
-## card is still in the hand when its copy takes off.
+## Call before update_inventory().
 func play_card(slot: int) -> void:
 	if slot < 0 or slot >= SLOT_COUNT or _views[slot].is_empty():
 		return
@@ -104,10 +93,7 @@ func play_card(slot: int) -> void:
 	tween.tween_property(ghost, "scale", Vector2(1.7, 1.7), 0.5)
 	tween.tween_property(ghost, "modulate:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(ghost.queue_free)
-	if not view.hand.is_empty():
-		var label := "%s x%d" % [String(view.hand.name).to_upper(), view.strength()]
-		_burst_text(label, rise + Vector2(HandLayout.CARD_SIZE.x * 0.5, HandLayout.CARD_SIZE.y * 0.4), CardView.strength_color(view.strength()))
-	elif view.count > 1:
+	if view.count > 1:
 		_burst_text("x%d" % view.count, rise + Vector2(HandLayout.CARD_SIZE.x * 0.5, HandLayout.CARD_SIZE.y * 0.4), UiPalette.ACCENT)
 
 ## Kept for callers of the old inventory UI.
@@ -134,7 +120,7 @@ func _place(index: int, state: StringName, animate: bool) -> void:
 	tween.tween_property(view, "rotation", t.rotation, MOVE_DURATION)
 	tween.tween_property(view, "scale", Vector2.ONE * t.scale, MOVE_DURATION)
 
-## A loose copy of a card, placed exactly over `over`, for flying animations.
+## A copy of a card for flying animations.
 func _ghost(texture: Texture2D, over: Control) -> TextureRect:
 	var ghost := TextureRect.new()
 	ghost.texture = texture
@@ -156,7 +142,6 @@ func _fly_ghost(texture: Texture2D, from_slot: int, to_slot: int) -> void:
 	var ghost := _ghost(texture, _views[from_slot])
 	var target := _views[to_slot]
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	# Arc over the hand: up first, then down onto the pile.
 	var mid := (ghost.position + target.position) * 0.5 + Vector2(0, -60)
 	tween.tween_property(ghost, "position", mid, 0.1).set_ease(Tween.EASE_OUT)
 	tween.tween_property(ghost, "rotation", target.rotation, 0.2)

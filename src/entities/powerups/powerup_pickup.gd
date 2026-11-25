@@ -1,9 +1,6 @@
 extends Node2D
 class_name PowerupPickup
-## A powerup card lying on the map. Like weapon pickups, the host decides who
-## gets it: the first valid request wins, later ones are ignored.
-## Its look is powerup_pickup.tscn: the card (Sprite2D), a rarity-coloured
-## copy behind it (GlowEffect) and the pickup prompt (Label).
+## A card on the ground. The host gives it to the first valid request.
 
 const PICKUP_RANGE := 80.0
 
@@ -78,19 +75,18 @@ func _request_pickup() -> void:
 	if player == null or player.global_position.distance_to(global_position) > PICKUP_RANGE:
 		return
 	_taken = true
-	# Under Poker the card comes with a playing card dealt by the host.
-	_grant.rpc_id(sender, GameManager.poker_deal_hole())
+	_grant.rpc_id(sender)
 	despawn.rpc()
 
 ## Host -> collecting player.
 @rpc("any_peer", "call_local", "reliable")
-func _grant(hole: int) -> void:
+func _grant() -> void:
 	if multiplayer.get_remote_sender_id() != 1 or powerup_def == null:
 		return
 	var player := _find_player(multiplayer.get_unique_id())
 	var powerup_manager: PowerupManager = player.get_node_or_null("PowerupManager") if player else null
 	if powerup_manager:
-		powerup_manager.add_to_inventory(powerup_def.id, hole)
+		powerup_manager.add_to_inventory(powerup_def.id)
 
 @rpc("authority", "call_local", "reliable")
 func despawn() -> void:
@@ -134,7 +130,6 @@ func _on_body_exited(body: Node) -> void:
 		label.visible = false
 	create_tween().tween_property(self, "scale", Vector2(1.0, 1.0), 0.2)
 
-## A card pickup at `spawn_position` (from powerup_pickup.tscn).
 static func create_pickup(def: PowerupDef, spawn_position: Vector2) -> PowerupPickup:
 	var pickup: PowerupPickup = load(SCENE).instantiate()
 	pickup.position = spawn_position
