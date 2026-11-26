@@ -12,11 +12,11 @@ class_name EventSpec
 @export var icon: Texture2D
 @export_group("When")
 ## First one starts somewhere between these two times.
-@export_range(0.0, 1800.0, 5.0, "suffix:s") var first_after_min: float = 60.0
-@export_range(0.0, 1800.0, 5.0, "suffix:s") var first_after_max: float = 120.0
-## Then another one this often (the time counts from when the last one started).
-@export_range(5.0, 1800.0, 5.0, "suffix:s") var every_min: float = 120.0
-@export_range(5.0, 1800.0, 5.0, "suffix:s") var every_max: float = 180.0
+@export_range(0.0, 1800.0, 1.0, "suffix:s") var first_after_min: float = 60.0
+@export_range(0.0, 1800.0, 1.0, "suffix:s") var first_after_max: float = 120.0
+## Time between them, counted from when the last one started.
+@export_range(1.0, 1800.0, 1.0, "suffix:s") var every_min: float = 120.0
+@export_range(1.0, 1800.0, 1.0, "suffix:s") var every_max: float = 180.0
 ## Chance it happens when its time comes.
 @export_range(0.0, 1.0, 0.05) var chance: float = 1.0
 ## How many may run at once.
