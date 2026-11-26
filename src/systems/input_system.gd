@@ -1,10 +1,6 @@
 extends Node
-## The manager automatically detects the current input device and provides
-## device-agnostic methods for all game actions.
-##
-## Buttons and triggers are read through the InputMap (see project.godot), so
-## both keyboard/mouse and gamepad bindings live in one place and "just pressed"
-## semantics are the same for every device. Only analog sticks are read directly.
+## InputManager (autoload): game actions for keyboard/mouse and gamepad.
+## Switches device to whatever was used last.
 
 signal input_device_changed(device: String)
 
@@ -14,19 +10,18 @@ enum InputDevice {
 }
 
 var current_device: InputDevice = InputDevice.KEYBOARD_MOUSE
-## Set by PauseMenu while the in-match Esc menu is open.
 var menu_open := false
+## Shady Fella's card choice is open: no shooting or card keys, moving is fine.
+var choosing_card := false
 var last_movement_input := Vector2.ZERO
 var last_aim_direction := Vector2.RIGHT
 
 const INPUT_THRESHOLD: float = 0.5
-const AIM_DEADZONE: float = 0.2 # for gamepad
+const AIM_DEADZONE: float = 0.2
 const MOVEMENT_DEADZONE: float = 0.1
 
-## The gamepad that most recently produced input; sticks are read from it.
 var _joy_device: int = 0
 
-## Switch the active device based on whichever device actually produced input.
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton:
 		_joy_device = event.device
@@ -46,7 +41,6 @@ func _set_device(device: InputDevice) -> void:
 	current_device = device
 	input_device_changed.emit("gamepad" if device == InputDevice.GAMEPAD else "keyboard_mouse")
 
-## Movement input: full length on keys, analog length on a stick (with deadzone).
 func get_movement_vector() -> Vector2:
 	if _muted():
 		return Vector2.ZERO
@@ -79,7 +73,7 @@ func is_dash_pressed() -> bool:
 	return not _muted() and Input.is_action_just_pressed("dash")
 
 func is_shoot_pressed() -> bool:
-	return not _muted() and Input.is_action_pressed("shoot")
+	return not _muted() and not choosing_card and Input.is_action_pressed("shoot")
 
 func is_reload_pressed() -> bool:
 	return not _muted() and Input.is_action_just_pressed("reload")
@@ -112,7 +106,7 @@ func is_scoreboard_held() -> bool:
 	return not _muted() and Input.is_action_pressed("scoreboard")
 
 func get_powerup_slot_use_index() -> int:
-	if _muted():
+	if _muted() or choosing_card:
 		return -1
 	if Input.is_action_just_pressed("powerup_slot_1"):
 		return 0
@@ -130,9 +124,8 @@ func get_global_mouse_position() -> Vector2:
 		var camera = viewport.get_camera_2d()
 		if camera:
 			return camera.get_global_mouse_position()
-	return get_viewport().get_mouse_position() # no camera (menus)
+	return get_viewport().get_mouse_position()
 
-## Aim direction: towards the mouse cursor, or the right stick on a gamepad.
 func get_aim_direction(player_position: Vector2) -> Vector2:
 	if current_device == InputDevice.KEYBOARD_MOUSE:
 		var mouse_pos = get_global_mouse_position()
@@ -156,7 +149,6 @@ func get_aim_direction(player_position: Vector2) -> Vector2:
 
 		return last_aim_direction
 
-## Gameplay input is muted while typing a chat message or with the Esc menu
-## open (aim still follows the mouse).
+## Muted while chatting or in the Esc menu.
 func _muted() -> bool:
 	return ChatManager.is_typing or menu_open

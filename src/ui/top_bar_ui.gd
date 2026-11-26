@@ -1,18 +1,12 @@
 extends Control
 class_name TopBarUI
-## The bar at the top of the screen (match only): a mini icon per player either
-## side of the clock, with a thin HP bar, greyed out while dead, and your own
-## icon outlined. Team matches put Red left and Blue right (ChatRules.bar_sides).
-## Chat messages also appear under the sender's icon, growing away from the
-## clock so they never cover it or the strip under it. When several players on
-## one side talk at once their bubbles stack into rows instead of overlapping.
-## This node sits at the top-centre of the screen; only the local player's copy runs.
+## Player icons on either side of the clock, with chat bubbles under them.
+## Team matches put Red left, Blue right.
 
 const SLOT_SCENE := preload("res://src/ui/library/top_bar_slot.tscn")
 const SLOT := TopBarSlot.SIZE
 const GAP := 6.0
-## Distance from the screen centre to the nearest icon: clears the clock pill
-## and the strip under it.
+## Gap from the centre, clears the clock and event strip.
 const START := 96.0
 const TOP := 8.0
 const BUBBLE_GAP := 4.0
