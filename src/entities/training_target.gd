@@ -1,11 +1,7 @@
 extends StaticBody2D
 class_name TrainingTarget
-## A practice target for the tutorial and the debug arena. Solid like a wall
-## (shots and players stop at it); every hit shows the damage dealt, and when
-## its HP runs out it pops and comes back. Like everything else the host
-## decides the hits (CombatServer calls take_hit) and every peer sees them.
-## Its look is training_target.tscn ("Rings" is what flashes and pops); place
-## it on a map by instancing that scene. HP and respawn time: game_rules.tres.
+## Practice target: shows damage numbers, pops and respawns. Instance
+## training_target.tscn. HP and respawn time are in game_rules.tres.
 
 const RADIUS := 22.0
 const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
@@ -19,9 +15,13 @@ func _ready() -> void:
 	collision_layer = CombatServer.WALL_LAYER
 	collision_mask = 0
 	add_to_group("training_target")
+	add_to_group(CombatServer.SHOOTABLE)
 
-## Host only: a shot or swing hit this target.
-func take_hit(amount: float) -> void:
+func is_hittable() -> bool:
+	return hp > 0.0
+
+## Host only.
+func take_hit(amount: float, _shooter_id: int = 0) -> void:
 	if not multiplayer.is_server() or hp <= 0.0:
 		return
 	hp = maxf(hp - amount, 0.0)

@@ -1,11 +1,7 @@
 extends Node2D
 class_name WeaponHolder
-## Imperative shell around the pure LoadoutRules / WeaponRules.
-##
-## On the owning peer it reads input, asks the rules for the next loadout and
-## turns the result into side effects (views, shots, events, network sync).
-## Other peers only mirror the loadout they receive and play effects.
-## No gameplay decisions are made here; they live in the rules.
+## Runs LoadoutRules / WeaponRules. The owner reads input and applies the
+## results (views, shots, sync); other peers mirror the loadout.
 
 const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
 var SWITCH_COOLDOWN_MSEC: int = int(RULES.switch_cooldown_seconds * 1000.0)
@@ -92,8 +88,8 @@ func _handle_fire_input(now: int) -> void:
 	var primary := LoadoutRules.active(loadout)
 	if primary.is_empty() or LoadoutRules.any_bursting(loadout):
 		return
-
-	if InputManager.is_shoot_pressed():
+	# Calm zone: reloading is fine, shooting isn't.
+	if InputManager.is_shoot_pressed() and not PeaceZone.covers(player):
 		if not _stats_for(primary).melee and _try_start_burst(now):
 			return
 		if LoadoutRules.is_dual(loadout) and _stats_for(primary).melee:
@@ -152,7 +148,6 @@ func _try_start_burst(now: int) -> bool:
 	_tick_hands(now) # fire the first burst shot this frame
 	return true
 
-## Turns a rules result into side effects.
 func _apply_result(hand: StringName, result: Dictionary, stats: Dictionary) -> void:
 	if not result.shots.is_empty():
 		_fire_shots(hand, result.shots, stats)
@@ -340,7 +335,6 @@ func has_weapon(def_id: StringName) -> bool:
 func is_dual_wield_active() -> bool:
 	return LoadoutRules.is_dual(loadout)
 
-## Drops one random non-default weapon and resets to the default loadout.
 func reset_on_death() -> void:
 	if not is_multiplayer_authority():
 		return

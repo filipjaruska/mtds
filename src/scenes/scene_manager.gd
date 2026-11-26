@@ -48,6 +48,7 @@ var _room_of := {}
 ## Room -> how far it moved, in tiles.
 var _built_offsets := {}
 var _dropped_pickup_count: int = 0
+var _dropped_card_count: int = 0
 
 func _ready():
 	if Engine.is_editor_hint():
@@ -113,6 +114,22 @@ func request_weapon_drop(def_id: StringName, pos: Vector2) -> void:
 		pos = player.global_position
 	_dropped_pickup_count += 1
 	_spawn_weapon_pickup.rpc(def_id, pos, "DroppedWeapon_%d" % _dropped_pickup_count)
+
+## Host only.
+func spawn_card_pickup(def_id: StringName, pos: Vector2) -> void:
+	if not multiplayer.is_server() or PowerupDefs.get_def(def_id) == null:
+		return
+	_dropped_card_count += 1
+	_spawn_card_pickup.rpc(def_id, pos, "DroppedCard_%d" % _dropped_card_count)
+
+@rpc("authority", "call_local", "reliable")
+func _spawn_card_pickup(def_id: StringName, pos: Vector2, node_name: String) -> void:
+	var def := PowerupDefs.get_def(def_id)
+	if def == null or has_node(node_name):
+		return
+	var pickup := PowerupPickup.create_pickup(def, pos)
+	pickup.name = node_name
+	add_child(pickup)
 
 ## Same name on every peer so RPCs resolve; parented to the map so they go with it.
 @rpc("authority", "call_local", "reliable")
@@ -408,7 +425,7 @@ func _map_point(node: Node2D) -> Vector2:
 	return pos
 
 func _spawns_needed() -> int:
-	# In the editor GameRules' script is not running; read the value as plain data.
+	# GameRules' script doesn't run in the editor; read it as plain data.
 	var max_players = RULES.get("max_players")
 	return spawn_points_needed if spawn_points_needed > 0 else (int(max_players) if max_players != null else 8)
 

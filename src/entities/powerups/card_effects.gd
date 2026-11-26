@@ -37,8 +37,7 @@ func _on_powerups_changed(active: Array) -> void:
 func get_shield() -> RiotShield:
 	return _shield if is_instance_valid(_shield) else null
 
-## A fresh shield per activation; a shattered one stays gone until the card is
-## played again.
+## A shattered shield stays gone until the card is played again.
 func _update_shield(active: Array) -> void:
 	var entry := PowerupRules.entry_with_ability(active, &"riot_shield")
 	if entry.is_empty():
@@ -82,6 +81,8 @@ func request_charge_hit(target_id: int) -> void:
 	var target_health: HealthComponent = target.get_health_component()
 	var my_health: HealthComponent = player.get_health_component()
 	if target_health == null or target_health.is_dead or my_health.is_dead:
+		return
+	if PeaceZone.covers(player) or PeaceZone.covers(target):
 		return
 	if target.global_position.distance_to(player.global_position) > CHARGE_RANGE:
 		return

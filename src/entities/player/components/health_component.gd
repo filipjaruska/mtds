@@ -3,7 +3,7 @@ class_name HealthComponent
 ## Host-owned health: the host applies damage, regen, deaths and respawns,
 ## and every peer gets the result through the RPCs below.
 
-const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
+const RULES: GameRules = preload("res://src/game_rules.tres")
 var RESPAWN_DELAY: float = RULES.respawn_seconds
 
 @onready var heal_timer: Timer = $HealthRegenTimer
@@ -65,6 +65,8 @@ func _recompute_max_health() -> void:
 func apply_damage(amount: float, penetration: float, attacker_id: int) -> void:
 	if not _is_host() or is_dead or Time.get_ticks_msec() < invulnerable_until:
 		return
+	if attacker_id > 0 and PeaceZone.covers(get_parent()):
+		return # players cannot hurt anyone in a no-fighting zone (events still can)
 	var final_damage := DamageRules.final_damage(amount, penetration, _damage_resistance())
 	if final_damage <= 0.0:
 		return
