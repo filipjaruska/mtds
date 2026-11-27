@@ -3,7 +3,7 @@ class_name WeaponHolder
 ## Runs LoadoutRules / WeaponRules. The owner reads input and applies the
 ## results (views, shots, sync); other peers mirror the loadout.
 
-const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
+const RULES: GameRules = preload("res://src/game_rules.tres")
 var SWITCH_COOLDOWN_MSEC: int = int(RULES.switch_cooldown_seconds * 1000.0)
 var DROP_COOLDOWN_MSEC: int = int(RULES.drop_cooldown_seconds * 1000.0)
 const DUAL_WIELD_VERTICAL_SPACING := 18.0
@@ -90,6 +90,8 @@ func _handle_fire_input(now: int) -> void:
 		return
 	# Calm zone: reloading is fine, shooting isn't.
 	if InputManager.is_shoot_pressed() and not PeaceZone.covers(player):
+		if not _can_pay(_stats_for(primary)):
+			return
 		if not _stats_for(primary).melee and _try_start_burst(now):
 			return
 		if LoadoutRules.is_dual(loadout) and _stats_for(primary).melee:
@@ -116,6 +118,14 @@ func _handle_fire_input(now: int) -> void:
 			loadout = LoadoutRules.with_active_state(loadout, result.state)
 			_apply_result(&"primary", result, stats)
 
+## Health-cost weapons need more health than the price.
+func _can_pay(stats: Dictionary) -> bool:
+	var cost: float = stats.get("health_cost", 0.0)
+	if cost <= 0.0:
+		return true
+	var health: HealthComponent = player.get_health_component()
+	return health != null and health.current_health > cost
+
 ## Dual blades strike together (one swing each), so a double kill is possible.
 func _swing_both_blades(now: int) -> void:
 	for hand in _hands():
@@ -135,7 +145,7 @@ func _try_start_burst(now: int) -> bool:
 	var ready_hands: Array[StringName] = []
 	for hand in _hands():
 		var state := LoadoutRules.hand_state(loadout, hand)
-		if state.ammo > 0 and WeaponRules.is_idle(state, now):
+		if state.ammo > 0 and WeaponRules.is_idle(state, now) and _stats_for(state).health_cost <= 0.0:
 			ready_hands.append(hand)
 	if ready_hands.is_empty():
 		return false
@@ -178,7 +188,7 @@ func _end_dual_wield() -> void:
 	if powerup_manager:
 		powerup_manager.expire_ability(&"dual_wield")
 
-## Dual wielding follows the Dual Wield powerup: derive it instead of being told.
+## Derived from the active Dual Wield card.
 func _on_powerups_changed(_active: Array) -> void:
 	if not is_multiplayer_authority():
 		return
@@ -236,7 +246,7 @@ func _emit_hud() -> void:
 		EventManager.ammo_changed.emit(player, 0, 0, -1, -1)
 	else:
 		var primary_def := WeaponDefs.get_def(primary.def)
-		if primary_def.melee:
+		if primary_def.melee or primary_def.health_cost > 0.0:
 			# Breakable blades show the hits they have left; others show nothing.
 			var most: int = primary_def.durability if primary_def.durability > 0 else -1
 			var left: int = int(primary.ammo) if most > 0 else -1
@@ -355,7 +365,7 @@ func _drop_on_ground(def_ids: Array[StringName]) -> void:
 
 # --- Network ----------------------------------------------------------------
 
-## Host -> owner: the host approved a pickup.
+## Host -> owner.
 @rpc("any_peer", "call_local", "reliable")
 func grant_weapon(def_id: StringName) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():

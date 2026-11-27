@@ -13,7 +13,7 @@ class_name BulletFx
 enum Impact { NONE, WALL, PLAYER, SHIELD }
 
 const SCENE_PATH := "res://src/entities/weapons/fx/bullet.tscn"
-const DEFAULT_SPEED := 2600.0 # px/s; each weapon sets its own (WeaponDef.bullet_speed)
+const DEFAULT_SPEED := 2600.0 # px/s
 const TRAIL_LENGTH := 70.0
 
 var _from: Vector2
@@ -28,8 +28,9 @@ var _arrived := false
 @onready var _trail: Line2D = $Trail
 @onready var _slug: Node2D = $Slug
 
-static func spawn(parent: Node, from: Vector2, to: Vector2, impact: int, speed: float = DEFAULT_SPEED) -> BulletFx:
-	var fx: BulletFx = load(SCENE_PATH).instantiate()
+## `look`: WeaponDef.bullet_scene, or null for the default.
+static func spawn(parent: Node, from: Vector2, to: Vector2, impact: int, speed: float = DEFAULT_SPEED, look: PackedScene = null) -> BulletFx:
+	var fx: BulletFx = (look if look else load(SCENE_PATH)).instantiate()
 	fx._speed = maxf(speed, 1.0)
 	fx.top_level = true
 	fx._from = from

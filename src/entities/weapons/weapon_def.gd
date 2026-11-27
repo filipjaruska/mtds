@@ -22,18 +22,22 @@ class_name WeaponDef
 @export var damage: float = 10.0
 @export_range(0.0, 1.0, 0.05) var armor_penetration: float = 0.0
 @export_range(50.0, 2000.0, 10.0, "suffix:px") var max_range: float = 500.0
-## Which band max_range must fall in, relative to what players can see:
-## close (within the normal view), standard (up to the zoomed-out view),
-## marksman (just past it) or melee. See ViewRules.range_band; the tests fail
-## when a weapon's range leaves its band.
+## Range must fit this band (normal view, crouched view, just past it, melee).
+## Tests fail if it doesn't.
 @export_enum("close", "standard", "marksman", "melee") var range_class: String = "standard"
 ## How fast the visible bullet flies. Damage lands when it arrives (the host
 ## delays it by the travel time), so what you see is what hits.
 @export_range(500.0, 10000.0, 100.0, "suffix:px/s") var bullet_speed: float = 2600.0
 
+## Burn damage per second for burn_seconds. Ignores armor, stops regen.
+@export_range(0.0, 100.0, 0.5, "suffix:HP/s") var burn_damage_per_second: float = 0.0
+@export_range(0.0, 10.0, 0.5, "suffix:s") var burn_seconds: float = 0.0
+
 @export_group("Ammo")
 @export_range(1, 200) var mag_size: int = 10
 @export_range(0.1, 10.0, 0.1, "suffix:s") var reload_time: float = 2.0
+## Above 0: no ammo, each shot costs this much of your health instead.
+@export_range(0.0, 50.0, 0.5, "suffix:HP") var health_cost: float = 0.0
 
 @export_group("Movement")
 ## Movement speed multiplier applied briefly after each shot (1.0 = no slow).
@@ -51,13 +55,14 @@ class_name WeaponDef
 @export_range(0, 50) var durability: int = 0
 
 @export_group("Map")
-## Only one weapon spot per map may hold this weapon (the katana has its own
-## room). The map checks and tests enforce it.
+## At most one spot per map may hold this weapon.
 @export var one_location: bool = false
 
 @export_group("Visuals")
 ## Scene with a WeaponView root (sprite, animations, muzzle marker).
 @export var view_scene: PackedScene
+## A BulletFx scene. Empty = normal bullet.
+@export var bullet_scene: PackedScene
 
 func get_display_name() -> String:
 	return display_name if not display_name.is_empty() else String(id).capitalize()

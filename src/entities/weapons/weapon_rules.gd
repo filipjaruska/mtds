@@ -1,8 +1,6 @@
 extends RefCounted
 class_name WeaponRules
-## Pure functions over a single weapon's state. Nothing here touches nodes,
-## the scene tree, the network or the clock: time is passed in as `now` (msec)
-## and randomness as a RandomNumberGenerator, so every function is testable.
+## Pure weapon logic: time comes in as `now` (msec), randomness as an RNG.
 ##
 ## Weapon state is a plain Dictionary (cheap to copy and to send over RPC):
 ##   def            StringName  WeaponDef id
@@ -54,6 +52,9 @@ static func effective_stats(def: WeaponDef, mods: Dictionary = {}) -> Dictionary
 		"pierce": int(mods.get("pierce", 0)),
 		"melee": def.melee,
 		"arc_degrees": def.arc_degrees,
+		"health_cost": def.health_cost,
+		"burn_damage_per_second": def.burn_damage_per_second,
+		"burn_seconds": def.burn_seconds,
 	}
 
 ## A full magazine right now (Kill Reload). Cancels a reload in progress.
@@ -69,7 +70,6 @@ static func is_reloading(state: Dictionary, now: int) -> bool:
 static func is_bursting(state: Dictionary) -> bool:
 	return state.burst_left > 0
 
-## Ready to start a new shot, burst or reload sequence (not busy).
 static func is_idle(state: Dictionary, now: int) -> bool:
 	return not is_bursting(state) and not is_reloading(state, now)
 
@@ -80,7 +80,7 @@ static func fire(state: Dictionary, stats: Dictionary, now: int, rng: RandomNumb
 	if not can_fire(state, now):
 		return _result(state)
 	var next := state.duplicate()
-	if not stats.get("melee", false): # a blade never runs dry
+	if not stats.get("melee", false) and stats.get("health_cost", 0.0) <= 0.0:
 		next.ammo -= 1
 	next.next_shot_at = now + interval_msec(stats.fire_rate)
 	var shots := shot_offsets(stats.fire_pattern, stats.pellets, stats.spread_degrees, rng)
@@ -104,7 +104,6 @@ static func start_burst(state: Dictionary, now: int, spread_degrees: float, shot
 	next.next_shot_at = now
 	return _result(next, [], [&"burst_started"])
 
-## Advances time: finishes reloads and fires due burst shots.
 static func tick(state: Dictionary, stats: Dictionary, now: int, rng: RandomNumberGenerator) -> Dictionary:
 	var next := state.duplicate()
 	var shots: Array[float] = []
@@ -131,8 +130,7 @@ static func tick(state: Dictionary, stats: Dictionary, now: int, rng: RandomNumb
 
 	return _result(next, shots, events)
 
-## Angle offsets (radians) for one trigger pull. Add a new pattern by adding a
-## match arm here and setting `fire_pattern` on a WeaponDef.
+## Radians. New pattern: add a match arm and set fire_pattern on the WeaponDef.
 static func shot_offsets(pattern: StringName, pellets: int, spread_degrees: float, rng: RandomNumberGenerator) -> Array[float]:
 	var spread := deg_to_rad(spread_degrees)
 	var out: Array[float] = []
@@ -170,7 +168,7 @@ static func melee_target(origin: Vector2, aim: float, reach: float, arc_degrees:
 		best_distance = distance
 	return best
 
-## A breakable melee weapon landed a hit. Returns {state, broken}.
+## Returns {state, broken}.
 static func use_durability(state: Dictionary) -> Dictionary:
 	var next := state.duplicate()
 	next.ammo = maxi(int(next.ammo) - 1, 0)
