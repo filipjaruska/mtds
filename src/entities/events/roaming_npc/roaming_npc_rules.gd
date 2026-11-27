@@ -1,7 +1,6 @@
 extends RefCounted
-class_name ShadyFellaRules
-## Pure rules for Shady Fella: what he offers and who may trade with him.
-## Nothing here touches nodes or the network.
+class_name RoamingNpcRules
+## Roaming NPC rules: what he offers and who can trade.
 
 enum State { ROAMING, BUSY, FLEEING, LEAVING }
 

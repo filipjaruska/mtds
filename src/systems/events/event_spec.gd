@@ -5,8 +5,19 @@ class_name EventSpec
 ## what it is, when it may happen and how it shows in the strip under the
 ## clock. The event itself is a scene whose root extends GameEvent.
 
+enum Size {
+	## Uses its own timing (When).
+	SMALL,
+	## Once per match, around a third or two thirds in.
+	BIG,
+}
+
 ## The event's scene (root extends GameEvent).
 @export var scene: PackedScene
+@export var size: Size = Size.SMALL:
+	set(value):
+		size = value
+		notify_property_list_changed()
 ## Name shown under the clock.
 @export var display_name: String = ""
 @export var icon: Texture2D
@@ -26,3 +37,8 @@ class_name EventSpec
 @export_group("Strip")
 ## Length of the bar under the clock. 0 = show the event's status text instead.
 @export_range(0.0, 600.0, 1.0, "suffix:s") var lasts_seconds: float = 0.0
+
+# big events are timed by the match, so their timing fields are hidden
+func _validate_property(property: Dictionary) -> void:
+	if size == Size.BIG and property.name in ["first_after_min", "first_after_max", "every_min", "every_max", "max_active", "max_runs"]:
+		property.usage = PROPERTY_USAGE_NO_EDITOR
