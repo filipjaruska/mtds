@@ -1,8 +1,7 @@
 @tool
 extends Node2D
 class_name PowerupSpawner
-## Puts cards on the map (the host decides; every peer shows them). Cards
-## appear at random spots inside the area, which is drawn in the editor only.
+## Spawns cards at random spots inside its area (host decides).
 
 ## The card to spawn. Leave empty for a random card each time.
 @export var powerup_def: PowerupDef
@@ -10,6 +9,8 @@ class_name PowerupSpawner
 @export var spawn_frequency: float = 15.0
 ## No new cards while this many are lying in the area.
 @export var max_powerups: int = 5
+## Off = no cards until an event turns it on.
+@export var enabled: bool = true
 @export_group("Spawn Area")
 ## Off: every card appears exactly at this node.
 @export var use_spawn_area: bool = true:
@@ -20,6 +21,8 @@ class_name PowerupSpawner
 	set(value):
 		spawn_area_size = value
 		queue_redraw()
+
+const FIRST_CARD_SECONDS := 2.0
 
 var spawn_timer: Timer
 var current_powerups: int = 0
@@ -34,8 +37,13 @@ func _ready() -> void:
 		spawn_timer.timeout.connect(_spawn_powerup)
 		spawn_timer.start(spawn_frequency)
 
+func set_enabled(on: bool) -> void:
+	enabled = on
+	if on and multiplayer.is_server() and is_inside_tree():
+		get_tree().create_timer(FIRST_CARD_SECONDS).timeout.connect(_spawn_powerup)
+
 func _spawn_powerup() -> void:
-	if current_powerups >= max_powerups:
+	if not enabled or current_powerups >= max_powerups or not is_inside_tree():
 		return
 	var def_id: StringName = powerup_def.id if powerup_def else PowerupDefs.random_id()
 	spawn_counter += 1
@@ -47,8 +55,7 @@ func _spawn_powerup_at(def_id: StringName, spawn_position: Vector2, unique_id: i
 	if def == null:
 		return
 	var pickup := PowerupPickup.create_pickup(def, spawn_position)
-	# Include the spawner's name: several spawners share the same parent, and
-	# the name must be identical on every peer for the pickup's RPCs.
+	# Spawner name included: names must be unique and match on every peer.
 	pickup.name = "Powerup_%s_%d" % [name, unique_id]
 	get_parent().add_child(pickup)
 	current_powerups += 1

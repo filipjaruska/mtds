@@ -8,7 +8,7 @@ class_name PlayerController
 @onready var dash_cooldown_indicator = get_parent().get_node("%DashCooldownBar")
 @onready var health: HealthComponent = get_parent().get_node("HealthComponent")
 
-const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
+const RULES: GameRules = preload("res://src/game_rules.tres")
 var normal_speed: float = RULES.walk_speed
 var dash_speed: float = RULES.dash_speed
 var crouch_speed: float = RULES.crouch_speed
@@ -167,6 +167,17 @@ func apply_knockback(impulse: Vector2) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	_knockback = impulse
+
+## Host -> owner: teleport (events). The owner's sync passes it on.
+@rpc("any_peer", "call_local", "reliable")
+func teleport(to: Vector2) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or not player_root.is_multiplayer_authority():
+		return
+	player_root.global_position = to
+	player_root.velocity = Vector2.ZERO
+	_knockback = Vector2.ZERO
+	if current_state == PlayerState.DASHING:
+		_change_state(PlayerState.NORMAL)
 
 func _on_dash_timer_timeout():
 	_change_state(PlayerState.NORMAL)
