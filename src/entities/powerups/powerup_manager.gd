@@ -8,7 +8,7 @@ const MAX_INVENTORY_SLOTS = 4
 
 ## Owner only.
 signal inventory_updated(inventory: Array)
-## Every peer. Emitted whenever the set of active powerups changes.
+## Every peer.
 signal active_changed(active: Array)
 
 ## Owner only: Array of {def: StringName, count: int}.
@@ -141,12 +141,25 @@ func _consume_use_from_host(def_id: StringName) -> void:
 func host_has_free_slot() -> bool:
 	return hand_ids.size() < MAX_INVENTORY_SLOTS
 
-## Host -> owner: put a card in the hand (Shady Fella's offer, the blackjack table).
+## Host -> owner. Full hand: see PowerupRules.slot_for_given_card.
 @rpc("any_peer", "call_local", "reliable")
 func grant_card(def_id: StringName) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
 		return
-	add_to_inventory(def_id)
+	if add_to_inventory(def_id):
+		return
+	var max_stacks := {}
+	for slot in inventory:
+		var held := PowerupDefs.get_def(slot.def)
+		if held:
+			max_stacks[slot.def] = held.max_stack_count
+	var index := PowerupRules.slot_for_given_card(inventory, def_id, max_stacks)
+	if index < 0:
+		return
+	var target: Dictionary = inventory[index]
+	inventory = PowerupRules.with_slot(inventory, index, target.def, target.count + 1)
+	inventory_updated.emit(get_inventory_display_data())
+	EventManager.powerup_collected.emit(player_node, PowerupDefs.get_def(target.def), index)
 
 ## Host -> owner.
 @rpc("any_peer", "call_local", "reliable")

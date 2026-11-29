@@ -107,7 +107,7 @@ still missing. `git test` checks every map and tries 30 layouts of each.
 ### In-game events
 
 Events happen during a match: the strip under the clock shows the next one
-("Shady Fella  in 0:42") and the one running now. A map lists its events in
+(in its last 10 seconds: "Shady Fella  in 0:08") and the ones running now. A map lists its events in
 **Events** on its root node; each is an `EventSpec`: its scene, name and size.
 
 - **Big** events (a boss, a room game) are the match's landmarks: one at about
@@ -138,8 +138,9 @@ numbers (set on the scene's root node, in the inspector).
   of ammo; `src/entities/weapons/defs/pharaoh_staff.tres`) and a Swift Feet card.
 - **Blackjack** (`blackjack/`): the room's doors open for 30 seconds. At the
   table anyone without cards is given two; players and the dealer draw to 17.
-  Beat the dealer and you keep your cards, otherwise you lose them (ties
-  lose). A card area (PowerupSpawner) in the room with Enabled off starts once
+  Beat the dealer and win as many random cards as your hand holds; 21 wins
+  four, whatever the dealer has. Lose (a tie loses) and you lose every card.
+  A hand that is full stacks the new cards onto cards it holds. A card area (PowerupSpawner) in the room with Enabled off starts once
   the game is over: something to come back for. In the catacombs the room has
   a swap group of its own and three places down the middle of the map.
 

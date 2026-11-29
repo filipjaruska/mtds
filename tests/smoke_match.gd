@@ -280,7 +280,13 @@ func _blackjack(game_manager) -> void:
 	check(await wait_until(func(): return event.phase == event.Phase.RESULT, 20.0), "the result is in")
 	await frames(3)
 	var won: bool = event.results[0] != event.LOSE_ALL
-	check((pm.get_used_inventory_slots() > 0) == won, "won keeps the cards, lost loses them (won=%s, hand %s)" % [won, pm.inventory])
+	var held := 0
+	for slot in pm.inventory:
+		held += slot.count
+	if won:
+		check(held == 2 + event.results[0], "a win pays as many cards as the hand held (stake 2 + %d, holds %d)" % [event.results[0], held])
+	else:
+		check(held == 0, "a loss takes every card: %s" % [pm.inventory])
 	var table = event.table
 	check(await wait_until(func(): return not is_instance_valid(event), 10.0), "the event ends")
 	await frames(3)

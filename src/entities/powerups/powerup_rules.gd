@@ -10,7 +10,7 @@ class_name PowerupRules
 
 # --- Stacking -----------------------------------------------------------------
 
-## How strongly a powerup applies at a given stack count (1.0 at one stack).
+## 1.0 at one stack.
 static func stack_scale(def: PowerupDef, stacks: int) -> float:
 	if stacks <= 1:
 		return 1.0
@@ -169,7 +169,23 @@ static func with_slot(inventory: Array, index: int, def_id: StringName, count: i
 	next[index] = {"def": def_id, "count": 0 if def_id == &"" else count}
 	return next
 
-## Moves as many cards as fit from `source` onto a matching `target` stack.
+## Slot for a card given by an event: an empty slot, else the same card, else
+## the smallest stack with room (it becomes that card). -1 = lost.
+static func slot_for_given_card(inventory: Array, def_id: StringName, max_stacks: Dictionary) -> int:
+	var empty := empty_slot(inventory)
+	if empty >= 0:
+		return empty
+	var best := -1
+	for i in range(inventory.size()):
+		var slot: Dictionary = inventory[i]
+		if slot.count >= int(max_stacks.get(slot.def, 1)):
+			continue
+		if slot.def == def_id:
+			return i
+		if best < 0 or slot.count < inventory[best].count:
+			best = i
+	return best
+
 static func merge(inventory: Array, source: int, target: int, max_stack: int) -> Array:
 	var from: Dictionary = inventory[source]
 	var to: Dictionary = inventory[target]

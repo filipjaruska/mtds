@@ -37,6 +37,13 @@ func test_who_wins() -> void:
 	check(BlackjackRules.wins([KING, TWO], [KING, SIX, NINE]), "the dealer busts: any standing hand wins")
 	check(not BlackjackRules.wins([KING, SIX, NINE], [KING, SIX, NINE + 13]), "both bust: the player loses")
 
+func test_rewards() -> void:
+	check_eq(BlackjackRules.reward([KING, NINE], [KING, SEVEN]), 2, "won with two cards: two cards")
+	check_eq(BlackjackRules.reward([TWO, FIVE, SIX, SEVEN], [KING, SEVEN]), 4, "won with four cards: four")
+	check_eq(BlackjackRules.reward([KING, SEVEN], [KING, NINE]), -1, "lost: every card goes")
+	check_eq(BlackjackRules.reward([ACE, KING], [KING, SEVEN]), 4, "21: four cards")
+	check_eq(BlackjackRules.reward([SEVEN, SEVEN + 13, SEVEN + 26], [ACE + 13, KING + 13]), 4, "21 pays four even when the dealer has 21 too")
+
 func test_drawing() -> void:
 	check(BlackjackRules.should_draw([KING, SIX], 17), "16 draws")
 	check(not BlackjackRules.should_draw([KING, SEVEN], 17), "17 stands")

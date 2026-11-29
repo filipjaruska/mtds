@@ -1,9 +1,6 @@
 extends RoomGameEvent
 class_name BlackjackEvent
-## The blackjack room (a room game, see RoomGameEvent): a quick blackjack game
-## nobody makes choices in (BlackjackRules). Players draw to 17, then the
-## dealer does; whoever beats the dealer keeps their cards, everyone else loses
-## them (a tie loses). Everyone sees the same cards turn over on the table.
+## Blackjack room game. Rules are in BlackjackRules.
 
 const CARD_SIZE := Vector2(30, 42)
 const CARD_GAP := 14.0
@@ -28,8 +25,7 @@ var _views: Array = [] # per hand, dealer last: {root, cards, total}
 func play_game(players: int) -> Dictionary:
 	var game := BlackjackRules.play(players, player_stand_on, dealer_stand_on, rng)
 	var outcome: Array[int] = []
-	for won in game.wins:
-		outcome.append(KEEP if won else LOSE_ALL)
+	outcome.assign(game.rewards)
 	# One extra step so the dealer's total stays on screen.
 	return {"results": outcome, "seconds": deal_step_seconds * (game.steps.size() + 2),
 		"players": game.players, "dealer": game.dealer, "steps": game.steps, "step": deal_step_seconds}

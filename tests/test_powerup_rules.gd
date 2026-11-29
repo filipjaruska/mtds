@@ -1,5 +1,17 @@
 extends "res://tests/test_case.gd"
 
+func test_cards_given_to_a_full_hand_stack_up() -> void:
+	var hand := PowerupRules.empty_inventory(3)
+	hand = PowerupRules.with_slot(hand, 0, &"a", 1)
+	check_eq(PowerupRules.slot_for_given_card(hand, &"b", {"a": 4}), 1, "an empty slot first")
+	hand = PowerupRules.with_slot(hand, 1, &"b", 3)
+	hand = PowerupRules.with_slot(hand, 2, &"c", 2)
+	var stacks := {"a": 4, "b": 4, "c": 4}
+	check_eq(PowerupRules.slot_for_given_card(hand, &"b", stacks), 1, "full hand: onto the same card")
+	check_eq(PowerupRules.slot_for_given_card(hand, &"d", stacks), 0, "a new card: onto the smallest stack")
+	stacks = {"a": 1, "b": 3, "c": 2}
+	check_eq(PowerupRules.slot_for_given_card(hand, &"d", stacks), -1, "every stack full: lost")
+
 func _def(id: StringName, overrides: Dictionary = {}) -> PowerupDef:
 	var def := PowerupDef.new()
 	def.id = id

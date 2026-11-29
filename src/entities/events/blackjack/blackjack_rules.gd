@@ -1,13 +1,12 @@
 extends RefCounted
 class_name BlackjackRules
-## The blackjack table's game, as pure functions: nothing here touches nodes or
-## the network. Cards are PlayingCards ints. Nobody makes choices (the game has
-## to be quick): players draw while under their stand-on total, then the dealer
-## draws while under 17. A player wins only by beating the dealer: a higher
-## total without going bust, or any total when the dealer busts. Ties lose.
+## Blackjack with no player choices: players draw to their stand-on total, the
+## dealer to 17. Ties lose. A win pays one card per card in the hand, 21 pays
+## BLACKJACK_CARDS. Cards are PlayingCards ints.
 
 const DEALER := -1
 const LIMIT := 21
+const BLACKJACK_CARDS := 4
 
 ## Ace counts 11 here; hand_value drops it to 1 when needed.
 static func card_points(card: int) -> int:
@@ -42,10 +41,17 @@ static func wins(player: Array, dealer: Array) -> bool:
 		return false
 	return is_bust(dealer) or hand_value(player) > hand_value(dealer)
 
+## -1 = lost (lose every card), otherwise cards won.
+static func reward(player: Array, dealer: Array) -> int:
+	if hand_value(player) == LIMIT:
+		return BLACKJACK_CARDS
+	return player.size() if wins(player, dealer) else -1
+
 ## Plays a whole game for `seats` players. Returns
 ##   players: Array of hands (Array[int]), one per seat
 ##   dealer:  the dealer's hand
 ##   wins:    Array[bool], one per seat
+##   rewards: Array[int], one per seat (see reward)
 ##   steps:   deal order, [seat, card index, face up]. The dealer's second card
 ##            is dealt face down and flipped later.
 static func play(seats: int, player_stand_on: int, dealer_stand_on: int, rng: RandomNumberGenerator) -> Dictionary:
@@ -65,9 +71,11 @@ static func play(seats: int, player_stand_on: int, dealer_stand_on: int, rng: Ra
 	while should_draw(dealer, dealer_stand_on):
 		_deal(table, dealer, DEALER, true)
 	var results: Array[bool] = []
+	var rewards: Array[int] = []
 	for hand in players:
 		results.append(wins(hand, dealer))
-	return {"players": players, "dealer": dealer, "wins": results, "steps": table.steps}
+		rewards.append(reward(hand, dealer))
+	return {"players": players, "dealer": dealer, "wins": results, "rewards": rewards, "steps": table.steps}
 
 static func _deal(table: Dictionary, hand: Array[int], seat: int, face_up: bool) -> void:
 	var drawn := PlayingCards.draw(table.deck, table.in_play, table.rng)

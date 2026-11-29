@@ -1,11 +1,12 @@
 extends Control
 class_name EventStripUI
 ## The strip under the match clock: a row for every in-game event running now
-## ("2 cards left", or the time it has left with the bar draining) and one for
-## the next to come ("Shady Fella  in 0:42", the bar filling up as it gets
-## close). A row pops when its event starts. Reads the map's EventDirector;
+## ("2 cards left", or the time it has left with the bar draining) and, in the
+## last seconds before it starts (GameRules.event_announce_seconds), one for the
+## next to come ("Shady Fella  in 0:08", the bar filling up). A row pops when its event starts. Reads the map's EventDirector;
 ## sits at the top centre of the screen.
 
+const RULES: GameRules = preload("res://src/game_rules.tres")
 const WIDTH := 240.0
 const BAR_HEIGHT := 4.0
 ## Max rows for running events (the next event always gets one).
@@ -81,7 +82,9 @@ func _process(_delta: float) -> void:
 	for event in running:
 		_show_running(_rows[used], event)
 		used += 1
-	if director.next_index >= 0 and director.next_index < director.specs.size():
+	var coming := director.next_index >= 0 and director.next_index < director.specs.size() \
+		and (director.next_at_msec - Time.get_ticks_msec()) / 1000.0 <= RULES.event_announce_seconds
+	if coming:
 		_show_next(_rows[used], director)
 		used += 1
 	for i in range(_rows.size()):
@@ -107,7 +110,8 @@ func _show_next(row: Dictionary, director: EventDirector) -> void:
 	row.event = null
 	var wait := maxf((director.next_at_msec - Time.get_ticks_msec()) / 1000.0, 0.0)
 	row.status.text = "in " + _clock(wait)
-	var fraction := 1.0 - wait / director.next_wait if director.next_wait > 0.0 else 1.0
+	var span := minf(director.next_wait, RULES.event_announce_seconds)
+	var fraction := 1.0 - wait / span if span > 0.0 else 1.0
 	row.bar.size.x = row.back.size.x * clampf(fraction, 0.0, 1.0)
 
 func _fill(row: Dictionary, spec: EventSpec, live: bool) -> void:
