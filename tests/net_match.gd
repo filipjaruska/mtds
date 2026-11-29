@@ -76,6 +76,7 @@ func _run_host() -> void:
 	for id in gm.players:
 		if id != 1:
 			client_id = id
+	check(await wait_until(func(): return gm.get_player(client_id).get("color", Color.WHITE).is_equal_approx(Color(1, 0, 0)), 5.0), "the client's new colour reached the lobby")
 	# Host picks the lobby settings; the client must see all of them (see _run_client).
 	var lobby = current_scene
 	gm.set_map(MAP_PATH)
@@ -143,6 +144,7 @@ func _run_host() -> void:
 	lobby.start_game.rpc(EVENTS_MAP, 3)
 	_map_name = "EventsTest"
 	check(await wait_until(func(): return _player(1) != null and _player(client_id) != null, 5.0), "blackjack map started")
+	check(await wait_until(func(): return _map().layout_agreed.has(client_id), 5.0), "the client built the same map layout: differs=%s" % [_map().layout_differs])
 	await seconds(1.0)
 	director = _map().get_node("Events")
 	director.start_now(0)
@@ -192,6 +194,13 @@ func _run_client() -> void:
 	change_scene_to_file("res://src/ui/menus/lobby.tscn")
 
 	var my_id := root.multiplayer.get_unique_id()
+	# Customize opened over the lobby: a new colour reaches the host (see _run_host).
+	# Set directly, not saved: tests must not touch the real settings file.
+	check(await wait_until(func(): return root.get_node("GameManager").players.has(my_id), 10.0), "client registered")
+	var settings = root.get_node("GameSettings")
+	settings.player_name = "Client"
+	settings.player_color = Color(1, 0, 0)
+	settings.profile_changed.emit()
 	check(await wait_until(func(): return _player(1) != null and _player(my_id) != null, 20.0), "match started on client")
 	_listen_to_chat()
 	var chat = root.get_node("ChatManager")

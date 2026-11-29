@@ -171,3 +171,11 @@ func test_link_width_and_wide_doorways() -> void:
 	check_eq(plan.doors[LayoutPlanner.door_key("b", 0)].open, [1, 2, 3], "the middle 3 tiles stay open, the rest is walled up")
 	var five := LayoutPlanner.plan(_input([_room("a", Vector2i(0, 0), Vector2i(9, 9), [E]), _room("b", Vector2i(15, 0), Vector2i(9, 9), [W])], [_link("a", "b", 1.0, 5)]), 1)
 	check_eq(five.floor.size(), 5 * 6, "a 5-wide corridor across the 6-tile gap")
+
+## Every peer must plan the same layout: swap groups go in alphabetical order,
+## never in StringName order (Godot orders those by memory address).
+func test_swap_groups_in_alphabetical_order() -> void:
+	var names: Array = [StringName("zz_side_%d" % Time.get_ticks_usec()), StringName("aa_corner_%d" % Time.get_ticks_usec()), &"mm_table"]
+	var sorted := LayoutPlanner.sorted_names(names)
+	check(String(sorted[0]).begins_with("aa_") and String(sorted[1]) == "mm_table" and String(sorted[2]).begins_with("zz_"), "alphabetical: %s" % [sorted])
+

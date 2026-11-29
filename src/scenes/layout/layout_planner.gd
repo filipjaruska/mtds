@@ -84,8 +84,7 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 		offsets[room.id] = Vector2i.ZERO
 		if room.group != &"":
 			by_group.get_or_add(room.group, []).append(room)
-	var group_names: Array = by_group.keys()
-	group_names.sort()
+	var group_names := sorted_names(by_group.keys())
 	var spots: Dictionary = input.get("spots", {})
 	# Different-sized rooms may not fit: reshuffle until nothing overlaps.
 	for attempt in range(SWAP_ATTEMPTS + 1 if swaps else 1):
@@ -495,6 +494,12 @@ static func _room_distance(w: Work, x: String, y: String) -> int:
 
 static func _manhattan(a: Vector2i, b: Vector2i) -> int:
 	return absi(a.x - b.x) + absi(a.y - b.y)
+
+## Sort as Strings: StringNames sort by memory address, which differs per machine.
+static func sorted_names(names: Array) -> Array:
+	var out: Array = names.duplicate()
+	out.sort_custom(func(a, b): return String(a) < String(b))
+	return out
 
 static func _shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 	for i in range(items.size() - 1, 0, -1):

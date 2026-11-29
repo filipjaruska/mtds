@@ -66,6 +66,8 @@ func _ready():
 	add_child(combat)
 	if has_layout():
 		build_layout(GameManager.map_seed)
+		if not multiplayer.is_server():
+			_report_layout.rpc_id(1, layout_signature())
 	var director := EventDirector.new()
 	director.name = "Events"
 	director.specs = events
@@ -293,6 +295,30 @@ func _painted_origin(room: MapRoom) -> Vector2i:
 	if rooms.has(room) and _built_offsets.has(room):
 		origin -= _built_offsets[room]
 	return origin
+
+## Compared with the host's to catch peers that built a different map.
+func layout_signature() -> int:
+	var parts: Array = []
+	for room in rooms:
+		parts.append("%s@%s" % [room.name, room.position])
+	var corridors := get_node_or_null("Corridors/Floor") as TileMapLayer
+	parts.append(corridors.get_used_cells().size() if corridors else 0)
+	return hash(parts)
+
+var layout_agreed: Array[int] = []
+var layout_differs: Array[int] = []
+
+## Peer -> host. A mismatch means the layout code differs between builds.
+@rpc("any_peer", "reliable")
+func _report_layout(signature: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	if signature == layout_signature():
+		layout_agreed.append(peer)
+	else:
+		layout_differs.append(peer)
+		push_error("Map %s: player %d built a different layout from the host's (seed %d)." % [name, peer, GameManager.map_seed])
 
 ## Host -> everyone: open or close the gates of every room with this gate name.
 @rpc("authority", "call_local", "reliable")
