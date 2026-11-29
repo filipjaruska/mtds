@@ -24,6 +24,7 @@ armory_center = Vector2(960, 160)
 cards_center = Vector2(960, 992)
 playerScene = ExtResource("2_828io")
 events = Array[Resource]([SubResource("Resource_shady_always")])
+match_seconds = 3600.0
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=773794559]
 z_index = -10

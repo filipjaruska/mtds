@@ -29,6 +29,7 @@ func _room(id: String, origin: Vector2i, size: Vector2i, facings: Array, extra: 
 				W:
 					door.append(origin + Vector2i(0, start + i))
 		doors.append({"cells": door, "facing": facing})
+	@warning_ignore("integer_division")
 	var room := {"id": id, "cells": cells, "anchor": origin + size / 2, "group": &"", "gated": false, "doors": doors}
 	room.merge(extra, true)
 	return room

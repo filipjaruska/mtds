@@ -1,11 +1,8 @@
 @tool
 extends Node2D
 class_name WeaponSpawner
-## A weapon spot on a map. Every peer places the first pickup when the map
-## loads; after someone takes it, the host waits `respawn_time` seconds and
-## tells every peer to place a new one. Pickups are children of the spawner,
-## named Weapon_<n>, so their RPC paths match on every peer. In the editor it
-## shows as a circle with the weapon's name.
+## Weapon spot. The host respawns the weapon after it's taken. Pickups are
+## named Weapon_<n> so RPC paths match on every peer.
 
 const WEAPON_PICKUP_SCENE := preload("res://src/entities/weapons/weapon_pickup.tscn")
 
@@ -15,7 +12,7 @@ const WEAPON_PICKUP_SCENE := preload("res://src/entities/weapons/weapon_pickup.t
 		weapon_def = value
 		queue_redraw()
 		update_configuration_warnings()
-## Seconds until a new one appears after it is taken.
+## Seconds before it comes back.
 @export var respawn_time: float = 20.0
 
 var _timer: Timer
@@ -49,8 +46,12 @@ func _place(index: int) -> void:
 	add_child(pickup)
 
 func _on_pickup_taken() -> void:
-	# Also fires when the whole map is freed; the timer is freed with it then.
-	if multiplayer.is_server() and _timer.is_inside_tree():
+	# Also fires when the map is freed or the connection is gone.
+	if not _timer.is_inside_tree() or not multiplayer.has_multiplayer_peer():
+		return
+	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	if multiplayer.is_server():
 		_timer.start(respawn_time)
 
 func _draw() -> void:

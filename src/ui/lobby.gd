@@ -93,8 +93,7 @@ func _load_available_maps() -> void:
 	map_dropdown.clear()
 	available_maps.clear()
 	
-	# Dev-only map: listed first (the default) when running from the editor or a
-	# debug export, hidden in release builds.
+	# Debug map: first in debug builds, hidden in release.
 	if OS.is_debug_build():
 		available_maps.append(DEBUG_MAP)
 		map_dropdown.add_item("debug")
@@ -326,6 +325,8 @@ func start_game(map_path: String, layout_seed: int = 0) -> void:
 	GameManager.map_seed = layout_seed
 	
 	_active_map = load(map_path).instantiate()
+	var own_length: float = _active_map.get("match_seconds") if _active_map.get("match_seconds") != null else 0.0
+	GameManager.game_settings["match_duration_seconds"] = own_length if own_length > 0.0 else GameManager.RULES.match_seconds
 	get_tree().root.add_child(_active_map)
 	hide()
 	GameManager.start_match()

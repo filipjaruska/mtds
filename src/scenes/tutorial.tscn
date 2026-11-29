@@ -21,6 +21,7 @@
 script = ExtResource("1_xn0vq")
 playerScene = ExtResource("2_rquni")
 spawn_points_needed = 1
+match_seconds = 36000.0
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=837490043]
 z_index = -10

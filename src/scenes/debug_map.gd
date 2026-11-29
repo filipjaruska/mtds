@@ -1,3 +1,4 @@
+@tool
 extends "res://src/scenes/scene_manager.gd"
 ## The dev sandbox (debug.tscn, listed only in debug builds). On top of the
 ## normal map behaviour it builds two rows of stations from the data, so every
@@ -20,6 +21,9 @@ const CARD_RESTOCK := 1.5
 @export var cards_center := Vector2(0, 300)
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		super._ready()
+		return
 	_build_armory()
 	_build_card_bar()
 	super._ready()

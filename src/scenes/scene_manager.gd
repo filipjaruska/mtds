@@ -41,6 +41,8 @@ const MAX_DROP_DISTANCE := 200.0
 		update_configuration_warnings()
 ## Events that can happen on this map, each with its timing and chance.
 @export var events: Array[EventSpec] = []
+## Match length. 0 = Match Seconds in game_rules.tres.
+@export_range(0.0, 36000.0, 10.0, "suffix:s") var match_seconds: float = 0.0
 @export_tool_button("Reroll layout preview", "RandomNumberGenerator") var reroll_preview := _preview_layout
 @export_tool_button("Clear layout preview", "Remove") var clear_preview := _clear_preview
 
@@ -287,6 +289,7 @@ func outdoor_area(plan: Dictionary) -> Rect2i:
 	rect = rect.grow(layout_rules.border_tiles + 1)
 	if layout_rules.square:
 		var side := maxi(rect.size.x, rect.size.y)
+		@warning_ignore("integer_division")
 		rect = Rect2i(rect.get_center() - Vector2i(side, side) / 2, Vector2i(side, side))
 	return rect
 

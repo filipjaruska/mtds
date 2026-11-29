@@ -35,7 +35,7 @@ static func spawn(parent: Node, from: Vector2, to: Vector2, impact: int, speed: 
 	fx.top_level = true
 	fx._from = from
 	fx._to = to
-	fx._impact = impact
+	fx._impact = impact as Impact
 	parent.add_child(fx)
 	return fx
 
@@ -63,7 +63,6 @@ func _arrive() -> void:
 	_arrived = true
 	_slug.visible = _impact == Impact.NONE
 	ImpactFx.play(get_parent(), _to, _dir, _impact)
-	# The trail catches up with the head and the bullet is gone.
 	var tween := create_tween().set_parallel()
 	tween.tween_method(func(t: float) -> void:
 		_trail.points = PackedVector2Array([_trail.points[0].lerp(_to, t), _to]), 0.0, 1.0, 0.08)

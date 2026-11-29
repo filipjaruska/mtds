@@ -9,8 +9,6 @@ const DEBUG_MAP := "res://src/scenes/debug.tscn"
 const LOBBY_SCENE := "res://src/ui/menus/lobby.tscn"
 ## Wait after the last join before (re)starting.
 const SETTLE_SECONDS := 2.5
-## A dev match runs for an hour instead of the usual ten minutes.
-const MATCH_SECONDS := 3600.0
 
 var _start_timer: Timer
 var _started_once := false
@@ -26,16 +24,23 @@ static func launch(tree: SceneTree) -> void:
 	tree.root.add_child.call_deferred(boot)
 
 func _ready() -> void:
-	GameManager.game_settings["match_duration_seconds"] = MATCH_SECONDS
 	_start_timer = Timer.new()
 	_start_timer.one_shot = true
 	_start_timer.timeout.connect(_start_debug_match)
 	add_child(_start_timer)
+	# first instance hosts, the others find the port taken and join
+	# (checked quietly first, a failed ENet host logs an error)
 	var peer := ENetMultiplayerPeer.new()
-	if peer.create_server(DEV_PORT, GameManager.MAX_PLAYERS - 1) == OK:
+	if _port_free(DEV_PORT) and peer.create_server(DEV_PORT, GameManager.MAX_PLAYERS - 1) == OK:
 		_host(peer)
 	else:
 		_join()
+
+static func _port_free(port: int) -> bool:
+	var probe := PacketPeerUDP.new()
+	var free := probe.bind(port) == OK
+	probe.close()
+	return free
 
 func _host(peer: ENetMultiplayerPeer) -> void:
 	peer.get_host().compress(ENetConnection.COMPRESS_RANGE_CODER)

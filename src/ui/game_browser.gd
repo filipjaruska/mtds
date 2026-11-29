@@ -1,7 +1,7 @@
 extends Control
 ## Play screen: host, or join by address. The server list is a placeholder.
 
-## Listed games. Placeholder: replace with a real server list.
+## Placeholder until there's a real server list.
 const GAMES := [
 	{"name": "Local Server", "address": "localhost", "port": 8080},
 ]
@@ -37,7 +37,7 @@ func _ready() -> void:
 	refresh_button.pressed.connect(_populate_game_list)
 	game_list.item_activated.connect(_on_game_selected)
 
-	_name_shown.text = GameSettings.player_name + "  (change it in Customize)"
+	_name_shown.text = GameSettings.player_name
 	_show_status("")
 	_populate_game_list()
 

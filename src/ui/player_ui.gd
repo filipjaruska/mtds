@@ -71,6 +71,7 @@ func _update_scoreboard_visibility() -> void:
 
 func _update_match_time() -> void:
 	var remaining := int(GameManager.get_match_time_remaining())
+	@warning_ignore("integer_division")
 	time_label.text = "%d:%02d" % [remaining / 60, remaining % 60]
 	if _last_match_time >= 0 and remaining != _last_match_time:
 		_pulse_control(time_label)
@@ -138,7 +139,7 @@ func _on_powerup_used(player_node: Node, _powerup_card: PowerupDef, slot: int):
 		return
 	var powerup_manager = player_node.get_node("PowerupManager")
 	if powerup_manager and powerup_inventory_ui:
-		# Play first: the card must still be in the hand when its copy takes off.
+		# Before the inventory update, so the card is still in the hand.
 		powerup_inventory_ui.play_card(slot)
 		powerup_inventory_ui.update_inventory(powerup_manager.get_inventory_display_data())
 

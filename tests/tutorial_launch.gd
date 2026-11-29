@@ -57,7 +57,7 @@ func _run() -> void:
 	menu._on_leave()
 	await frames(10)
 	check(current_scene != null and current_scene.scene_file_path.ends_with("main.tscn"), "back in the main menu")
-	check(not gm.tutorial_mode and is_equal_approx(gm.get_match_duration(), 300.0), "normal match settings restored")
+	check(not gm.tutorial_mode and is_equal_approx(gm.get_match_duration(), gm.RULES.match_seconds), "normal match settings restored")
 
 	print("TUTORIAL CHECK: %d failures" % _fails)
 	quit(1 if _fails else 0)

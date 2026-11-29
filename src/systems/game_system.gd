@@ -34,7 +34,7 @@ var game_settings: Dictionary = {
 ## Map layout seed, same on every peer.
 var map_seed: int = 0
 var match_time_remaining: float = 0.0
-## A single-player tutorial session (TutorialLauncher); cleared on return to menu.
+## Single-player tutorial session.
 var tutorial_mode := false
 var match_end_time_msec: int = 0
 var match_stats: Dictionary = {}
@@ -196,7 +196,7 @@ func record_damage(attacker_id: int, amount: float) -> void:
 	match_stats[attacker_id]["damage_dealt"] += amount
 	_match_stats_dirty = true
 
-## Host only: called by HealthComponent when a player dies.
+## Host only.
 func record_death(victim_id: int, killer_id: int) -> void:
 	if not multiplayer.is_server():
 		return
@@ -263,9 +263,8 @@ func disconnect_from_game() -> void:
 
 func return_to_menu() -> void:
 	_stop_match(false)
-	if tutorial_mode:
-		tutorial_mode = false
-		game_settings["match_duration_seconds"] = RULES.match_seconds
+	tutorial_mode = false
+	game_settings["match_duration_seconds"] = RULES.match_seconds # a map may have its own (lobby start_game)
 	set_game_state(GameState.MENU)
 	players.clear()
 

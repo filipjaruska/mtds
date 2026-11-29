@@ -18,7 +18,6 @@ func _ready() -> void:
 	GameManager.tutorial_mode = true
 	GameManager.set_game_type(GameManager.GAME_TYPE_DEATHMATCH)
 	GameManager.set_map(TUTORIAL_MAP)
-	GameManager.game_settings["match_duration_seconds"] = 36000.0
 	if GameManager.local_player_name.is_empty():
 		GameManager.local_player_name = "Player"
 	get_tree().change_scene_to_file(LOBBY_SCENE)

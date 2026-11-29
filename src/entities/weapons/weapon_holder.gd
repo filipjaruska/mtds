@@ -13,7 +13,7 @@ const DUAL_WIELD_VERTICAL_SPACING := 18.0
 @onready var powerup_manager: PowerupManager = player.get_node_or_null("PowerupManager")
 @onready var health: HealthComponent = player.get_node_or_null("HealthComponent")
 
-## The single source of truth for this player's weapons (see LoadoutRules).
+## See LoadoutRules.
 var loadout: Dictionary = LoadoutRules.empty()
 
 var _views: Array[WeaponView] = []
@@ -123,7 +123,6 @@ func _can_pay(stats: Dictionary) -> bool:
 	var cost: float = stats.get("health_cost", 0.0)
 	if cost <= 0.0:
 		return true
-	var health: HealthComponent = player.get_health_component()
 	return health != null and health.current_health > cost
 
 ## Dual blades strike together (one swing each), so a double kill is possible.
@@ -204,7 +203,7 @@ func _on_powerups_changed(_active: Array) -> void:
 	if LoadoutRules.is_dual(next):
 		_commit(next, true)
 	else:
-		# Nothing to mirror (e.g. empty magazine): the powerup ends right away.
+		# Nothing to mirror (empty magazine): the card ends right away.
 		powerup_manager.expire_ability(&"dual_wield")
 
 # --- Helpers ----------------------------------------------------------------
@@ -380,9 +379,8 @@ func grant_weapon(def_id: StringName) -> void:
 	_commit(result.loadout, true)
 	EventManager.weapon_picked_up.emit(player, def)
 
-## Host -> owner: a melee swing landed. A breakable blade loses a use and
-## shatters at zero (it is gone, not dropped). With two blades the off-hand one
-## goes first; once it breaks Dual Wield ends, since there is nothing left to mirror.
+## Host -> owner: a swing landed. Breakable blades lose a use; with two blades
+## the off-hand breaks first, which ends Dual Wield.
 @rpc("any_peer", "call_local", "reliable")
 func melee_hit_landed(def_id: StringName) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
