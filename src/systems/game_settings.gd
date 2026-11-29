@@ -1,4 +1,5 @@
 extends Node
+## GameSettings (autoload): local settings (name, color, volumes, keybinds), saved to settings.cfg.
 
 const SECTION := "game"
 const KEYBINDS_SECTION := "keybinds"
@@ -29,6 +30,10 @@ const MOVEMENT_ACTIONS: Array[String] = ["ui_up", "ui_down", "ui_left", "ui_righ
 
 var skip_splash: bool = true
 var player_color: Color = Color.WHITE
+var player_name: String = "Player"
+
+## Name or color changed.
+signal profile_changed
 var _settings_path: String = ""
 var _default_keybinds: Dictionary = {}
 
@@ -74,6 +79,7 @@ func load_settings() -> void:
 	elif typeof(saved_color) == TYPE_STRING:
 		player_color = Color.html(str(saved_color))
 	player_color.a = 1.0
+	player_name = clean_name(str(config.get_value(SECTION, "player_name", "Player")))
 	_load_keybinds(config)
 
 
@@ -82,6 +88,7 @@ func save_settings() -> void:
 	config.load(_settings_path)
 	config.set_value(SECTION, "skip_splash", skip_splash)
 	config.set_value(SECTION, "player_color", player_color)
+	config.set_value(SECTION, "player_name", player_name)
 	_save_keybinds(config)
 	config.save(_settings_path)
 
@@ -95,6 +102,20 @@ func set_player_color(color: Color) -> void:
 	player_color = color
 	player_color.a = 1.0
 	save_settings()
+	profile_changed.emit()
+
+func set_player_name(value: String) -> void:
+	var cleaned := clean_name(value)
+	if cleaned == player_name:
+		return
+	player_name = cleaned
+	save_settings()
+	profile_changed.emit()
+
+## Trimmed, max 20 characters, "Player" when empty.
+static func clean_name(value: String) -> String:
+	var cleaned := value.strip_edges().left(20)
+	return cleaned if not cleaned.is_empty() else "Player"
 
 
 func _save_keybinds(config: ConfigFile) -> void:

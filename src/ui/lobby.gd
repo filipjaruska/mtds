@@ -30,7 +30,7 @@ const GAME_TYPES := [
 @onready var switch_team_button: Button = %SwitchTeamButton
 
 func _enter_tree() -> void:
-	# Before children are ready, so the nav bar already sees an active lobby.
+	# Before children are ready, so the nav bar sees an active lobby.
 	add_to_group("Lobby")
 
 func _exit_tree() -> void:
@@ -61,6 +61,18 @@ func _ready() -> void:
 		GameManager.add_player(1, {"id": 1, "name": player_name, "color": player_color, "team": 0})
 		player_ready_states[1] = true
 		_update_player_list()
+	GameSettings.profile_changed.connect(_on_profile_changed)
+
+func _on_profile_changed() -> void:
+	var player_name := GameSettings.player_name
+	GameManager.local_player_name = player_name
+	player_name_input.text = player_name
+	if multiplayer.is_server():
+		_store_player(1, player_name, GameSettings.player_color, GameManager.get_team(1))
+		_broadcast_player(1)
+		_update_player_list()
+	else:
+		request_register.rpc_id(1, player_name, GameSettings.player_color)
 
 func _setup_ui_for_role() -> void:
 	if multiplayer.is_server():

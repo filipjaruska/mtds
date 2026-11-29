@@ -3,10 +3,7 @@ class_name GameEvent
 ## Base class for in-match events. The director spawns the same event on every
 ## peer; the host runs it and calls finish() when it's done.
 ##
-## Override:
-##   begin()          host: set up (choose a place, roll cards) and sync it
-##   status_text()    a few words for the strip under the clock ("2 cards left")
-##   time_left()      seconds until it ends, or -1 when it has no set end
+## Override begin(), status_text(), time_left() and holds_small_events().
 
 var spec: EventSpec
 var map: GameMap
@@ -28,6 +25,10 @@ func status_text() -> String:
 
 func time_left() -> float:
 	return -1.0
+
+## While true, small events wait.
+func holds_small_events() -> bool:
+	return false
 
 ## Host: ends the event everywhere.
 func finish() -> void:

@@ -266,6 +266,10 @@ func _say(line: String) -> void:
 	if line != "":
 		_bubble.push(line)
 
+## Small events wait while he's in his lair (not while roaming).
+func holds_small_events() -> bool:
+	return state == State.BOUND
+
 # --- Strip under the clock -------------------------------------------------------------
 
 func status_text() -> String:

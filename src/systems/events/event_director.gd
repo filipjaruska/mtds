@@ -9,7 +9,8 @@ class_name EventDirector
 ##     match, in random order. A map with more big events than marks gets a
 ##     random pick of them each match (EventSchedule).
 ##   - Small events (a roaming NPC) go by their spec's timing and chance, any
-##     time in between or after.
+##     time in between or after, but not during a big event's main part (a
+##     boss in his lair, a room game): they wait for it to end.
 ##
 ## Debug builds: F9 on the host starts the next event right away.
 
@@ -54,7 +55,10 @@ func _process(_delta: float) -> void:
 	if not GameManager.is_state(GameManager.GameState.PLAYING) or GameManager.tutorial_mode:
 		return
 	var now := _elapsed()
+	var held := active.any(func(e): return is_instance_valid(e) and e.holds_small_events())
 	for i in range(specs.size()):
+		if held and specs[i].size == EventSpec.Size.SMALL:
+			continue
 		if now >= _next_start[i] and _can_run(i):
 			if _rng.randf() < specs[i].chance:
 				start_now(i)

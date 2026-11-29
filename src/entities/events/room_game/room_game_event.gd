@@ -323,6 +323,10 @@ func _exit_tree() -> void:
 	if is_instance_valid(_hud):
 		_hud.queue_free()
 
+## Small events wait while it runs.
+func holds_small_events() -> bool:
+	return phase != Phase.DONE
+
 # --- Strip under the clock -------------------------------------------------------------
 
 func status_text() -> String:

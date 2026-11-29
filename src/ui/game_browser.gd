@@ -1,7 +1,5 @@
 extends Control
-## The Play screen: host a game, or join one by address. A line under the
-## buttons says what is happening ("Connecting...", or why it failed).
-## The server list is a placeholder until there is a real one (see GAMES).
+## Play screen: host, or join by address. The server list is a placeholder.
 
 ## Listed games. Placeholder: replace with a real server list.
 const GAMES := [
@@ -15,7 +13,7 @@ const GAMES := [
 var peer: ENetMultiplayerPeer
 var _connection_timer: Timer
 
-@onready var player_name_input: LineEdit = %NameInput
+@onready var _name_shown: Label = %NameShown
 @onready var address_input: LineEdit = %AddressInput
 @onready var port_input: LineEdit = %PortInput
 @onready var join_button: Button = %JoinButton
@@ -39,6 +37,7 @@ func _ready() -> void:
 	refresh_button.pressed.connect(_populate_game_list)
 	game_list.item_activated.connect(_on_game_selected)
 
+	_name_shown.text = GameSettings.player_name + "  (change it in Customize)"
 	_show_status("")
 	_populate_game_list()
 
@@ -48,9 +47,6 @@ func _join_game() -> void:
 		address = "127.0.0.1"
 	if address.is_empty():
 		_show_status("Enter the host's address first.", true)
-		return
-	if player_name_input.text.strip_edges().is_empty():
-		_show_status("Enter a name first.", true)
 		return
 	var port := _port()
 	peer = ENetMultiplayerPeer.new()
@@ -65,13 +61,10 @@ func _join_game() -> void:
 	_connection_timer.start(connection_timeout)
 
 func _host_game() -> void:
-	var player_name := player_name_input.text.strip_edges()
-	if player_name.is_empty():
-		_show_status("Enter a name first.", true)
-		return
+	var player_name := GameSettings.player_name
 	var port := _port()
 	peer = ENetMultiplayerPeer.new()
-	# ENet counts clients only; the host is the remaining player.
+	# ENet counts clients only, the host is the extra player.
 	var error := peer.create_server(port, GameManager.MAX_PLAYERS - 1)
 	if error != OK:
 		var reason := "the port is probably in use" if error == ERR_CANT_CREATE else error_string(error)
@@ -86,10 +79,7 @@ func _host_game() -> void:
 func _on_connected_to_server() -> void:
 	_connection_timer.stop()
 	EventManager.connected_to_host.emit()
-	var player_name := player_name_input.text.strip_edges()
-	if player_name.is_empty():
-		player_name = "Player %d" % multiplayer.get_unique_id()
-	GameManager.local_player_name = player_name
+	GameManager.local_player_name = GameSettings.player_name
 	get_tree().change_scene_to_file("res://src/ui/menus/lobby.tscn")
 
 func _on_connection_failed() -> void:
@@ -115,7 +105,6 @@ func _port() -> int:
 	return text.to_int() if text.is_valid_int() else default_port
 
 func _set_ui_enabled(enabled: bool) -> void:
-	player_name_input.editable = enabled
 	address_input.editable = enabled
 	port_input.editable = enabled
 	join_button.disabled = not enabled

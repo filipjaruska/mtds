@@ -118,6 +118,18 @@ theme_override_constants/margin_bottom = 12
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="NameLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
+layout_mode = 2
+text = "Name"
+theme_type_variation = &"MutedLabel"
+
+[node name="NameEdit" type="LineEdit" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+placeholder_text = "Enter your name"
+max_length = 20
+
 [node name="Label" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
 layout_mode = 2
 text = "Player Color"

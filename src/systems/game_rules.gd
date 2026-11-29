@@ -6,7 +6,7 @@ class_name GameRules
 
 @export_group("Match")
 ## Length of a match.
-@export_range(30.0, 3600.0, 10.0, "suffix:s") var match_seconds: float = 300.0
+@export_range(30.0, 3600.0, 10.0, "suffix:s") var match_seconds: float = 600.0
 ## Host included. Every map needs this many spawn points.
 @export_range(2, 8) var max_players: int = 8
 @export_range(0.0, 10.0, 0.1, "suffix:s") var respawn_seconds: float = 1.0
@@ -23,7 +23,6 @@ class_name GameRules
 @export_range(200.0, 1500.0, 25.0, "suffix:px/s") var dash_speed: float = 800.0
 @export_range(0.05, 1.0, 0.05, "suffix:s") var dash_seconds: float = 0.3
 @export_range(0.5, 10.0, 0.1, "suffix:s") var dash_cooldown_seconds: float = 3.5
-## Health without cards.
 @export_range(10.0, 1000.0, 5.0, "suffix:HP") var max_health: float = 100.0
 ## Health starts coming back this long after the last hit...
 @export_range(0.0, 30.0, 0.5, "suffix:s") var regen_delay_seconds: float = 5.0

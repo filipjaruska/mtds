@@ -9,7 +9,7 @@ const DEBUG_MAP := "res://src/scenes/debug.tscn"
 const LOBBY_SCENE := "res://src/ui/menus/lobby.tscn"
 ## Wait after the last join before (re)starting.
 const SETTLE_SECONDS := 2.5
-## A dev match runs for an hour instead of the usual five minutes.
+## A dev match runs for an hour instead of the usual ten minutes.
 const MATCH_SECONDS := 3600.0
 
 var _start_timer: Timer
@@ -66,7 +66,7 @@ func _join() -> void:
 func _start_debug_match() -> void:
 	var lobby := get_tree().get_first_node_in_group("Lobby")
 	if lobby == null:
-		_start_timer.start(0.5) # lobby not loaded yet
+		_start_timer.start(0.5)
 		return
 	if not _started_once:
 		_started_once = true

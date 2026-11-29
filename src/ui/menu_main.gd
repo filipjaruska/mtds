@@ -3,6 +3,7 @@ extends Control
 @onready var _preview: TextureRect = %Preview
 @onready var _color_picker: ColorPicker = %ColorPicker
 @onready var _reset_button: Button = %ResetButton
+@onready var _name_edit: LineEdit = %NameEdit
 
 
 func _ready() -> void:
@@ -18,6 +19,17 @@ func _ready() -> void:
 	_color_picker.color = color
 	_color_picker.color_changed.connect(_on_color_changed)
 	_reset_button.pressed.connect(_on_reset_pressed)
+	_name_edit.text = GameSettings.player_name
+	_name_edit.text_submitted.connect(func(_text: String) -> void: _save_name())
+	_name_edit.focus_exited.connect(_save_name)
+
+## Saved on Enter, focus loss and screen close.
+func _save_name() -> void:
+	GameSettings.set_player_name(_name_edit.text)
+	_name_edit.text = GameSettings.player_name
+
+func _exit_tree() -> void:
+	_save_name()
 
 
 func _on_color_changed(color: Color) -> void:

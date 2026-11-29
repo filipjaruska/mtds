@@ -117,13 +117,13 @@ text = "Name"
 vertical_alignment = 1
 theme_type_variation = &"MutedLabel"
 
-[node name="NameInput" type="LineEdit" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/HBoxContainer"]
+[node name="NameShown" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/HBoxContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Player"
-placeholder_text = "Enter your name"
+vertical_alignment = 1
 
 [node name="InfoPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer"]
 custom_minimum_size = Vector2(0, 160)
