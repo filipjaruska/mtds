@@ -129,6 +129,28 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 	if shooter_id != multiplayer.get_unique_id():
 		_spawn_tracers(origin, ends, impacts, def.id)
 
+## Host: an NPC (the Weeb) swings melee weapon `def_id` at `target` (a player):
+## it lands unless a wall or riot shield is in between or the target is out of
+## reach. Nobody inside a no-fighting zone is hurt (HealthComponent).
+func npc_swing(attacker: Node2D, target: Node2D, def_id: StringName) -> void:
+	var def := WeaponDefs.get_def(def_id)
+	var health = target.get_node_or_null("HealthComponent") if target else null
+	if not multiplayer.is_server() or def == null or health == null or health.is_dead:
+		return
+	var origin := attacker.global_position
+	if origin.distance_to(target.global_position) > def.max_range:
+		return
+	var space := attacker.get_world_2d().direct_space_state
+	var query := PhysicsRayQueryParameters2D.create(origin, target.global_position, WALL_LAYER | SHIELD_LAYER, [attacker.get_rid()])
+	var blocked := space.intersect_ray(query)
+	var dir := (target.global_position - origin).normalized()
+	if blocked.is_empty():
+		health.apply_damage(def.damage, def.armor_penetration, 0)
+		_show_slash_hit.rpc(target.global_position - dir * 18.0, dir, BulletFx.Impact.PLAYER)
+	elif blocked.collider is RiotShield:
+		blocked.collider.take_hit(def.damage)
+		_show_slash_hit.rpc(blocked.position, dir, BulletFx.Impact.SHIELD)
+
 ## Host: an NPC (Tutankhamun) fires `def_id` from `origin`. `exclude`: what the
 ## shots pass through (the NPC's own body).
 func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, exclude: Array[RID]) -> void:
@@ -138,8 +160,7 @@ func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName
 	var space := get_viewport().world_2d.direct_space_state
 	_shoot(origin, rotations, def, WeaponRules.effective_stats(def), exclude, space, 0)
 
-## Runs `effect` once a bullet from `from` would reach `to`, so damage lands
-## when the visible bullet does. The thing it hits may be gone by then.
+## Damage lands when the visible bullet does. The target may be gone by then.
 func _on_arrival(from: Vector2, to: Vector2, speed: float, effect: Callable) -> void:
 	var delay := from.distance_to(to) / maxf(speed, 1.0)
 	if delay < 0.01:

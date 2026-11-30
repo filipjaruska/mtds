@@ -12,6 +12,10 @@
 [ext_resource type="PackedScene" path="res://src/entities/weapons/weapon_spawner.tscn" id="10_weapon"]
 [ext_resource type="PackedScene" path="res://src/entities/powerups/powerup_spawner.tscn" id="11_cards"]
 [ext_resource type="Resource" path="res://src/entities/events/shady_fella/shady_fella_spec.tres" id="12_shady"]
+[ext_resource type="Resource" path="res://src/entities/events/weeb/weeb_spec.tres" id="13_weeb"]
+[ext_resource type="PackedScene" path="res://src/entities/events/weeb/weeb_lair.tscn" id="14_lair"]
+[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/torii (tmp).svg" id="15_torii"]
+[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/katana_stand (tmp).svg" id="16_stand"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/katana.tres" id="def_katana"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/m1903.tres" id="def_m1903"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/m4.tres" id="def_m4"]
@@ -31,7 +35,7 @@ border_tiles = 4
 script = ExtResource("1_map")
 playerScene = ExtResource("2_player")
 layout_rules = SubResource("Resource_rules")
-events = Array[Resource]([ExtResource("12_shady")])
+events = Array[Resource]([ExtResource("12_shady"), ExtResource("13_weeb")])
 
 [node name="Rooms" type="Node2D" parent="."]
 
@@ -59,6 +63,19 @@ facing = 2
 position = Vector2(864, 416)
 script = ExtResource("6_door")
 facing = 1
+
+[node name="WeebLair" parent="Rooms/Shrine" instance=ExtResource("14_lair")]
+position = Vector2(480, 160)
+
+[node name="KatanaStand" type="Sprite2D" parent="Rooms/Shrine"]
+z_index = -5
+position = Vector2(480, 494)
+texture = ExtResource("16_stand")
+
+[node name="Torii" type="Sprite2D" parent="Rooms/Shrine"]
+z_index = 4
+position = Vector2(480, 712)
+texture = ExtResource("15_torii")
 
 [node name="Platform" type="Node2D" parent="Rooms"]
 position = Vector2(1536, 128)

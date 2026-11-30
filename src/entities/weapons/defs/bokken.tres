@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/entities/weapons/weapon_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://src/entities/weapons/bokken.tscn" id="2_view"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bokken"
+display_name = "Bokken"
+fire_rate = 1.4
+damage = 22.0
+max_range = 90.0
+range_class = "melee"
+mag_size = 1
+reload_time = 0.1
+melee = true
+arc_degrees = 110.0
+view_scene = ExtResource("2_view")

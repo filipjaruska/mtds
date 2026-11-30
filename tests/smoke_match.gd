@@ -88,6 +88,7 @@ func _run() -> void:
 	await frames(2)
 	await _blackjack(game_manager)
 	await _tutankhamun(game_manager)
+	await _weeb(game_manager)
 
 	print("SMOKE: %d failures" % _failures.size())
 	quit(1 if not _failures.is_empty() else 0)
@@ -362,3 +363,40 @@ func _tutankhamun(game_manager) -> void:
 	check(await wait_until(func(): return health.current_health < before, 2.0), "a fireball costs health (%s -> %s)" % [before, health.current_health])
 	check(LoadoutRules.active(holder.loadout).ammo == ammo_before, "and no ammo")
 	map.free()
+
+
+## The Weeb: melee guard, never leaves his room, drops Dual Wield.
+func _weeb(game_manager) -> void:
+	game_manager.map_seed = 3
+	var map: Node = load("res://tests/maps/events_test.tscn").instantiate()
+	root.add_child(map)
+	await frames(5)
+	var player: Node2D = map.get_node("1")
+	var health = player.get_health_component()
+	var director = map.get_node("Events")
+	director.start_now(2)
+	await frames(3)
+	var event = director.get_node_or_null("Event_1")
+	check(event != null and event.home != null, "the Weeb found his altar")
+	if event == null or event.home == null:
+		map.free()
+		return
+	check(event.body.visible and event.state == BossRules.State.BOUND, "he wakes and guards his room")
+	player.global_position = event.body.global_position + Vector2(-200, 60)
+	check(await wait_until(func(): return health.current_health < 100.0, 5.0), "he dashed in and hit the intruder (hp %s)" % health.current_health)
+	check(event.held_area.has_point(event.body.global_position), "and stayed in his room")
+	check(not event.holds_small_events(), "a guard holds no small events up")
+	event.body.take_hit(10000.0, 1)
+	await frames(3)
+	check(event.state == BossRules.State.DEAD, "killed")
+	var dual := false
+	var weapon := false
+	for child in map.get_children():
+		if String(child.name).begins_with("DroppedCard_") and child.get("powerup_def") and child.powerup_def.id == &"dual_wield":
+			dual = true
+		if String(child.name).begins_with("DroppedWeapon_"):
+			weapon = true
+	check(dual, "he dropped Dual Wield")
+	check(not weapon, "and no weapon")
+	map.free()
+

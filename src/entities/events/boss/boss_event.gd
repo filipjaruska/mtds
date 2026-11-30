@@ -7,7 +7,8 @@ class_name BossEvent
 ##     anyone he sees, also through the doorways);
 ##   - if he is still standing after that, he roams the map and hunts players
 ##     (with Held Seconds below 0 he never leaves: a guard);
-##   - he fights with a weapon (a WeaponDef: its damage, fire, burn...);
+##   - he fights with a weapon (a WeaponDef: its damage, fire, burn...); with a
+##     melee weapon he closes in, dashes the last stretch and swings;
 ##   - killed, he drops a weapon and cards.
 ## A new boss is a new scene (look, name, lines, numbers) with this script; see
 ## tutankhamun/tutankhamun.tscn. The scene needs: Body (NpcBody) with Look
@@ -33,6 +34,12 @@ const FALLBACK_LAIR_SIZE := Vector2(640, 640)
 @export_range(0.2, 5.0, 0.05, "suffix:s") var fire_seconds: float = 1.2
 ## Walks up to this distance, then stands and shoots.
 @export_range(50.0, 1000.0, 10.0, "suffix:px") var keep_distance: float = 320.0
+## While held, only attack players inside the lair.
+@export var only_intruders: bool = false
+## Melee: dashes in from this far,
+@export_range(0.0, 600.0, 10.0, "suffix:px") var dash_distance: float = 240.0
+## at this many times his walk speed.
+@export_range(1.0, 8.0, 0.1) var dash_speed_mult: float = 3.5
 @export_group("Weapon and drops")
 ## What he fights with (a WeaponDef id: its damage, speed, burn...).
 @export var weapon: StringName = &"pharaoh_staff"
@@ -64,6 +71,8 @@ var _pause_until := 0
 var _next_shot := 0
 var _next_look := 0
 var _target := 0
+var _dash_until := 0
+var _dash_dir := Vector2.ZERO
 var _bubble: ChatBubbleView
 
 func _ready() -> void:
@@ -117,6 +126,9 @@ func _physics_process(delta: float) -> void:
 		_next_look = now + 200
 		_target = _find_target()
 	var target := _player(_target)
+	if _is_melee():
+		_melee_tick(now, delta, target)
+		return
 	if target:
 		_aim_at(target.global_position)
 		if now >= _next_shot:
@@ -127,6 +139,45 @@ func _physics_process(delta: float) -> void:
 	else:
 		_wander(now, delta)
 
+func _is_melee() -> bool:
+	var def := WeaponDefs.get_def(weapon)
+	return def != null and def.melee
+
+## Walk up, dash the last stretch, swing.
+func _melee_tick(now: int, delta: float, target: Node2D) -> void:
+	if now < _dash_until:
+		body.velocity = _dash_dir * speed * dash_speed_mult
+		body.move_and_slide()
+		_keep_held()
+		if target and body.global_position.distance_to(target.global_position) <= WeaponDefs.get_def(weapon).max_range * 0.8:
+			_dash_until = 0
+		return
+	if target == null:
+		_wander(now, delta)
+		return
+	_aim_at(target.global_position)
+	var reach := WeaponDefs.get_def(weapon).max_range
+	var distance := body.global_position.distance_to(target.global_position)
+	if distance <= reach and now >= _next_shot:
+		_next_shot = now + int(fire_seconds * 1000.0)
+		var combat: CombatServer = map.get_node_or_null("Combat")
+		if combat:
+			combat.npc_swing(body, target, weapon)
+		_swing.rpc()
+		return
+	if distance <= dash_distance and distance > reach * 0.8 and now >= _next_shot:
+		_dash_dir = (target.global_position - body.global_position).normalized()
+		_dash_until = now + int(distance / (speed * dash_speed_mult) * 1000.0)
+		return
+	_hunt(now, delta, target.global_position, reach * 0.7)
+
+## Held: stay inside the lair's room.
+func _keep_held() -> void:
+	if state == State.BOUND and not held_area.grow(-40.0).has_point(body.global_position):
+		body.global_position = body.global_position.clamp(held_area.position + Vector2.ONE * 40.0, held_area.end - Vector2.ONE * 40.0)
+		_path = PackedVector2Array()
+		_dash_until = 0
+
 ## Not in a calm zone.
 func _find_target() -> int:
 	var space := body.get_world_2d().direct_space_state
@@ -134,6 +185,8 @@ func _find_target() -> int:
 	for player in get_tree().get_nodes_in_group("Player"):
 		var health = player.get_node_or_null("HealthComponent")
 		if health == null or health.is_dead or PeaceZone.covers(player):
+			continue
+		if only_intruders and state == State.BOUND and not held_area.has_point(player.global_position):
 			continue
 		var query := PhysicsRayQueryParameters2D.create(body.global_position, player.global_position, CombatServer.WALL_LAYER, [body.get_rid()])
 		var seen := space.intersect_ray(query).is_empty()
@@ -171,8 +224,8 @@ func _wander_spot() -> Vector2:
 	return map.random_walkable_point(rng, body.position)
 
 ## Roaming with someone in sight: close in, then stand and shoot.
-func _hunt(now: int, delta: float, target: Vector2) -> void:
-	if not BossRules.should_close_in(body.position, target, keep_distance):
+func _hunt(now: int, delta: float, target: Vector2, keep: float = -1.0) -> void:
+	if not BossRules.should_close_in(body.position, target, keep if keep >= 0.0 else keep_distance):
 		_path = PackedVector2Array()
 		return
 	if _path.is_empty() or now >= _pause_until:
@@ -195,9 +248,7 @@ func _follow(delta: float) -> void:
 	if _stuck_seconds > 0.6:
 		_stuck_seconds = 0.0
 		_path = PackedVector2Array()
-	if state == State.BOUND and not held_area.has_point(body.global_position):
-		body.global_position = body.global_position.clamp(held_area.position + Vector2.ONE * 40.0, held_area.end - Vector2.ONE * 40.0)
-		_path = PackedVector2Array()
+	_keep_held()
 
 func _player(peer: int) -> Node2D:
 	return map.get_node_or_null(str(peer)) as Node2D if peer > 0 else null
@@ -251,6 +302,15 @@ func _set_state(new_state: State, line: String) -> void:
 		body.collision_layer = 0
 		create_tween().tween_property(body, "modulate:a", 0.0, 2.0).set_delay(0.4)
 
+## Every peer.
+@rpc("authority", "call_local", "unreliable")
+func _swing() -> void:
+	var start := _weapon.rotation
+	var tween := create_tween()
+	tween.tween_property(_weapon, "rotation", start - 0.9, 0.06)
+	tween.tween_property(_weapon, "rotation", start + 0.9, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_weapon, "rotation", start, 0.2)
+
 @rpc("authority", "call_local", "unreliable_ordered")
 func _sync_hp(value: float) -> void:
 	hp = value
@@ -268,7 +328,7 @@ func _say(line: String) -> void:
 
 ## Small events wait while he's in his lair (not while roaming).
 func holds_small_events() -> bool:
-	return state == State.BOUND
+	return state == State.BOUND and free_at_msec >= 0 # guards don't block
 
 # --- Strip under the clock -------------------------------------------------------------
 

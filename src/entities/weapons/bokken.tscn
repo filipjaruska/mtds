@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/weapons/weapon_view.gd" id="1_view"]
+[ext_resource type="Texture2D" path="res://src/assets/weapons/bokken/bokken (tmp).svg" id="2_art"]
+
+[node name="Bokken" type="Node2D" node_paths=PackedStringArray("muzzle", "sprite")]
+script = ExtResource("1_view")
+muzzle = NodePath("Sprite2D/Tip")
+sprite = NodePath("Sprite2D")
+swing_degrees = 110.0
+casing_size = Vector2(0, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(22, 0)
+texture = ExtResource("2_art")
+
+[node name="Tip" type="Marker2D" parent="Sprite2D"]
+position = Vector2(34, 0)

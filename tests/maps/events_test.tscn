@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://src/entities/events/blackjack/blackjack_table.tscn" id="bj_table"]
 [ext_resource type="PackedScene" path="res://src/entities/events/tutankhamun/tutankhamun_sarcophagus.tscn" id="tut_coffin"]
 [ext_resource type="Resource" path="res://tests/maps/tutankhamun_test_spec.tres" id="tut_spec"]
+[ext_resource type="PackedScene" path="res://src/entities/events/weeb/weeb_lair.tscn" id="weeb_lair"]
+[ext_resource type="Resource" path="res://tests/maps/weeb_test_spec.tres" id="weeb_spec"]
 [ext_resource type="Resource" path="res://tests/maps/blackjack_test_spec.tres" id="bj_spec"]
 [ext_resource type="PackedScene" path="res://src/entities/powerups/powerup_spawner.tscn" id="bj_cards"]
 
@@ -22,7 +24,7 @@ tile_set = ExtResource("3_tiles")
 script = ExtResource("1_map")
 playerScene = ExtResource("2_player")
 layout_rules = SubResource("Resource_rules")
-events = Array[Resource]([ExtResource("bj_spec"), ExtResource("tut_spec")])
+events = Array[Resource]([ExtResource("bj_spec"), ExtResource("tut_spec"), ExtResource("weeb_spec")])
 
 [node name="Rooms" type="Node2D" parent="."]
 
@@ -88,6 +90,9 @@ position = Vector2(384, 330)
 [node name="Sarcophagus" parent="Rooms/Hall" instance=ExtResource("tut_coffin")]
 position = Vector2(704, 224)
 wake_offset = Vector2(-110, 40)
+
+[node name="WeebLair" parent="Rooms/Hall" instance=ExtResource("weeb_lair")]
+position = Vector2(430, 120)
 
 [node name="SpawnLocations" type="Node2D" parent="."]
 
