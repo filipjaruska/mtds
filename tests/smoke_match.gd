@@ -89,6 +89,7 @@ func _run() -> void:
 	await _blackjack(game_manager)
 	await _tutankhamun(game_manager)
 	await _weeb(game_manager)
+	await _pachinko(game_manager)
 
 	print("SMOKE: %d failures" % _failures.size())
 	quit(1 if not _failures.is_empty() else 0)
@@ -398,5 +399,56 @@ func _weeb(game_manager) -> void:
 			weapon = true
 	check(dual, "he dropped Dual Wield")
 	check(not weapon, "and no weapon")
+	map.free()
+
+## Pachinko on Tokyo Ruins: the parlor opens, the player walks up to a machine
+## and plays it (three balls, a card per winning ball), cannot play twice, and
+## the parlor stays open afterwards with its card area on.
+func _pachinko(game_manager) -> void:
+	game_manager.map_seed = 4
+	var map: Node = load("res://src/scenes/maps/tokyo_ruins.tscn").instantiate()
+	root.add_child(map)
+	await frames(5)
+	var player: Node2D = map.get_node("1")
+	var pm = player.get_node("PowerupManager")
+	pm.take_all_cards.rpc_id(1)
+	var director = map.get_node("Events")
+	var index := -1
+	for i in range(director.specs.size()):
+		if director.specs[i].display_name == "Pachinko":
+			index = i
+	director.start_now(index)
+	await frames(3)
+	var event = director.get_node_or_null("Event_1")
+	check(event != null and event.table != null, "pachinko found its parlor and machines")
+	if event == null or event.table == null:
+		map.free()
+		return
+	var room = event.room
+	check(not room.is_closed(), "the parlor opens")
+	player.global_position = event.table.seats()[0].global_position
+	await frames(4)
+	await tap("interact")
+	check(await wait_until(func(): return event.machine_user[0] == 1, 2.0), "the player took the first machine")
+	var balls: Array = event._sessions[0].balls if event._sessions.has(0) else []
+	var wins := balls.filter(func(b): return b.win).size()
+	check(balls.size() == 3, "three balls")
+	check(await wait_until(func(): return event.machine_user[0] == 0, 10.0), "the machine is free again after the three balls")
+	var held := 0
+	for slot in pm.inventory:
+		held += slot.count
+	check(held == wins, "a card per winning ball (%d won, holds %d)" % [wins, held])
+	player.global_position = event.table.seats()[1].global_position
+	await frames(4)
+	await tap("interact")
+	await frames(5)
+	check(event.machine_user[1] == 0, "one go each")
+	var table = event.table
+	event.phase_ends_msec = 0 # time is up
+	check(await wait_until(func(): return not is_instance_valid(event), 3.0), "the parlor's time ends")
+	await frames(3)
+	check(not is_instance_valid(table), "the machines are gone")
+	check(not room.is_closed(), "the parlor stays open")
+	check(map.get_node("CardDrops/CardsParlor").enabled, "its card area is on")
 	map.free()
 

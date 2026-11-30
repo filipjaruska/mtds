@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/events/pachinko/pachinko_event.gd" id="1_event"]
+
+[node name="Pachinko" type="Node2D"]
+script = ExtResource("1_event")
+game_name = "Pachinko"
+gate = &"pachinko"
+open_seconds = 60.0
+starting_cards = 0
+line_open = "Welcome home, master! The machines are open~"
+line_lock = ""
+line_empty = ""
+line_all_lose = ""
+line_all_win = ""
+line_mixed = ""
+status_playing = "playing"

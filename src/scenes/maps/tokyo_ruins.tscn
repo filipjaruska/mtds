@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://src/entities/events/weeb/weeb_lair.tscn" id="14_lair"]
 [ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/torii (tmp).svg" id="15_torii"]
 [ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/katana_stand (tmp).svg" id="16_stand"]
+[ext_resource type="Resource" path="res://src/entities/events/pachinko/pachinko_spec.tres" id="17_pachinko"]
+[ext_resource type="PackedScene" path="res://src/entities/events/pachinko/pachinko_table.tscn" id="18_machines"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/katana.tres" id="def_katana"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/m1903.tres" id="def_m1903"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/m4.tres" id="def_m4"]
@@ -35,7 +37,7 @@ border_tiles = 4
 script = ExtResource("1_map")
 playerScene = ExtResource("2_player")
 layout_rules = SubResource("Resource_rules")
-events = Array[Resource]([ExtResource("12_shady"), ExtResource("13_weeb")])
+events = Array[Resource]([ExtResource("12_shady"), ExtResource("13_weeb"), ExtResource("17_pachinko")])
 
 [node name="Rooms" type="Node2D" parent="."]
 
@@ -287,6 +289,9 @@ facing = 0
 position = Vector2(416, 672)
 script = ExtResource("6_door")
 facing = 2
+
+[node name="PachinkoTable" parent="Rooms/PachinkoParlor" instance=ExtResource("18_machines")]
+position = Vector2(384, 352)
 
 [node name="ParlorSpot1" type="Marker2D" parent="Rooms"]
 position = Vector2(2336, 1376)

@@ -57,7 +57,8 @@ give it a new `id`; it shows up in the game by itself.
 ### Making a map
 
 A map is one scene with its rooms painted in place (`src/scenes/maps/catacombs.tscn`
-is the example). Each match the corridors between the rooms are carved anew,
+is the example indoors, tunnels between rooms; `tokyo_ruins.tscn` outdoors,
+streets between buildings and rubble everywhere else). Each match the corridors between the rooms are carved anew,
 and rooms in a swap group may trade places, so no two matches look the same.
 
 1. Duplicate `src/scenes/map_template.tscn` into `src/scenes/maps/` (every
@@ -125,8 +126,8 @@ numbers (set on the scene's root node, in the inspector).
 | Kind | Script | What it does | Themes |
 |---|---|---|---|
 | Roaming NPC | `roaming_npc/` | wanders with a few cards: walk up and pick one, or shoot him and one drops while he runs off | Shady Fella |
-| Boss | `boss/` | wakes in his lair (a `BossLair` prop in a room), is held there for a while (or always: a guard), then hunts players; drops a weapon and cards | Tutankhamun |
-| Room game | `room_game/` | a semi-permanent room opens, no fighting inside; whoever is in when the doors shut plays a quick game at the table (a `RoomGameTable`) and loses, keeps or wins cards; then everyone is sent out and the room stays open | Blackjack |
+| Boss | `boss/` | wakes in his lair (a `BossLair` prop in a room), is held there for a while (or always: a guard), then hunts players; shoots or fights in melee; drops a weapon and cards | Tutankhamun, the Weeb |
+| Room game | `room_game/` | a semi-permanent room opens, no fighting inside; whoever is in when the doors shut plays a quick game at the table (a `RoomGameTable`) and loses, keeps or wins cards; then everyone is sent out and the room stays open. Or, like pachinko, players come and go and play machines first come first served | Blackjack, Pachinko |
 
 - **Shady Fella** (`shady_fella/`) wanders the map with 3 cards. Each player
   gets one; the next player picks from what is left.
@@ -136,6 +137,14 @@ numbers (set on the scene's root node, in the inspector).
   burning for 3 seconds, so their health does not come back. Killed, he drops
   the Pharaoh's Staff (fireballs that cost the shooter 4 health each instead
   of ammo; `src/entities/weapons/defs/pharaoh_staff.tres`) and a Swift Feet card.
+- **The Weeb** (`weeb/`, Tokyo Ruins): guards the katana shrine once he
+  wakes, and only goes for players inside it. He closes in, dashes the last
+  stretch and swings his bokken. Killed, he drops Dual Wield. The katana can be
+  taken any time: kill him with it (it breaks, you get the card) or without it.
+- **Pachinko** (`pachinko/`, Tokyo Ruins): the parlor opens for a minute with
+  four machines. Walk up to a free one and press interact, first come first
+  served, one go each: three balls, and each one in the middle pocket wins a
+  random card. Nobody loses cards. The maid café girl runs it.
 - **Blackjack** (`blackjack/`): the room's doors open for 30 seconds. At the
   table anyone without cards is given two; players and the dealer draw to 17.
   Beat the dealer and win as many random cards as your hand holds; 21 wins

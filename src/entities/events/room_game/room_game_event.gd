@@ -152,11 +152,15 @@ func _process(_delta: float) -> void:
 		return
 	match phase:
 		Phase.OPEN:
-			_lock()
+			_open_time_up()
 		Phase.PLAYING:
 			_settle()
 		Phase.RESULT:
 			_send_out()
+
+## Host: table games lock players in; pachinko-style games close instead.
+func _open_time_up() -> void:
+	_lock()
 
 ## Host, for tests.
 func lock_now() -> void:
