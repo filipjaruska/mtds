@@ -166,6 +166,10 @@ func _event_blocks(map: Node, player: Node2D, holder) -> void:
 	await frames(2)
 	check(pm.inventory[0].def == &"armor", "the host gave a card, inventory=%s" % [pm.inventory])
 	check(pm.hand_ids == ([&"armor"] as Array[StringName]), "the host knows the hand: %s" % [pm.hand_ids])
+	# A stack of cards takes one slot: the host sees room for more.
+	pm.inventory = PowerupRules.with_slot(pm.inventory, 0, &"armor", 4)
+	pm._report_hand()
+	check(pm.hand_slots_used == 1 and pm.host_has_free_slot(), "four cards in one stack leave room (slots used %d)" % pm.hand_slots_used)
 	pm.take_all_cards.rpc_id(1)
 	await frames(2)
 	check(pm.get_used_inventory_slots() == 0 and pm.hand_ids.is_empty(), "the host took the cards")

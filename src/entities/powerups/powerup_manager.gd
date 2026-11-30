@@ -17,6 +17,8 @@ var inventory: Array = PowerupRules.empty_inventory(MAX_INVENTORY_SLOTS)
 var active: Array = []
 ## Host: the hand as the owner last reported it.
 var hand_ids: Array[StringName] = []
+## Host: filled slots.
+var hand_slots_used := 0
 
 @onready var player_node: Node = get_parent()
 
@@ -41,7 +43,7 @@ func _process(_delta: float) -> void:
 func get_modifiers() -> Dictionary:
 	return PowerupRules.modifiers(active)
 
-## Spread multiplier for dual wielding, or -1.0 when Dual Wield is not active.
+## -1.0 when Dual Wield isn't active.
 func get_dual_wield_spread() -> float:
 	var entry := PowerupRules.entry_with_ability(active, &"dual_wield")
 	if entry.is_empty():
@@ -139,7 +141,7 @@ func _consume_use_from_host(def_id: StringName) -> void:
 
 ## Host only.
 func host_has_free_slot() -> bool:
-	return hand_ids.size() < MAX_INVENTORY_SLOTS
+	return hand_slots_used < MAX_INVENTORY_SLOTS
 
 ## Host -> owner. Full hand: see PowerupRules.slot_for_given_card.
 @rpc("any_peer", "call_local", "reliable")
@@ -178,15 +180,18 @@ func _report_hand() -> void:
 	for slot in inventory:
 		for i in range(slot.count):
 			ids.append(slot.def)
+	var used := get_used_inventory_slots()
 	if multiplayer.is_server():
 		hand_ids = ids
+		hand_slots_used = used
 	else:
-		_receive_hand.rpc_id(1, ids)
+		_receive_hand.rpc_id(1, ids, used)
 
 @rpc("any_peer", "reliable")
-func _receive_hand(ids: Array[StringName]) -> void:
+func _receive_hand(ids: Array[StringName], slots_used: int) -> void:
 	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == get_multiplayer_authority():
 		hand_ids = ids
+		hand_slots_used = slots_used
 
 func clear_on_death() -> void:
 	if not is_multiplayer_authority():

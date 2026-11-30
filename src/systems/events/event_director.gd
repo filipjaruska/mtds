@@ -45,6 +45,13 @@ func _ready() -> void:
 		_runs.append(0)
 	for k in range(big.size()):
 		_next_start[big[k]] = big_at[k]
+	if OS.is_debug_build() and not specs.is_empty():
+		var plan: Array = []
+		for i in range(specs.size()):
+			var at := _next_start[i]
+			@warning_ignore("integer_division")
+			plan.append("%s %s" % [specs[i].display_name, "not this match" if at == INF else "%d:%02d" % [int(at) / 60, int(at) % 60]])
+		print("[events] %s" % ", ".join(plan))
 
 func _elapsed() -> float:
 	return GameManager.get_match_duration() - GameManager.match_time_remaining
