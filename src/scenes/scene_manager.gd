@@ -221,6 +221,9 @@ func plan_layout(seed_value: int) -> Dictionary:
 
 ## Every peer builds from the same seed, so node paths match for RPCs.
 func build_layout(seed_value: int) -> Dictionary:
+	for variants: RoomVariants in find_children("*", "RoomVariants", true, false):
+		if not _in_preview(variants):
+			variants.keep(variants.pick(seed_value))
 	var plan := plan_layout(seed_value)
 	if not plan.ok:
 		push_warning("Map %s, layout %d: %s" % [name, seed_value, "; ".join(plan.problems)])
@@ -323,12 +326,15 @@ func _report_layout(signature: int) -> void:
 		layout_differs.append(peer)
 		push_error("Map %s: player %d built a different layout from the host's (seed %d)." % [name, peer, GameManager.map_seed])
 
-## Host -> everyone: open or close the gates of every room with this gate name.
+## Host -> everyone: opens or closes every gated room and EventGate with this name.
 @rpc("authority", "call_local", "reliable")
 func set_gate_open(gate: StringName, open: bool) -> void:
 	for room in rooms:
 		if room.gate == gate:
 			room.set_gates_open(open)
+	for door: EventGate in find_children("*", "EventGate", true, false):
+		if door.gate == gate:
+			door.set_open(open)
 	_walk = null
 
 func _preview_layout() -> void:

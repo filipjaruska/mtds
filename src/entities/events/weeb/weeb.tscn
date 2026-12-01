@@ -21,6 +21,7 @@ properties/1/replication_mode = 1
 script = ExtResource("1_event")
 boss_name = "The Weeb"
 lair = &"weeb"
+opens_gate = &"shrine"
 hp_max = 400.0
 speed = 150.0
 held_seconds = -1.0

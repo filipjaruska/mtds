@@ -144,3 +144,26 @@ func test_props_block_the_walk_grid() -> void:
 		check(grid.is_point_solid(cell), "%s blocks NPCs" % prop_path)
 	map.free()
 
+## The Tokyo shrine: one of its first rooms is kept each match (the same for
+## the same seed), and its sanctum stays shut until the Weeb's gate opens.
+func test_shrine_variants_and_sanctum() -> void:
+	var picked := {}
+	for seed_value in range(1, 13):
+		var map: GameMap = load("res://src/scenes/maps/tokyo_ruins.tscn").instantiate()
+		map.build_layout(seed_value)
+		var kept: Array = map.get_node("Rooms/Shrine/FirstRoom").get_children()
+		check_eq(kept.size(), 1, "one first room kept")
+		picked[kept[0].name] = true
+		if seed_value == 1:
+			var again: GameMap = load("res://src/scenes/maps/tokyo_ruins.tscn").instantiate()
+			again.build_layout(1)
+			check_eq(again.get_node("Rooms/Shrine/FirstRoom").get_child(0).name, kept[0].name, "the same seed keeps the same room")
+			again.free()
+			var door: EventGate = map.get_node("Rooms/Shrine/SanctumDoor")
+			var cell := Vector2i((map._map_point(door) / MapRoom.TILE).floor())
+			check(map.walk_grid().is_point_solid(cell), "the sanctum is shut")
+			map.set_gate_open(&"shrine", true)
+			check(door.is_open() and not map.walk_grid().is_point_solid(cell), "opened by its gate")
+		map.free()
+	check_eq(picked.size(), 2, "both first rooms come up")
+

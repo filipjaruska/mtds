@@ -23,6 +23,8 @@ const FALLBACK_LAIR_SIZE := Vector2(640, 640)
 @export var boss_name: String = "Tutankhamun"
 ## Must match BossLair.boss.
 @export var lair: StringName = &"tutankhamun"
+## Gate name opened when he wakes. Empty = none.
+@export var opens_gate: StringName = &""
 @export_group("Numbers")
 @export_range(50.0, 5000.0, 10.0, "suffix:HP") var hp_max: float = 500.0
 ## Players walk at about 200.
@@ -113,6 +115,8 @@ func begin() -> void:
 		push_warning("%s: the map has no BossLair for \"%s\"." % [boss_name, lair])
 		finish.call_deferred()
 		return
+	if opens_gate != &"":
+		map.set_gate_open.rpc(opens_gate, true)
 	_wake.rpc(home.wake_position(), held_seconds, _line(lines_wake))
 
 func _physics_process(delta: float) -> void:
