@@ -1,18 +1,56 @@
+@tool
 extends "res://src/scenes/scene_manager.gd"
-## The tutorial (single player, started by TutorialLauncher). A row of rooms,
-## one lesson each; the signs name your actual key bindings: {action} in a
-## sign's text is replaced with what that input action is bound to.
+## The tutorial map. {action} in a sign's text shows the key bound to it.
+## Shady Fella only appears in the events room and keeps coming back.
+
+## The events room, in tiles (Shady Fella keeps to it).
+const EVENTS_ROOM := Rect2i(135, 1, 26, 10)
+## Seconds before he comes back.
+const FELLA_AGAIN_MSEC := 2000
+
+var _fella_again_at := 0
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		super._ready()
+		return
 	var token := RegEx.create_from_string("\\{(\\w+)\\}")
-	for sign in $Signs.get_children():
-		var text: String = sign.text
+	for board in $Signs.get_children():
+		var text: String = board.text
 		for found in token.search_all(text):
 			var action := found.get_string(1)
 			if InputMap.has_action(action):
 				text = text.replace(found.get_string(), "[%s]" % GameSettings.get_action_binding_text(action))
-		sign.text = text
+		board.text = text
 		# The signs keep their size from the scene; the look comes from the palette.
-		sign.remove_theme_color_override("font_color")
-		UiPalette.world_text(sign, UiPalette.L, UiPalette.TEXT)
+		board.remove_theme_color_override("font_color")
+		UiPalette.world_text(board, UiPalette.L, UiPalette.TEXT)
 	super._ready()
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint() or not multiplayer.is_server():
+		return
+	var director := get_node_or_null("Events") as EventDirector
+	if director == null or director.specs.is_empty():
+		return
+	var now := Time.get_ticks_msec()
+	if not director.active.is_empty():
+		_fella_again_at = now + FELLA_AGAIN_MSEC
+		return
+	if now >= _fella_again_at and _player_in_events_room():
+		director.start_now(0)
+
+func _player_in_events_room() -> bool:
+	var room := Rect2(Vector2(EVENTS_ROOM.position) * MapRoom.TILE, Vector2(EVENTS_ROOM.size) * MapRoom.TILE)
+	for player in get_tree().get_nodes_in_group("Player"):
+		if room.has_point(player.global_position):
+			return true
+	return false
+
+func random_walkable_point(rng: RandomNumberGenerator, fallback: Vector2 = Vector2.ZERO) -> Vector2:
+	var grid := walk_grid()
+	for attempt in range(200):
+		var cell := Vector2i(rng.randi_range(EVENTS_ROOM.position.x, EVENTS_ROOM.end.x - 1), rng.randi_range(EVENTS_ROOM.position.y, EVENTS_ROOM.end.y - 1))
+		if grid.is_in_boundsv(cell) and not grid.is_point_solid(cell):
+			return grid.get_point_position(cell)
+	return fallback

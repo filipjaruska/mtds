@@ -50,6 +50,31 @@ func _run() -> void:
 	await create_timer(0.4).timeout # the bullet has to fly there first
 	check(target.hp < target.MAX_HP, "a shot damages the target (hp %.0f)" % target.hp)
 
+	# The shuffle room: two of a kind merge into one stack.
+	var pm = player.get_node("PowerupManager")
+	check(map.has_node("CardDrops/Shuffle_1") and map.has_node("CardDrops/Shuffle_2"), "the shuffle room has pairs of cards")
+	check(map.get_node("Signs/Sign7").text.contains("merge"), "the shuffle room's sign explains merging")
+
+	# The events room: Shady Fella turns up while you are in it, and stays in it.
+	var director = map.get_node("Events")
+	check(director.active.is_empty(), "no event before the events room")
+	player.global_position = Vector2(140 * 64, 6 * 64)
+	var deadline := Time.get_ticks_msec() + 3000
+	while director.active.is_empty() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(not director.active.is_empty(), "Shady Fella turns up in the events room")
+	if not director.active.is_empty():
+		var fella: Node2D = director.active[0].body
+		await create_timer(0.5).timeout
+		var room := Rect2(Vector2(map.EVENTS_ROOM.position) * 64.0, Vector2(map.EVENTS_ROOM.size) * 64.0)
+		check(room.has_point(fella.global_position), "and keeps to it: %s" % fella.global_position)
+		director.active[0].finish()
+		await create_timer(0.3).timeout
+		deadline = Time.get_ticks_msec() + 4000
+		while director.active.is_empty() and Time.get_ticks_msec() < deadline:
+			await process_frame
+		check(not director.active.is_empty(), "he comes back while you stay")
+
 	var menu = current_scene.get_children().filter(func(c): return c is CanvasLayer and c.has_method("is_open"))[0]
 	menu._set_open(true)
 	check(not menu._end_match.visible and menu._leave.text == "Leave tutorial", "Esc menu fits the tutorial")
