@@ -14,8 +14,8 @@ static func enter(thing: Node2D, player: Node2D) -> void:
 	_player = player
 	_frame = -1
 
-static func leave(thing: Node2D) -> void:
-	_near.erase(thing)
+static func leave(thing: Object) -> void:
+	_near = _near.filter(func(n): return is_instance_valid(n) and n != thing)
 	_frame = -1
 
 ## True only for the closest thing (checked once per frame).

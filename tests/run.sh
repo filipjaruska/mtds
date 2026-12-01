@@ -61,7 +61,8 @@ step() {
 	name=$1
 	shift
 	log="$LOG_DIR/$name.log"
-	if "$@" >"$log" 2>&1; then
+	# A script error the test itself did not notice still fails the step.
+	if "$@" >"$log" 2>&1 && ! grep -q "SCRIPT ERROR" "$log"; then
 		echo "  ok    $name"
 		return 0
 	fi
@@ -88,7 +89,7 @@ run_net() {
 	script 90 res://tests/net_match.gd -- --role=client >"$LOG_DIR/net-client.log" 2>&1 || client_exit=$?
 	host_exit=0
 	wait "$host_pid" || host_exit=$?
-	if [ "$host_exit" -eq 0 ] && [ "$client_exit" -eq 0 ]; then
+	if [ "$host_exit" -eq 0 ] && [ "$client_exit" -eq 0 ] 			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/net-host.log" "$LOG_DIR/net-client.log"; then
 		echo "  ok    net"
 		return 0
 	fi

@@ -3,14 +3,15 @@ class_name PachinkoEvent
 ## The pachinko parlor (a room game, see RoomGameEvent), played differently
 ## from blackjack: nobody is locked in. While the parlor is open there are a
 ## few machines (the table's seats); walk up to a free one and press interact
-## to play it, first come first served. Everyone plays once: three balls, each
-## dropping through the pins (PachinkoRules); a ball in the middle pocket wins a
-## random card. Nobody loses cards. When the time is up the machines switch off
-## (games already going finish first) and the room stays open, its card area
-## switched on.
+## to play it, first come first served. A play is one ball dropping through
+## the pins (PachinkoRules); in the middle pocket it wins a random card. Each
+## player has three tries. Nobody loses cards. When the time is up the machines
+## switch off (balls already dropping land first), everyone in the parlor is
+## sent back out to spawn points and the room stays open, its card area on.
 
 @export_group("Pachinko")
-@export_range(1, 10) var balls_per_player: int = 3
+## Balls per player.
+@export_range(1, 10) var tries_per_player: int = 3
 ## Chance that a ball lands in the winning pocket.
 @export_range(0.0, 1.0, 0.01) var win_chance: float = 0.33
 ## How long one ball takes to drop.
@@ -27,14 +28,14 @@ const STEP_WIDTH := 7.0
 ## Every peer: peer id per machine (0 = free).
 var machine_user: Array[int] = []
 
-# Host only: who has played, and each running machine's balls and start time.
+# Host only.
 var _played := {}
 var _sessions := {} # seat -> {peer, balls, started, paid}
 
 var _shows := {} # seat -> {balls, started, nodes: Array}
 var _prompt: Label
 var _focus_seat := -1
-var _i_played := false
+var _my_tries := 0
 var _seat_keys: Array[Node2D] = []
 
 func _ready() -> void:
@@ -55,9 +56,11 @@ func _ready() -> void:
 # --- Host -------------------------------------------------------------------------------
 
 func _open_time_up() -> void:
-	# Games already going finish first; nobody new starts (see request_play).
+	# Let dropping balls land, then send everyone out.
 	if _sessions.is_empty():
-		_close_down(line_close)
+		_say_all.rpc(line_close)
+		_inside = players_inside()
+		_send_out()
 
 func _accepting() -> bool:
 	return phase == Phase.OPEN and Time.get_ticks_msec() < phase_ends_msec
@@ -69,11 +72,11 @@ func request_play(seat: int) -> void:
 	var peer := multiplayer.get_remote_sender_id()
 	var player := _player(peer)
 	if not _accepting() or seat < 0 or seat >= machine_user.size() or machine_user[seat] != 0 \
-			or _played.has(peer) or player == null or player.get_health_component().is_dead \
+			or int(_played.get(peer, 0)) >= tries_per_player or player == null or player.get_health_component().is_dead \
 			or player.global_position.distance_to(table.seats()[seat].global_position) > reach:
 		return
-	_played[peer] = true
-	var balls := PachinkoRules.roll_balls(balls_per_player, win_chance, rng)
+	_played[peer] = int(_played.get(peer, 0)) + 1
+	var balls := PachinkoRules.roll_balls(1, win_chance, rng)
 	_sessions[seat] = {"peer": peer, "balls": balls, "started": Time.get_ticks_msec(), "paid": 0}
 	_start_machine.rpc(seat, peer, balls)
 
@@ -108,7 +111,7 @@ func _process(delta: float) -> void:
 func _start_machine(seat: int, peer: int, balls: Array) -> void:
 	machine_user[seat] = peer
 	if peer == multiplayer.get_unique_id():
-		_i_played = true
+		_my_tries += 1
 	_shows[seat] = {"balls": balls, "started": Time.get_ticks_msec(), "nodes": [], "shown": 0}
 
 @rpc("authority", "call_local", "reliable")
@@ -167,7 +170,7 @@ func _show_landing(seat: int, run: Dictionary, win: bool) -> void:
 
 func _local_prompt() -> void:
 	var me := _player(multiplayer.get_unique_id()) if map else null
-	var can_play := me != null and phase == Phase.OPEN and not _i_played
+	var can_play := me != null and phase == Phase.OPEN and _my_tries < tries_per_player
 	_focus_seat = -1
 	for i in range(_seat_keys.size()):
 		var near := can_play and machine_user[i] == 0 and me.global_position.distance_to(_seat_keys[i].global_position) <= reach
@@ -180,7 +183,7 @@ func _local_prompt() -> void:
 	_prompt.visible = _focus_seat >= 0
 	if _focus_seat < 0:
 		return
-	_prompt.text = "[%s] Play" % GameSettings.get_action_binding_text("interact")
+	_prompt.text = "[%s] Play  %d/%d" % [GameSettings.get_action_binding_text("interact"), _my_tries + 1, tries_per_player]
 	_prompt.global_position = _seat_keys[_focus_seat].global_position + Vector2(-70, 34)
 	if InputManager.is_interact_pressed():
 		request_play.rpc_id(1, _focus_seat)
@@ -188,16 +191,21 @@ func _local_prompt() -> void:
 func _game_cleared() -> void:
 	for seat in _shows.keys():
 		_free_machine(seat)
-	for key in _seat_keys:
-		if is_instance_valid(key):
-			Interactables.leave(key)
+	_forget_machines()
 	if is_instance_valid(_prompt):
 		_prompt.visible = false
 
 func _exit_tree() -> void:
 	super._exit_tree()
-	for key in _seat_keys:
-		Interactables.leave(key)
+	_forget_machines()
+
+## The machines may already be freed (the table goes first).
+func _forget_machines() -> void:
+	for i in range(_seat_keys.size()):
+		var key: Variant = _seat_keys[i]
+		if is_instance_valid(key):
+			Interactables.leave(key)
+	_seat_keys.clear()
 
 # --- Strip under the clock -------------------------------------------------------------
 
