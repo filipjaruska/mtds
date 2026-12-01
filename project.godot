@@ -187,6 +187,7 @@ scoreboard={
 2d_physics/layer_3="walls"
 2d_physics/layer_4="shields"
 2d_physics/layer_5="npcs"
+2d_physics/layer_6="water"
 
 [rendering]
 

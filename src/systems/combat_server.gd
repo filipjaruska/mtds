@@ -9,6 +9,8 @@ const HITBOX_LAYER := 2 # physics layer 2 "hitboxes"
 const WALL_LAYER := 4 # physics layer 3 "walls" (map TileSets use this)
 const SHIELD_LAYER := RiotShield.SHIELD_LAYER # physics layer 4 "shields"
 const NPC_LAYER := 16 # physics layer 5 "npcs" (Shady Fella...)
+## Physics layer 6 "water": stops walking, not shots (shots never test it).
+const WATER_LAYER := 32
 ## Bodies in this group can be shot and cut: they have take_hit(amount,
 ## shooter_id) and is_hittable() (TrainingTarget, Shady Fella).
 const SHOOTABLE := &"shootable"
@@ -170,10 +172,8 @@ func _on_arrival(from: Vector2, to: Vector2, speed: float, effect: Callable) -> 
 		if is_inside_tree():
 			effect.call())
 
-## Melee: the closest living enemy in the arc takes the hit, unless a wall or
-## riot shield is in between (a shield takes the hit instead). Dual-wielded
-## blades strike together: the second swing finds the next-closest enemy,
-## because the first one's target is already down.
+## Melee hits the closest enemy in the arc (a shield in the way takes it).
+## With two blades the second hits the next-closest.
 func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: bool, aim: float,
 		stats: Dictionary, space: PhysicsDirectSpaceState2D, exclude: Array[RID]) -> void:
 	var now := Time.get_ticks_msec()

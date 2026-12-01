@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" load_steps=13 format=3]
+[gd_resource type="TileSet" load_steps=19 format=3]
 
 [ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_floor (tmp).svg" id="0_tex"]
 [ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_street (tmp).svg" id="1_tex"]
@@ -6,6 +6,9 @@
 [ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_rubble (tmp).svg" id="3_tex"]
 [ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_debris (tmp).svg" id="4_tex"]
 [ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_planks (tmp).svg" id="5_tex"]
+[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_grass (tmp).svg" id="6_tex"]
+[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_water (tmp).svg" id="7_tex"]
+[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_fence (tmp).svg" id="8_tex"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0"]
 texture = ExtResource("0_tex")
@@ -39,13 +42,35 @@ texture = ExtResource("5_tex")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6"]
+texture = ExtResource("6_tex")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7"]
+texture = ExtResource("7_tex")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8"]
+texture = ExtResource("8_tex")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
 [resource]
 tile_size = Vector2i(64, 64)
 physics_layer_0/collision_layer = 4
 physics_layer_0/collision_mask = 0
+physics_layer_1/collision_layer = 32
+physics_layer_1/collision_mask = 0
 sources/0 = SubResource("TileSetAtlasSource_0")
 sources/1 = SubResource("TileSetAtlasSource_1")
 sources/2 = SubResource("TileSetAtlasSource_2")
 sources/3 = SubResource("TileSetAtlasSource_3")
 sources/4 = SubResource("TileSetAtlasSource_4")
 sources/5 = SubResource("TileSetAtlasSource_5")
+sources/6 = SubResource("TileSetAtlasSource_6")
+sources/7 = SubResource("TileSetAtlasSource_7")
+sources/8 = SubResource("TileSetAtlasSource_8")

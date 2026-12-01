@@ -6,6 +6,11 @@ class_name BossLair
 
 ## Must match the BossEvent's lair name.
 @export var boss: StringName = &""
+## Area he's held in, relative to the lair. Empty = the whole room.
+@export var held_rect: Rect2 = Rect2():
+	set(value):
+		held_rect = value
+		queue_redraw()
 ## Where he steps out, relative to the lair.
 @export var wake_offset: Vector2 = Vector2(0, 90):
 	set(value):
@@ -30,6 +35,8 @@ func open() -> void:
 func _draw() -> void:
 	if Engine.is_editor_hint():
 		draw_circle(wake_offset, 10.0, Color(1.0, 0.75, 0.2, 0.8), false, 3.0)
+		if held_rect.has_area():
+			draw_rect(held_rect, Color(1.0, 0.75, 0.2, 0.8), false, 3.0)
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()

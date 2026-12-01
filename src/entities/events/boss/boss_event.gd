@@ -83,7 +83,9 @@ func _ready() -> void:
 	home = _find_lair()
 	if home:
 		var room := map.room_of(home)
-		if room:
+		if home.held_rect.has_area():
+			held_area = Rect2(home.global_position + home.held_rect.position, home.held_rect.size)
+		elif room:
 			var used := room.used_rect()
 			held_area = Rect2(room.global_position + Vector2(used.position) * MapRoom.TILE, Vector2(used.size) * MapRoom.TILE)
 		else:
