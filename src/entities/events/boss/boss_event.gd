@@ -67,9 +67,7 @@ var home: BossLair
 var held_area: Rect2
 
 # Host only.
-var _path := PackedVector2Array()
-var _stuck_seconds := 0.0
-var _pause_until := 0
+var _walker: NpcWalker
 var _next_shot := 0
 var _next_look := 0
 var _target := 0
@@ -79,6 +77,7 @@ var _bubble: ChatBubbleView
 
 func _ready() -> void:
 	hp = hp_max
+	_walker = NpcWalker.new(body, map, rng)
 	_name.text = boss_name
 	home = _find_lair()
 	if home:
@@ -125,8 +124,9 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server() or map == null or home == null or state == State.DEAD:
 		return
 	var now := Time.get_ticks_msec()
+	_walker.area = held_area if state == State.BOUND else Rect2()
 	if state == State.BOUND and BossRules.next_state(state, hp, now, free_at_msec) == State.ROAMING:
-		_path = PackedVector2Array()
+		_walker.stop()
 		_set_state.rpc(State.ROAMING, _line(lines_free))
 	if now >= _next_look:
 		_next_look = now + 200
@@ -141,9 +141,9 @@ func _physics_process(delta: float) -> void:
 			_next_shot = now + int(fire_seconds * 1000.0)
 			_fire(target.global_position)
 	if state == State.ROAMING and target:
-		_hunt(now, delta, target.global_position)
+		_walker.approach(target.global_position, keep_distance, delta, speed)
 	else:
-		_wander(now, delta)
+		_walker.wander(delta, speed)
 
 func _is_melee() -> bool:
 	var def := WeaponDefs.get_def(weapon)
@@ -159,7 +159,7 @@ func _melee_tick(now: int, delta: float, target: Node2D) -> void:
 			_dash_until = 0
 		return
 	if target == null:
-		_wander(now, delta)
+		_walker.wander(delta, speed)
 		return
 	_aim_at(target.global_position)
 	var reach := WeaponDefs.get_def(weapon).max_range
@@ -175,13 +175,13 @@ func _melee_tick(now: int, delta: float, target: Node2D) -> void:
 		_dash_dir = (target.global_position - body.global_position).normalized()
 		_dash_until = now + int(distance / (speed * dash_speed_mult) * 1000.0)
 		return
-	_hunt(now, delta, target.global_position, reach * 0.7)
+	_walker.approach(target.global_position, reach * 0.7, delta, speed)
 
-## Held: stay inside the lair's room.
+## Stops a dash that would leave the lair.
 func _keep_held() -> void:
-	if state == State.BOUND and not held_area.grow(-40.0).has_point(body.global_position):
-		body.global_position = body.global_position.clamp(held_area.position + Vector2.ONE * 40.0, held_area.end - Vector2.ONE * 40.0)
-		_path = PackedVector2Array()
+	var before := body.global_position
+	_walker.keep_inside()
+	if body.global_position != before:
 		_dash_until = 0
 
 ## Not in a calm zone.
@@ -209,52 +209,6 @@ func _fire(point: Vector2) -> void:
 	var aim := (point - body.global_position).angle() + deg_to_rad(rng.randf_range(-3.0, 3.0))
 	var origin := body.global_position + Vector2.RIGHT.rotated(aim) * 44.0
 	combat.npc_fire(origin, PackedFloat32Array([aim]), weapon, [body.get_rid()])
-
-## Walk to a random spot (inside his lair while he is held there), rest, repeat.
-func _wander(now: int, delta: float) -> void:
-	if _path.is_empty():
-		if now < _pause_until:
-			return
-		_path = map.find_path(body.position, _wander_spot())
-		_pause_until = now + rng.randi_range(600, 1800)
-		return
-	_follow(delta)
-
-func _wander_spot() -> Vector2:
-	if state == State.BOUND:
-		for attempt in range(30):
-			var spot := map.random_walkable_point(rng, body.position)
-			if held_area.grow(-MapRoom.TILE).has_point(spot):
-				return spot
-		return body.position
-	return map.random_walkable_point(rng, body.position)
-
-## Roaming with someone in sight: close in, then stand and shoot.
-func _hunt(now: int, delta: float, target: Vector2, keep: float = -1.0) -> void:
-	if not BossRules.should_close_in(body.position, target, keep if keep >= 0.0 else keep_distance):
-		_path = PackedVector2Array()
-		return
-	if _path.is_empty() or now >= _pause_until:
-		_path = map.find_path(body.position, target)
-		_pause_until = now + 500
-	if not _path.is_empty():
-		_follow(delta)
-
-func _follow(delta: float) -> void:
-	var next := _path[0]
-	var step := next - body.position
-	if step.length() <= speed * delta:
-		body.position = next
-		_path.remove_at(0)
-		return
-	body.velocity = step.normalized() * speed
-	body.move_and_slide()
-	# Pushed against something the walk grid does not know: try another way.
-	_stuck_seconds = _stuck_seconds + delta if body.get_real_velocity().length() < speed * 0.2 else 0.0
-	if _stuck_seconds > 0.6:
-		_stuck_seconds = 0.0
-		_path = PackedVector2Array()
-	_keep_held()
 
 func _player(peer: int) -> Node2D:
 	return map.get_node_or_null(str(peer)) as Node2D if peer > 0 else null

@@ -53,9 +53,7 @@ var offer: Array[StringName] = []
 var _chooser := 0
 var _chooser_since := 0
 var _picked := {}
-var _path := PackedVector2Array()
-var _stuck_seconds := 0.0
-var _pause_until := 0
+var _walker: NpcWalker
 var _leave_at := 0
 var _flee_from := Vector2.ZERO
 var _flee_until := 0
@@ -65,6 +63,7 @@ var _dialog: CanvasLayer = null
 var _bubble: ChatBubbleView
 
 func _ready() -> void:
+	_walker = NpcWalker.new(body, map, rng)
 	_reach.body_entered.connect(_on_body_entered)
 	_reach.body_exited.connect(_on_body_exited)
 	_prompt.visible = false
@@ -118,9 +117,9 @@ func _physics_process(delta: float) -> void:
 			if now >= _leave_at:
 				_leave(lines_bye[0])
 				return
-			_wander(now, delta, speed)
+			_walker.wander(delta, speed)
 		State.BUSY:
-			body.velocity = Vector2.ZERO
+			_walker.stop()
 			var chooser := _player(_chooser)
 			if chooser == null or now - _chooser_since > int((choose_seconds + 1.0) * 1000.0) \
 					or chooser.global_position.distance_to(body.global_position) > reach * 1.5:
@@ -129,50 +128,7 @@ func _physics_process(delta: float) -> void:
 			if now >= _flee_until:
 				finish()
 				return
-			_run(delta, speed * (1.8 if state == State.FLEEING else 1.0))
-
-## Walk a path to a random spot, rest a moment, pick another.
-func _wander(now: int, delta: float, pace: float) -> void:
-	if _path.is_empty():
-		if now < _pause_until:
-			return
-		_path = map.find_path(body.position, map.random_walkable_point(rng, body.position))
-		_pause_until = now + rng.randi_range(800, 2200)
-		return
-	_follow(delta, pace)
-
-func _follow(delta: float, pace: float) -> void:
-	var next := _path[0]
-	var step := next - body.position
-	if step.length() <= pace * delta:
-		body.position = next
-		_path.remove_at(0)
-		if _path.is_empty():
-			_pause_until = Time.get_ticks_msec() + rng.randi_range(800, 2200)
-		return
-	body.velocity = step.normalized() * pace
-	body.move_and_slide()
-	# Pushed against something the walk grid does not know: try another way.
-	_stuck_seconds = _stuck_seconds + delta if body.get_real_velocity().length() < pace * 0.2 else 0.0
-	if _stuck_seconds > 0.6:
-		_stuck_seconds = 0.0
-		_path = PackedVector2Array()
-
-## Away from whoever shot him (or just away), along the walk grid.
-func _run(delta: float, pace: float) -> void:
-	if _path.is_empty():
-		var best := body.position
-		var best_distance := -1.0
-		for i in range(6):
-			var spot := map.random_walkable_point(rng, body.position)
-			var distance := spot.distance_to(_flee_from)
-			if distance > best_distance:
-				best_distance = distance
-				best = spot
-		_path = map.find_path(body.position, best)
-		if _path.is_empty():
-			return
-	_follow(delta, pace)
+			_walker.flee(_flee_from, delta, speed * (1.8 if state == State.FLEEING else 1.0))
 
 func _player(peer: int) -> Node2D:
 	return map.get_node_or_null(str(peer)) as Node2D if peer > 0 else null
@@ -197,14 +153,14 @@ func on_hit(_amount: float, shooter_id: int) -> void:
 	_flee_from = shooter.global_position if shooter else body.position
 	_close_choice()
 	_flee_until = Time.get_ticks_msec() + int(flee_seconds * 1000.0)
-	_path = PackedVector2Array()
+	_walker.stop()
 	_set_state.rpc(State.FLEEING, [] as Array[StringName], lines_hit[rng.randi_range(0, lines_hit.size() - 1)])
 
 func _leave(line: String) -> void:
 	_close_choice()
 	_flee_from = body.position
 	_flee_until = Time.get_ticks_msec() + int(flee_seconds * 1000.0)
-	_path = PackedVector2Array()
+	_walker.stop()
 	_set_state.rpc(State.LEAVING, offer, line)
 
 func _close_choice() -> void:
@@ -230,7 +186,7 @@ func request_open() -> void:
 		return
 	_chooser = peer
 	_chooser_since = Time.get_ticks_msec()
-	_path = PackedVector2Array()
+	_walker.stop()
 	_set_state.rpc(State.BUSY, offer, "")
 	_open_dialog.rpc_id(peer, offer)
 
