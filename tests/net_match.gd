@@ -1,10 +1,13 @@
 extends SceneTree
-## Two-process network test through the real lobby flow. Run both:
-##   godot --headless --path . -s res://tests/net_match.gd -- --role=host
-##   godot --headless --path . -s res://tests/net_match.gd -- --role=client
+## Two-process network test through the real lobby flow, in two parts that
+## run side by side (tests/run.sh net), each a host and a client:
+##   core    lobby settings, shooting, cards, respawn, riot shield, chat, Shady Fella
+##   events  the blackjack room and Tutankhamun (on the events test map)
+##   godot --headless --path . -s res://tests/net_match.gd -- --role=host --part=core
+##   godot --headless --path . -s res://tests/net_match.gd -- --role=client --part=core
 ## Each process exits 0 when all of its checks passed.
 
-const PORT := 18734
+const PORT := 18734 # core; events uses the next port
 const MAP_PATH := "res://tests/maps/test_arena.tscn"
 const MAP_NAME := "TestArena"
 const EVENTS_MAP := "res://tests/maps/events_test.tscn"
@@ -14,6 +17,7 @@ var _started := false
 var _role := "host"
 var _chat_log: Array = [] # [peer id, text] as received
 var _map_name := MAP_NAME
+var _part := "core"
 
 func _process(_delta: float) -> bool:
 	if not _started:
@@ -21,6 +25,10 @@ func _process(_delta: float) -> bool:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--role="):
 				_role = arg.trim_prefix("--role=")
+			elif arg.begins_with("--part="):
+				_part = arg.trim_prefix("--part=")
+		if _part == "events":
+			_map_name = "EventsTest"
 		if _role == "host":
 			_run_host()
 		else:
@@ -30,7 +38,15 @@ func _process(_delta: float) -> bool:
 func check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
-		printerr("[%s] FAIL %s" % [_role, message])
+		printerr("[%s %s] FAIL %s" % [_part, _role, message])
+
+## Waits until `thing` has been freed (no lambda holding on to the freed object).
+func wait_freed(thing: Object, timeout_sec: float) -> bool:
+	var ref: WeakRef = weakref(thing)
+	return await wait_until(func(): return ref.get_ref() == null, timeout_sec)
+
+func _port() -> int:
+	return PORT + (1 if _part == "events" else 0)
 
 func wait_until(condition: Callable, timeout_sec: float) -> bool:
 	var deadline := Time.get_ticks_msec() + int(timeout_sec * 1000.0)
@@ -44,7 +60,7 @@ func seconds(sec: float) -> void:
 	await create_timer(sec).timeout
 
 func finish() -> void:
-	print("[%s] NET: %d failures" % [_role, _failures.size()])
+	print("[%s %s] NET: %d failures" % [_part, _role, _failures.size()])
 	await seconds(0.5)
 	quit(1 if not _failures.is_empty() else 0)
 
@@ -65,7 +81,7 @@ func _chat_from(peer_id: int) -> Array:
 func _run_host() -> void:
 	_listen_to_chat()
 	var peer := ENetMultiplayerPeer.new()
-	peer.create_server(PORT, 4)
+	peer.create_server(_port(), 4)
 	root.multiplayer.multiplayer_peer = peer
 	root.get_node("GameManager").local_player_name = "Host"
 	change_scene_to_file("res://src/ui/menus/lobby.tscn")
@@ -77,8 +93,12 @@ func _run_host() -> void:
 		if id != 1:
 			client_id = id
 	check(await wait_until(func(): return gm.get_player(client_id).get("color", Color.WHITE).is_equal_approx(Color(1, 0, 0)), 5.0), "the client's new colour reached the lobby")
-	# Host picks the lobby settings; the client must see all of them (see _run_client).
 	var lobby = current_scene
+	if _part == "events":
+		await _host_events(lobby, gm, client_id)
+		finish()
+		return
+	# Host picks the lobby settings; the client must see all of them (see _run_client).
 	gm.set_map(MAP_PATH)
 	lobby._on_gametype_dropdown_item_selected(1) # teams
 	check(gm.get_team(1) != gm.get_team(client_id), "host and client on different teams")
@@ -138,15 +158,17 @@ func _run_host() -> void:
 		check(fella_event.state == RoamingNpcRules.State.FLEEING, "shot: he runs")
 
 	await seconds(6.0) # let the client finish its checks
+	finish()
 
+## Host, events part: a match on the events test map; blackjack, then Tutankhamun.
+func _host_events(lobby, gm, client_id: int) -> void:
 	# Blackjack: a new match on a map with the room. Both players go in, the
 	# host shuts the doors, the cards are dealt (see _run_client).
 	lobby.start_game.rpc(EVENTS_MAP, 3)
-	_map_name = "EventsTest"
 	check(await wait_until(func(): return _player(1) != null and _player(client_id) != null, 5.0), "blackjack map started")
 	check(await wait_until(func(): return _map().layout_agreed.has(client_id), 5.0), "the client built the same map layout: differs=%s" % [_map().layout_differs])
 	await seconds(1.0)
-	director = _map().get_node("Events")
+	var director = _map().get_node("Events")
 	director.start_now(0)
 	check(await wait_until(func(): return director.has_node("Event_1"), 2.0), "blackjack started on the host")
 	var table_event = director.get_node_or_null("Event_1")
@@ -162,7 +184,7 @@ func _run_host() -> void:
 		if client_seat >= 0:
 			var won: bool = table_event.results[client_seat] != table_event.LOSE_ALL
 			check(await wait_until(func(): return client_hand.hand_ids.is_empty() != won, 4.0), "the host knows what the client kept (won=%s, %s)" % [won, client_hand.hand_ids])
-		check(await wait_until(func(): return not is_instance_valid(table_event), 10.0), "the blackjack event ended")
+		check(await wait_freed(table_event, 10.0), "the blackjack event ended")
 		check(await wait_until(func(): return not area.has_point(_player(client_id).global_position), 3.0), "the client went back out")
 	await seconds(4.0) # let the client finish its blackjack checks
 
@@ -176,7 +198,6 @@ func _run_host() -> void:
 		tut.body.take_hit(10000.0, 1)
 		check(tut.state == BossRules.State.DEAD, "the host killed him")
 	await seconds(4.0) # let the client finish its checks
-	finish()
 
 func _run_client() -> void:
 	# Retry until the host is listening, so the client may start first.
@@ -184,7 +205,7 @@ func _run_client() -> void:
 	var deadline := Time.get_ticks_msec() + 20000
 	while not connected and Time.get_ticks_msec() < deadline:
 		var peer := ENetMultiplayerPeer.new()
-		peer.create_client("127.0.0.1", PORT)
+		peer.create_client("127.0.0.1", _port())
 		root.multiplayer.multiplayer_peer = peer
 		connected = await wait_until(func(): return peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED, 3.0)
 		if not connected:
@@ -201,6 +222,10 @@ func _run_client() -> void:
 	settings.player_name = "Client"
 	settings.player_color = Color(1, 0, 0)
 	settings.profile_changed.emit()
+	if _part == "events":
+		await _client_events(my_id)
+		finish()
+		return
 	check(await wait_until(func(): return _player(1) != null and _player(my_id) != null, 20.0), "match started on client")
 	_listen_to_chat()
 	var chat = root.get_node("ChatManager")
@@ -264,14 +289,18 @@ func _run_client() -> void:
 		check(await wait_until(func(): return not input_manager.choosing_card, 3.0), "the trade closed")
 		check(await wait_until(func(): return fella_event.state == RoamingNpcRules.State.FLEEING, 8.0), "client sees him run when shot")
 		check(_map().get_children().any(func(c): return String(c.name).begins_with("DroppedCard_")), "client sees the card he dropped")
-		check(await wait_until(func(): return not is_instance_valid(fella_event), 6.0), "client sees him go")
+		check(await wait_freed(fella_event, 6.0), "client sees him go")
 
-	# Blackjack on the next map (see _run_host): walk in, play, get sent out.
-	_map_name = "EventsTest"
+	finish()
+
+## Client, events part (see _host_events): walk into the blackjack room, play,
+## get sent out; then see Tutankhamun wake and drop his staff.
+func _client_events(my_id: int) -> void:
+	# Blackjack (see _host_events): walk in, play, get sent out.
 	check(await wait_until(func(): return _player(my_id) != null and _map().has_node("Events/Event_1"), 20.0), "client sees the blackjack room open")
 	var table_event = _map().get_node_or_null("Events/Event_1")
 	if table_event:
-		me = _player(my_id)
+		var me: Node2D = _player(my_id)
 		var room = _map().get_node("Rooms/BlackjackRoom")
 		check(await wait_until(func(): return not room.is_closed(), 3.0), "the doors open on the client")
 		var area: Rect2 = table_event.room_area()
@@ -290,16 +319,15 @@ func _run_client() -> void:
 			var won: bool = table_event.results[seat_index] != table_event.LOSE_ALL
 			check(await wait_until(func(): return (hand.get_used_inventory_slots() > 0) == won, 3.0), "client kept its cards only if it won (won=%s)" % won)
 		var table = table_event.table
-		check(await wait_until(func(): return not is_instance_valid(table_event), 10.0), "client sees the event end")
+		check(await wait_freed(table_event, 10.0), "client sees the event end")
 		check(not area.has_point(me.global_position), "client sent back out: %s" % me.global_position)
 		check(not is_instance_valid(table), "client sees the table gone")
 		check(not room.is_closed(), "the room stays open on the client")
 
 	# Tutankhamun (see _run_host).
-	director = _map().get_node("Events")
+	var director = _map().get_node("Events")
 	check(await wait_until(func(): return director.has_node("Event_2"), 10.0), "client sees Tutankhamun wake")
 	var tut = director.get_node_or_null("Event_2")
 	if tut:
 		check(await wait_until(func(): return tut.body.visible and tut.home.opened, 3.0), "client sees him step out of his sarcophagus")
 		check(await wait_until(func(): return _map().get_children().any(func(c): return String(c.name).begins_with("DroppedWeapon_") and c.weapon_def.id == &"pharaoh_staff"), 8.0), "client sees the staff he dropped")
-	finish()

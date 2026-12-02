@@ -2,7 +2,8 @@
 # Runs the headless test suites. Shared by the git hooks and CI.
 #
 #   sh tests/run.sh quick      import + compile + unit + lobby navigation   (~8 s)
-#   sh tests/run.sh full       quick + smoke match + Esc menu + tutorial + network test + dedicated server (~3 min)
+#   sh tests/run.sh full       quick + smoke match + Esc menu + tutorial + network test (~2 min)
+#   sh tests/run.sh all        full + the dedicated server test (CI)
 #   sh tests/run.sh unit smoke ...   individual steps: import compile unit nav smoke pause tutorial net server
 #
 # Godot binary, first match wins:
@@ -78,27 +79,39 @@ run_import() {
 	echo "  ok    import"
 }
 
+# The network test in two parts that run side by side, each a host and a
+# client: core (lobby, shooting, cards, chat, Shady Fella) and events (the
+# blackjack room, Tutankhamun). See tests/net_match.gd.
 run_net() {
-	script 90 res://tests/net_match.gd -- --role=host >"$LOG_DIR/net-host.log" 2>&1 &
-	host_pid=$!
-	# Head start for the host; the client also retries until the host is up.
+	pids=""
+	for part in core events; do
+		script 90 res://tests/net_match.gd -- --role=host --part=$part >"$LOG_DIR/net-$part-host.log" 2>&1 &
+		pids="$pids $!"
+	done
+	# Head start for the hosts; the clients also retry until their host is up.
 	if command -v sleep >/dev/null 2>&1; then
 		sleep 2
 	fi
-	client_exit=0
-	script 90 res://tests/net_match.gd -- --role=client >"$LOG_DIR/net-client.log" 2>&1 || client_exit=$?
-	host_exit=0
-	wait "$host_pid" || host_exit=$?
-	if [ "$host_exit" -eq 0 ] && [ "$client_exit" -eq 0 ] \
-			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/net-host.log" "$LOG_DIR/net-client.log"; then
+	for part in core events; do
+		script 90 res://tests/net_match.gd -- --role=client --part=$part >"$LOG_DIR/net-$part-client.log" 2>&1 &
+		pids="$pids $!"
+	done
+	failed=0
+	for pid in $pids; do
+		wait "$pid" || failed=1
+	done
+	if grep -q "SCRIPT ERROR" "$LOG_DIR"/net-*.log; then
+		failed=1
+	fi
+	if [ "$failed" -eq 0 ]; then
 		echo "  ok    net"
 		return 0
 	fi
-	echo "  FAIL  net (host exit $host_exit, client exit $client_exit)" >&2
-	echo "--- host ---" >&2
-	cat "$LOG_DIR/net-host.log" >&2
-	echo "--- client ---" >&2
-	cat "$LOG_DIR/net-client.log" >&2
+	echo "  FAIL  net" >&2
+	for log in "$LOG_DIR"/net-*.log; do
+		echo "--- $(basename "$log" .log) ---" >&2
+		cat "$log" >&2
+	done
 	return 1
 }
 
@@ -147,7 +160,8 @@ run() {
 		net) run_net ;;
 		server) run_server ;;
 		quick) run import && run compile && run unit && run nav ;;
-		full) run quick && run smoke && run pause && run tutorial && run net && run server ;;
+		full) run quick && run smoke && run pause && run tutorial && run net ;;
+		all) run full && run server ;;
 		*) echo "tests/run.sh: unknown step '$1'" >&2; return 2 ;;
 	esac
 }

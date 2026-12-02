@@ -50,3 +50,6 @@ jobs:
 
       - name: Network test (host + client)
         run: sh tests/run.sh net
+
+      - name: Dedicated server test (server + two clients)
+        run: sh tests/run.sh server

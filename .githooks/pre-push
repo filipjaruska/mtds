@@ -1,5 +1,13 @@
 #!/bin/sh
-# Full test run before pushing (~50 s): quick tests + smoke match + network test.
+# Full test run before pushing (~2 min): quick tests + smoke match + network test.
+# The dedicated server test as well when server or lobby code is in the push.
 root=$(git rev-parse --show-toplevel)
 echo "pre-push: running full tests"
-exec sh "$root/tests/run.sh" full
+steps="full"
+upstream=$(git rev-parse --abbrev-ref --symbolic-full-name "@{upstream}" 2>/dev/null || true)
+if [ -n "$upstream" ] && git diff --name-only "$upstream"...HEAD 2>/dev/null \
+		| grep -qE "src/systems/(dedicated_server|game_system)\.gd|src/ui/lobby\.gd|tests/dedicated_client\.gd"; then
+	echo "pre-push: server or lobby code changed: running the dedicated server test too"
+	steps="full server"
+fi
+exec sh "$root/tests/run.sh" $steps

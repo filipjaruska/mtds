@@ -94,6 +94,11 @@ func _run() -> void:
 	print("SMOKE: %d failures" % _failures.size())
 	quit(1 if not _failures.is_empty() else 0)
 
+## Waits until `thing` has been freed (no lambda holding on to the freed object).
+func wait_freed(thing: Object, timeout_sec: float) -> bool:
+	var ref: WeakRef = weakref(thing)
+	return await wait_until(func(): return ref.get_ref() == null, timeout_sec)
+
 func wait_until(condition: Callable, timeout_sec: float) -> bool:
 	var deadline := Time.get_ticks_msec() + int(timeout_sec * 1000.0)
 	while Time.get_ticks_msec() < deadline:
@@ -247,7 +252,7 @@ func _shady_fella(map: Node, player: Node2D) -> void:
 	check(await wait_until(func(): return event.state == RoamingNpcRules.State.FLEEING, 2.0), "shot: he runs")
 	var dropped_after := map.get_children().filter(func(c): return String(c.name).begins_with("DroppedCard_")).size()
 	check(dropped_after == dropped_before + 1, "one of his cards dropped")
-	check(await wait_until(func(): return not is_instance_valid(event), 6.0), "and he is gone")
+	check(await wait_freed(event, 6.0), "and he is gone")
 	check(director.active.is_empty(), "no event running")
 
 ## Blackjack room: lock-in, deal, payout, send out, stays open.
@@ -294,7 +299,7 @@ func _blackjack(game_manager) -> void:
 	else:
 		check(held == 0, "a loss takes every card: %s" % [pm.inventory])
 	var table = event.table
-	check(await wait_until(func(): return not is_instance_valid(event), 10.0), "the event ends")
+	check(await wait_freed(event, 10.0), "the event ends")
 	await frames(3)
 	check(not area.has_point(player.global_position), "sent back out: %s" % player.global_position)
 	check(not is_instance_valid(table), "the table is gone")
@@ -346,7 +351,7 @@ func _tutankhamun(game_manager) -> void:
 			card_pickup = child
 	check(staff_pickup != null and staff_pickup.global_position.distance_to(where) < 80.0, "he dropped his staff")
 	check(card_pickup != null, "and a card")
-	check(await wait_until(func(): return not is_instance_valid(event), 5.0), "and he is gone")
+	check(await wait_freed(event, 5.0), "and he is gone")
 	if staff_pickup == null:
 		map.free()
 		return
@@ -446,7 +451,7 @@ func _pachinko(game_manager) -> void:
 	var table = event.table
 	var area: Rect2 = event.room_area()
 	event.phase_ends_msec = 0 # time is up
-	check(await wait_until(func(): return not is_instance_valid(event), 3.0), "the parlor's time ends")
+	check(await wait_freed(event, 3.0), "the parlor's time ends")
 	await frames(3)
 	check(not area.has_point(player.global_position), "sent back out: %s" % player.global_position)
 	check(not is_instance_valid(table), "the machines are gone")
