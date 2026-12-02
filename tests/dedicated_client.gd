@@ -1,0 +1,76 @@
+extends SceneTree
+## Client side of the dedicated server test (tests/run.sh server). The server
+## gets "end", "status" and "quit" piped into its console.
+##   godot --headless --path . -s res://tests/dedicated_client.gd -- --port=N
+
+var _failures: Array[String] = []
+var _started := false
+var _port := 18760
+
+func _process(_delta: float) -> bool:
+	if not _started:
+		_started = true
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--port="):
+				_port = arg.trim_prefix("--port=").to_int()
+		_run()
+	return false
+
+func check(condition: bool, message: String) -> void:
+	print(("ok    " if condition else "FAIL  ") + message)
+	if not condition:
+		_failures.append(message)
+
+func wait_until(condition: Callable, timeout_sec: float) -> bool:
+	var deadline := Time.get_ticks_msec() + int(timeout_sec * 1000.0)
+	while Time.get_ticks_msec() < deadline:
+		if condition.call():
+			return true
+		await process_frame
+	return false
+
+func _run() -> void:
+	var gm = root.get_node("GameManager")
+	var connected := false
+	var deadline := Time.get_ticks_msec() + 20000
+	while not connected and Time.get_ticks_msec() < deadline:
+		var peer := ENetMultiplayerPeer.new()
+		peer.create_client("127.0.0.1", _port)
+		peer.get_host().compress(ENetConnection.COMPRESS_RANGE_CODER) # as the game browser does
+		root.multiplayer.multiplayer_peer = peer
+		connected = await wait_until(func(): return peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED, 3.0)
+		if not connected:
+			peer.close()
+	check(connected, "connected to the dedicated server")
+	if not connected:
+		_finish()
+		return
+	gm.local_player_name = "Client"
+	change_scene_to_file("res://src/ui/menus/lobby.tscn")
+	var me := root.multiplayer.get_unique_id()
+	check(await wait_until(func(): return gm.players.has(me), 10.0), "registered in the server's lobby")
+	check(not gm.players.has(1), "the server has no player of its own")
+	var lobby = await _lobby()
+	check(lobby != null and await wait_until(func(): return lobby._server_note.contains("everyone is ready"), 5.0), "the server says how the match starts: %s" % (lobby._server_note if lobby else ""))
+	if lobby:
+		lobby._on_ready_pressed()
+	var map_ready := func(): return root.get_node_or_null("TestArena") != null and root.get_node("TestArena").has_node(str(me))
+	check(await wait_until(map_ready, 15.0), "the match started on its own, with my player")
+	var map = root.get_node_or_null("TestArena")
+	if map:
+		check(not map.has_node("1"), "no player for the server in the match")
+	# The server's console says "end": results, then back to the lobby.
+	check(await wait_until(func(): return lobby and (is_instance_valid(lobby._match_results_overlay) or root.get_node_or_null("TestArena") == null), 30.0), "the server ended the match: results")
+	check(await wait_until(func(): return root.get_node_or_null("TestArena") == null, 20.0), "back in the lobby after the results")
+	# The server's console says "quit".
+	check(await wait_until(func(): return current_scene != null and current_scene.scene_file_path.ends_with("main.tscn"), 30.0), "the server quit: back to the main menu")
+	_finish()
+
+func _lobby() -> Node:
+	await wait_until(func(): return get_first_node_in_group("Lobby") != null, 5.0)
+	return get_first_node_in_group("Lobby")
+
+func _finish() -> void:
+	print("CLIENT: %d failures" % _failures.size())
+	await create_timer(0.3).timeout
+	quit(1 if not _failures.is_empty() else 0)

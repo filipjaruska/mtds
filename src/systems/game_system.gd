@@ -31,6 +31,8 @@ var game_settings: Dictionary = {
 	"match_duration_seconds": RULES.match_seconds
 }
 
+## Dedicated server: hosts without playing, so peer 1 is not a player.
+var dedicated_server := false
 ## Map layout seed, same on every peer.
 var map_seed: int = 0
 var match_time_remaining: float = 0.0
@@ -135,7 +137,7 @@ func is_connecting() -> bool:
 func start_game() -> void:
 	start_match()
 
-## Begin a timed match. Server runs the countdown and returns players to lobby when it expires.
+## The host runs the timer and ends the match.
 func start_match() -> void:
 	reset_match_stats()
 	var duration: float = float(game_settings.get("match_duration_seconds", RULES.match_seconds))
@@ -300,7 +302,7 @@ func _process(delta: float) -> void:
 
 	match_time_remaining = maxf(0.0, (match_end_time_msec - Time.get_ticks_msec()) / 1000.0)
 
-## Host: end the round now (Esc menu), with results for everyone.
+## Host: end the match now (pause menu).
 func finish_match_now() -> void:
 	_on_match_timer_timeout()
 

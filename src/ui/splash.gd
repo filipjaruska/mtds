@@ -6,7 +6,11 @@ const FADE_DURATION := 0.5
 
 
 func _ready() -> void:
-	# Running from the editor: straight into the debug map (see DevQuickStart).
+	# Dedicated server: no menus.
+	if DedicatedServer.requested():
+		DedicatedServer.launch(get_tree())
+		return
+	# From the editor: straight into the debug map.
 	if DevQuickStart.enabled():
 		DevQuickStart.launch(get_tree())
 		return

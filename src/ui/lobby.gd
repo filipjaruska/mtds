@@ -6,6 +6,9 @@ var _active_map: Node = null
 var _match_results_overlay: CanvasLayer = null
 ## A menu tab opened over the lobby.
 var _menu_overlay: Node = null
+## A message from a dedicated server.
+var _server_note := ""
+var _server_label: Label
 
 const MATCH_RESULTS_SCENE := preload("res://src/ui/menus/match_results.tscn")
 const PAUSE_MENU_SCENE := preload("res://src/ui/menus/pause_menu.tscn")
@@ -53,10 +56,16 @@ func _ready() -> void:
 	_sync_settings_ui()
 	_setup_ui_for_role()
 	
+	_server_label = UiPalette.label("", UiPalette.S, UiPalette.ACCENT)
+	_server_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_server_label.visible = false
+	start_button.get_parent().add_sibling(_server_label)
 	var player_color: Color = GameSettings.player_color
 	player_color.a = 1.0
 	if multiplayer.get_unique_id() != 1:
 		request_register.rpc_id(1, player_name, player_color)
+	elif GameManager.dedicated_server:
+		pass # dedicated server isn't a player
 	else:
 		GameManager.add_player(1, {"id": 1, "name": player_name, "color": player_color, "team": 0})
 		player_ready_states[1] = true
@@ -64,6 +73,8 @@ func _ready() -> void:
 	GameSettings.profile_changed.connect(_on_profile_changed)
 
 func _on_profile_changed() -> void:
+	if GameManager.dedicated_server:
+		return
 	var player_name := GameSettings.player_name
 	GameManager.local_player_name = player_name
 	player_name_input.text = player_name
@@ -99,15 +110,16 @@ func _load_available_maps() -> void:
 		map_dropdown.add_item("debug")
 
 	var maps_dir = "res://src/scenes/maps/"
-	# ResourceLoader also sees maps in exported builds (DirAccess does not).
+	# ResourceLoader works in exported builds, DirAccess doesn't.
 	for file_name in ResourceLoader.list_directory(maps_dir):
 		if file_name.ends_with(".tscn"):
 			available_maps.append(maps_dir + file_name)
 			map_dropdown.add_item(file_name.trim_suffix(".tscn"))
 	
 	map_dropdown.select(0)
-	# The host starts on its first map; clients get the host's choice on join.
-	if multiplayer.is_server() and not available_maps.has(GameManager.get_map()):
+	# A dedicated server keeps the map it was started with.
+	var keep := GameManager.dedicated_server and ResourceLoader.exists(GameManager.get_map())
+	if multiplayer.is_server() and not available_maps.has(GameManager.get_map()) and not keep:
 		GameManager.set_map(available_maps[0] if not available_maps.is_empty() else "")
 
 func _fill_dropdown(dropdown: OptionButton, options: Array) -> void:
@@ -192,7 +204,21 @@ func request_register(player_name: String, color: Color = Color.WHITE) -> void:
 		_broadcast_player(player_id)
 	sync_lobby_settings.rpc_id(id, GameManager.get_game_type(), GameManager.get_map())
 	sync_ready_states.rpc(player_ready_states)
+	if _server_note != "":
+		sync_server_note.rpc_id(id, _server_note)
 	_update_player_list()
+
+## Host (dedicated server) -> everyone.
+func set_server_note(text: String) -> void:
+	if multiplayer.is_server() and text != _server_note:
+		sync_server_note.rpc(text)
+
+@rpc("authority", "call_local", "reliable")
+func sync_server_note(text: String) -> void:
+	_server_note = text
+	if _server_label:
+		_server_label.text = text
+		_server_label.visible = text != ""
 
 func _broadcast_player(player_id: int) -> void:
 	var data: Dictionary = GameManager.get_player(player_id)

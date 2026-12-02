@@ -29,7 +29,7 @@ To test:
 
 ```sh
 git test quick   # import + unit + lobby navigation, ~5 s
-git test full    # + smoke match and host/client network test, ~35 s
+git test full    # + smoke match, host/client network test and dedicated server, ~3 min
 ```
 
 Hooks:
@@ -38,6 +38,25 @@ Hooks:
 - `pre-push` runs `full`.
 - `commit-msg` requires `type: subject` or `type(scope): subject`,
   e.g. `fix: ...` or `feat(weapons): ...`.
+
+## Dedicated server
+
+A server that hosts without playing, run from its terminal:
+
+```sh
+godot --headless --path . -- --server --port=8080 --map=catacombs --mode=teams
+```
+
+Options: `--port=N` (8080), `--map=NAME` (a map in `src/scenes/maps`),
+`--mode=deathmatch|teams`, `--min-players=N` (2) and `--no-autostart`.
+Players join it from the game browser like any host. A match starts on its own
+once at least min-players are in the lobby and all of them are ready (the
+lobby tells them so); after the match the results show and everyone goes back
+to the lobby.
+
+Type commands into its terminal (`help` lists them): `status`, `players`,
+`map NAME`, `mode deathmatch|teams`, `port N` (drops everyone), `start`, `end`,
+`kick ID`, `autostart on|off`, `minplayers N`, `quit`.
 
 ## Editing the game in Godot
 

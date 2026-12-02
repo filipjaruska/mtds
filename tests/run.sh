@@ -2,8 +2,8 @@
 # Runs the headless test suites. Shared by the git hooks and CI.
 #
 #   sh tests/run.sh quick      import + compile + unit + lobby navigation   (~8 s)
-#   sh tests/run.sh full       quick + smoke match + Esc menu + tutorial + network test (~70 s)
-#   sh tests/run.sh unit smoke ...   individual steps: import compile unit nav smoke pause tutorial net
+#   sh tests/run.sh full       quick + smoke match + Esc menu + tutorial + network test + dedicated server (~3 min)
+#   sh tests/run.sh unit smoke ...   individual steps: import compile unit nav smoke pause tutorial net server
 #
 # Godot binary, first match wins:
 #   $GODOT, `git config hooks.godot` (set by tools/setup.sh), then a search
@@ -89,7 +89,8 @@ run_net() {
 	script 90 res://tests/net_match.gd -- --role=client >"$LOG_DIR/net-client.log" 2>&1 || client_exit=$?
 	host_exit=0
 	wait "$host_pid" || host_exit=$?
-	if [ "$host_exit" -eq 0 ] && [ "$client_exit" -eq 0 ] 			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/net-host.log" "$LOG_DIR/net-client.log"; then
+	if [ "$host_exit" -eq 0 ] && [ "$client_exit" -eq 0 ] \
+			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/net-host.log" "$LOG_DIR/net-client.log"; then
 		echo "  ok    net"
 		return 0
 	fi
@@ -98,6 +99,32 @@ run_net() {
 	cat "$LOG_DIR/net-host.log" >&2
 	echo "--- client ---" >&2
 	cat "$LOG_DIR/net-client.log" >&2
+	return 1
+}
+
+# A dedicated server started as players would (--server), commands piped into
+# its console, and a client that joins and follows the match (tests/dedicated_client.gd).
+run_server() {
+	port=18765
+	{ sleep 20; echo end; sleep 18; echo status; echo players; echo quit; } | \
+		limit 75 "$GODOT_BIN" --headless --path . -- --server --port=$port \
+		--map=res://tests/maps/test_arena.tscn --min-players=1 >"$LOG_DIR/server.log" 2>&1 &
+	server_pid=$!
+	client_exit=0
+	script 75 res://tests/dedicated_client.gd -- --port=$port >"$LOG_DIR/server-client.log" 2>&1 || client_exit=$?
+	server_exit=0
+	wait "$server_pid" || server_exit=$?
+	if [ "$client_exit" -eq 0 ] && [ "$server_exit" -eq 0 ] \
+			&& grep -q "shutting down" "$LOG_DIR/server.log" \
+			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/server.log" "$LOG_DIR/server-client.log"; then
+		echo "  ok    server"
+		return 0
+	fi
+	echo "  FAIL  server (server exit $server_exit, client exit $client_exit)" >&2
+	echo "--- server ---" >&2
+	cat "$LOG_DIR/server.log" >&2
+	echo "--- client ---" >&2
+	cat "$LOG_DIR/server-client.log" >&2
 	return 1
 }
 
@@ -111,8 +138,9 @@ run() {
 		pause) step pause script 60 res://tests/pause_menu.gd ;;
 		tutorial) step tutorial script 60 res://tests/tutorial_launch.gd ;;
 		net) run_net ;;
+		server) run_server ;;
 		quick) run import && run compile && run unit && run nav ;;
-		full) run quick && run smoke && run pause && run tutorial && run net ;;
+		full) run quick && run smoke && run pause && run tutorial && run net && run server ;;
 		*) echo "tests/run.sh: unknown step '$1'" >&2; return 2 ;;
 	esac
 }
