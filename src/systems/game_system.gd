@@ -149,8 +149,7 @@ func start_match() -> void:
 		return
 	
 	sync_match_mode_state.rpc(get_game_type())
-	# Send the remaining duration, not an absolute tick value: Time.get_ticks_msec()
-	# is process uptime and differs on every machine.
+	# Send time left, not a timestamp: ticks_msec differs on every machine.
 	sync_match_timer.rpc(duration)
 	_match_timer.start(duration)
 
@@ -213,6 +212,8 @@ func record_death(victim_id: int, killer_id: int) -> void:
 func get_sorted_match_results() -> Array:
 	var results: Array = []
 	for player_id in players:
+		if not match_stats.has(player_id):
+			continue # joined mid-match
 		var stats: Dictionary = match_stats.get(player_id, {
 			"kills": 0,
 			"deaths": 0,

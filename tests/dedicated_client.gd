@@ -6,6 +6,8 @@ extends SceneTree
 var _failures: Array[String] = []
 var _started := false
 var _port := 18760
+## --late: join while the match is running (and wait for the next one).
+var _late := false
 
 func _process(_delta: float) -> bool:
 	if not _started:
@@ -13,6 +15,8 @@ func _process(_delta: float) -> bool:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--port="):
 				_port = arg.trim_prefix("--port=").to_int()
+			elif arg == "--late":
+				_late = true
 		_run()
 	return false
 
@@ -45,8 +49,11 @@ func _run() -> void:
 	if not connected:
 		_finish()
 		return
-	gm.local_player_name = "Client"
+	gm.local_player_name = "Late" if _late else "Client"
 	change_scene_to_file("res://src/ui/menus/lobby.tscn")
+	if _late:
+		await _run_late(gm)
+		return
 	var me := root.multiplayer.get_unique_id()
 	check(await wait_until(func(): return gm.players.has(me), 10.0), "registered in the server's lobby")
 	check(not gm.players.has(1), "the server has no player of its own")
@@ -64,6 +71,18 @@ func _run() -> void:
 	check(await wait_until(func(): return root.get_node_or_null("TestArena") == null, 20.0), "back in the lobby after the results")
 	# The server's console says "quit".
 	check(await wait_until(func(): return current_scene != null and current_scene.scene_file_path.ends_with("main.tscn"), 30.0), "the server quit: back to the main menu")
+	_finish()
+
+## Late join: waits in the lobby for the next match.
+func _run_late(gm) -> void:
+	var me := root.multiplayer.get_unique_id()
+	check(await wait_until(func(): return gm.players.has(me), 10.0), "late: registered in the lobby")
+	var lobby = await _lobby()
+	check(lobby != null and await wait_until(func(): return lobby._running_label.visible and lobby._running_label.text.contains("in progress"), 5.0),
+		"late: told a match is in progress: %s" % (lobby._running_label.text if lobby else ""))
+	check(root.get_node_or_null("TestArena") == null, "late: not dropped into the running match")
+	check(await wait_until(func(): return not lobby._running_label.visible, 40.0), "late: the line goes when everyone is back in the lobby")
+	check(await wait_until(func(): return current_scene != null and current_scene.scene_file_path.ends_with("main.tscn"), 30.0), "late: the server quit: back to the main menu")
 	_finish()
 
 func _lobby() -> Node:

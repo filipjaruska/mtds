@@ -9,6 +9,9 @@ var _menu_overlay: Node = null
 ## A message from a dedicated server.
 var _server_note := ""
 var _server_label: Label
+## Late joiner: when the running match ends (local clock).
+var _running_until_msec := 0
+var _running_label: Label
 
 const MATCH_RESULTS_SCENE := preload("res://src/ui/menus/match_results.tscn")
 const PAUSE_MENU_SCENE := preload("res://src/ui/menus/pause_menu.tscn")
@@ -60,6 +63,10 @@ func _ready() -> void:
 	_server_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_server_label.visible = false
 	start_button.get_parent().add_sibling(_server_label)
+	_running_label = UiPalette.label("", UiPalette.M, UiPalette.WARN)
+	_running_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_running_label.visible = false
+	start_button.get_parent().add_sibling(_running_label)
 	var player_color: Color = GameSettings.player_color
 	player_color.a = 1.0
 	if multiplayer.get_unique_id() != 1:
@@ -146,8 +153,7 @@ func _sync_settings_ui() -> void:
 	switch_team_button.visible = GameManager.is_team_mode()
 	_update_player_list()
 
-## Selects the host's map. A map this build does not list (e.g. the debug map
-## on a release client) is still shown, by file name.
+## Maps this build doesn't list are still shown by file name.
 func _show_map(map_path: String) -> void:
 	if map_path.is_empty():
 		return
@@ -205,7 +211,24 @@ func request_register(player_name: String, color: Color = Color.WHITE) -> void:
 	sync_ready_states.rpc(player_ready_states)
 	if _server_note != "":
 		sync_server_note.rpc_id(id, _server_note)
+	if GameManager.is_state(GameManager.GameState.PLAYING):
+		sync_match_running.rpc_id(id, GameManager.match_time_remaining)
 	_update_player_list()
+
+## Host -> late joiner: they wait for the next match.
+@rpc("authority", "reliable")
+func sync_match_running(seconds_left: float) -> void:
+	_running_until_msec = Time.get_ticks_msec() + int(seconds_left * 1000.0)
+
+func _process(_delta: float) -> void:
+	if _running_label == null:
+		return
+	var left := (_running_until_msec - Time.get_ticks_msec()) / 1000.0
+	_running_label.visible = _running_until_msec > 0 and not is_instance_valid(_active_map)
+	if _running_label.visible:
+		var whole := maxi(ceili(left), 0)
+		@warning_ignore("integer_division")
+		_running_label.text = "A match is in progress (%d:%02d left). You'll play in the next one." % [whole / 60, whole % 60]
 
 ## Host (dedicated server) -> everyone.
 func set_server_note(text: String) -> void:
@@ -355,6 +378,7 @@ func close_menu_overlay() -> void:
 ## Every peer builds the map from the same `layout_seed`.
 @rpc("authority", "call_local", "reliable")
 func start_game(map_path: String, layout_seed: int = 0) -> void:
+	_running_until_msec = 0
 	close_menu_overlay()
 	_free_active_map()
 	GameManager.map_seed = layout_seed
@@ -378,6 +402,7 @@ func show_match_results(results: Array) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func return_to_lobby() -> void:
+	_running_until_msec = 0
 	_clear_match_results_overlay()
 	_free_active_map()
 	

@@ -110,21 +110,28 @@ run_server() {
 		limit 75 "$GODOT_BIN" --headless --path . -- --server --port=$port \
 		--map=res://tests/maps/test_arena.tscn --min-players=1 >"$LOG_DIR/server.log" 2>&1 &
 	server_pid=$!
+	# A second player joins once the match is running (it starts about 10 s in).
+	( sleep 14; script 70 res://tests/dedicated_client.gd -- --port=$port --late >"$LOG_DIR/server-late.log" 2>&1 ) &
+	late_pid=$!
 	client_exit=0
 	script 75 res://tests/dedicated_client.gd -- --port=$port >"$LOG_DIR/server-client.log" 2>&1 || client_exit=$?
+	late_exit=0
+	wait "$late_pid" || late_exit=$?
 	server_exit=0
 	wait "$server_pid" || server_exit=$?
-	if [ "$client_exit" -eq 0 ] && [ "$server_exit" -eq 0 ] \
+	if [ "$client_exit" -eq 0 ] && [ "$server_exit" -eq 0 ] && [ "$late_exit" -eq 0 ] \
 			&& grep -q "shutting down" "$LOG_DIR/server.log" \
-			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/server.log" "$LOG_DIR/server-client.log"; then
+			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/server.log" "$LOG_DIR/server-client.log" "$LOG_DIR/server-late.log"; then
 		echo "  ok    server"
 		return 0
 	fi
-	echo "  FAIL  server (server exit $server_exit, client exit $client_exit)" >&2
+	echo "  FAIL  server (server exit $server_exit, client exit $client_exit, late client exit $late_exit)" >&2
 	echo "--- server ---" >&2
 	cat "$LOG_DIR/server.log" >&2
 	echo "--- client ---" >&2
 	cat "$LOG_DIR/server-client.log" >&2
+	echo "--- late client ---" >&2
+	cat "$LOG_DIR/server-late.log" >&2
 	return 1
 }
 
