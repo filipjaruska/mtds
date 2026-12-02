@@ -114,8 +114,7 @@ func set_player_name(value: String) -> void:
 
 ## Trimmed, max 20 characters, "Player" when empty.
 static func clean_name(value: String) -> String:
-	var cleaned := value.strip_edges().left(20)
-	return cleaned if not cleaned.is_empty() else "Player"
+	return PlayerNames.clean(value)
 
 
 func _save_keybinds(config: ConfigFile) -> void:
@@ -151,8 +150,7 @@ func _load_keybinds(config: ConfigFile) -> void:
 			var event := deserialize_event(item)
 			if event and not _is_joypad_event(event):
 				InputMap.action_add_event(action, event)
-		# Gamepad bindings are not rebindable: always take them from project
-		# defaults so older settings files pick up new gamepad bindings.
+		# Gamepad bindings always come from the project defaults.
 		for event: InputEvent in _default_keybinds.get(action, []):
 			if _is_joypad_event(event):
 				InputMap.action_add_event(action, event.duplicate())

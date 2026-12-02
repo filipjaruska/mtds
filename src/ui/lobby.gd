@@ -67,7 +67,7 @@ func _ready() -> void:
 	elif GameManager.dedicated_server:
 		pass # dedicated server isn't a player
 	else:
-		GameManager.add_player(1, {"id": 1, "name": player_name, "color": player_color, "team": 0})
+		GameManager.add_player(1, {"id": 1, "name": PlayerNames.clean(player_name), "color": player_color, "team": 0})
 		player_ready_states[1] = true
 		_update_player_list()
 	GameSettings.profile_changed.connect(_on_profile_changed)
@@ -79,7 +79,7 @@ func _on_profile_changed() -> void:
 	GameManager.local_player_name = player_name
 	player_name_input.text = player_name
 	if multiplayer.is_server():
-		_store_player(1, player_name, GameSettings.player_color, GameManager.get_team(1))
+		_store_player(1, _fit_name(1, player_name), GameSettings.player_color, GameManager.get_team(1))
 		_broadcast_player(1)
 		_update_player_list()
 	else:
@@ -140,7 +140,6 @@ func _show_option(dropdown: OptionButton, description: Label, options: Array, va
 	description.text = options[index][2]
 	dropdown.tooltip_text = options[index][2]
 
-## Shows the current GameManager settings in the dropdowns and player list.
 func _sync_settings_ui() -> void:
 	_show_option(game_type_dropdown, game_type_description, GAME_TYPES, GameManager.get_game_type())
 	_show_map(GameManager.get_map())
@@ -196,7 +195,7 @@ func request_register(player_name: String, color: Color = Color.WHITE) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	var team := GameManager.get_team(id) if GameManager.players.has(id) else TeamRules.pick_team(GameManager.players)
-	_store_player(id, player_name, color, team)
+	_store_player(id, _fit_name(id, player_name), color, team)
 	if not player_ready_states.has(id):
 		player_ready_states[id] = false
 
@@ -220,6 +219,14 @@ func sync_server_note(text: String) -> void:
 		_server_label.text = text
 		_server_label.visible = text != ""
 
+## Host: cleaned and made unique.
+func _fit_name(id: int, player_name: String) -> String:
+	var taken: Array = []
+	for other in GameManager.players:
+		if other != id:
+			taken.append(GameManager.players[other].get("name", ""))
+	return PlayerNames.unique(player_name, taken)
+
 func _broadcast_player(player_id: int) -> void:
 	var data: Dictionary = GameManager.get_player(player_id)
 	sync_player.rpc(player_id, data.name, data.get("color", Color.WHITE), GameManager.get_team(player_id))
@@ -227,6 +234,8 @@ func _broadcast_player(player_id: int) -> void:
 @rpc("authority", "reliable")
 func sync_player(id: int, player_name: String, color: Color, team: int) -> void:
 	_store_player(id, player_name, color, team)
+	if id == multiplayer.get_unique_id():
+		player_name_input.text = player_name
 	_update_player_list()
 
 func _store_player(id: int, player_name: String, color: Color, team: int) -> void:
