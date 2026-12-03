@@ -56,6 +56,14 @@ once at least min-players are in the lobby and all of them are ready (the
 lobby tells them so); after the match the results show and everyone goes back
 to the lobby.
 
+On start it prints the addresses players can join at. Over Tailscale, players
+type the server machine's Tailscale address (100.x.y.z, marked in that list) in
+Direct Connect; its machine name works too when MagicDNS is on. The server's
+firewall must let in UDP on its port (on Windows, for example:
+`New-NetFirewallRule -DisplayName "MTDS server" -Direction Inbound -Protocol UDP -LocalPort 8080 -Action Allow`).
+An exported build runs as a server the same way:
+`"Multiplayer Top-Down Shooter" --headless -- --server`.
+
 Type commands into its terminal (`help` lists them): `status`, `players`,
 `map NAME`, `mode deathmatch|teams`, `port N` (drops everyone), `start`, `end`,
 `kick ID`, `autostart on|off`, `minplayers N`, `quit`.

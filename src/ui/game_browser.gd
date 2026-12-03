@@ -7,7 +7,7 @@ const GAMES := [
 ]
 
 @export var default_port: int = 8080
-## Seconds to wait for the host before giving up (ENet's own timeout is ~30 s).
+## ENet's own timeout is about 30 s.
 @export var connection_timeout: float = 5.0
 
 var peer: ENetMultiplayerPeer
@@ -48,6 +48,13 @@ func _join_game() -> void:
 	if address.is_empty():
 		_show_status("Enter the host's address first.", true)
 		return
+	# Resolve names first so a bad name gets a clear message.
+	if not address.is_valid_ip_address():
+		var found := IP.resolve_hostname(address, IP.TYPE_ANY)
+		if found.is_empty():
+			_show_status("Couldn't find '%s'. Check the name, or use the host's IP address (on Tailscale its 100.x.y.z one)." % address, true)
+			return
+		address = found
 	var port := _port()
 	peer = ENetMultiplayerPeer.new()
 	var error := peer.create_client(address, port)

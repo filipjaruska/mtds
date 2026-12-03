@@ -22,3 +22,9 @@ func test_map_names() -> void:
 	check_eq(DedicatedServer.map_path("tokyo_ruins.tscn"), "res://src/scenes/maps/tokyo_ruins.tscn")
 	check_eq(DedicatedServer.map_path("res://tests/maps/test_arena.tscn"), "res://tests/maps/test_arena.tscn")
 	check_eq(DedicatedServer.map_path("nowhere"), "", "unknown map")
+
+func test_tailscale_addresses() -> void:
+	check(DedicatedServer.is_tailscale("100.109.140.9"))
+	check(DedicatedServer.is_tailscale("100.64.0.1"))
+	check(not DedicatedServer.is_tailscale("100.128.0.1"), "outside 100.64.0.0/10")
+	check(not DedicatedServer.is_tailscale("192.168.1.10"))

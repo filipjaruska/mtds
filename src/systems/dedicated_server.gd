@@ -71,8 +71,25 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(func(id: int) -> void: _log("player %d left" % id))
 	get_tree().change_scene_to_file(LOBBY_SCENE)
 	_log("listening on port %d, map %s, %s; type help for commands" % [port, GameManager.get_map().get_file().get_basename(), GameManager.get_game_type()])
+	_log("players join at: " + ", ".join(addresses()))
 	_input_thread = Thread.new()
 	_input_thread.start(_read_console)
+
+## Addresses players can join at (IPv4, Tailscale marked).
+static func addresses() -> PackedStringArray:
+	var out := PackedStringArray()
+	for address in IP.get_local_addresses():
+		if address.begins_with("127.") or address == "::1" or address.begins_with("fe80") or address.begins_with("169.254."):
+			continue
+		if ":" in address:
+			continue # skip IPv6
+		out.append(address + (" (Tailscale)" if is_tailscale(address) else ""))
+	return out
+
+## Tailscale uses 100.64.0.0/10.
+static func is_tailscale(address: String) -> bool:
+	var parts := address.split(".")
+	return parts.size() == 4 and parts[0] == "100" and parts[1].to_int() >= 64 and parts[1].to_int() <= 127
 
 func _listen(on_port: int) -> bool:
 	var peer := ENetMultiplayerPeer.new()

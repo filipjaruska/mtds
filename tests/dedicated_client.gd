@@ -6,6 +6,8 @@ extends SceneTree
 var _failures: Array[String] = []
 var _started := false
 var _port := 18760
+## --address=HOST: IP or host name.
+var _address := "127.0.0.1"
 ## --late: join while the match is running (and wait for the next one).
 var _late := false
 
@@ -15,6 +17,8 @@ func _process(_delta: float) -> bool:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--port="):
 				_port = arg.trim_prefix("--port=").to_int()
+			elif arg.begins_with("--address="):
+				_address = arg.trim_prefix("--address=")
 			elif arg == "--late":
 				_late = true
 		_run()
@@ -39,7 +43,7 @@ func _run() -> void:
 	var deadline := Time.get_ticks_msec() + 20000
 	while not connected and Time.get_ticks_msec() < deadline:
 		var peer := ENetMultiplayerPeer.new()
-		peer.create_client("127.0.0.1", _port)
+		peer.create_client(_address, _port)
 		peer.get_host().compress(ENetConnection.COMPRESS_RANGE_CODER) # as the game browser does
 		root.multiplayer.multiplayer_peer = peer
 		connected = await wait_until(func(): return peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED, 3.0)
