@@ -66,7 +66,7 @@ func _run() -> void:
 	if not director.active.is_empty():
 		var fella: Node2D = director.active[0].body
 		await create_timer(0.5).timeout
-		var room := Rect2(Vector2(map.EVENTS_ROOM.position) * 64.0, Vector2(map.EVENTS_ROOM.size) * 64.0)
+		var room := Rect2(Vector2(map.events_room.position) * 64.0, Vector2(map.events_room.size) * 64.0)
 		check(room.has_point(fella.global_position), "and keeps to it: %s" % fella.global_position)
 		director.active[0].finish()
 		await create_timer(0.3).timeout

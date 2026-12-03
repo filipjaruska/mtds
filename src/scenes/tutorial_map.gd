@@ -3,8 +3,11 @@ extends "res://src/scenes/scene_manager.gd"
 ## The tutorial map. {action} in a sign's text shows the key bound to it.
 ## Shady Fella only appears in the events room and keeps coming back.
 
-## The events room, in tiles (Shady Fella keeps to it).
-const EVENTS_ROOM := Rect2i(135, 1, 26, 10)
+## The events room, in tiles.
+@export var events_room := Rect2i(135, 1, 26, 10):
+	set(value):
+		events_room = value
+		queue_redraw()
 ## Seconds before he comes back.
 const FELLA_AGAIN_MSEC := 2000
 
@@ -41,7 +44,7 @@ func _process(_delta: float) -> void:
 		director.start_now(0)
 
 func _player_in_events_room() -> bool:
-	var room := Rect2(Vector2(EVENTS_ROOM.position) * MapRoom.TILE, Vector2(EVENTS_ROOM.size) * MapRoom.TILE)
+	var room := Rect2(Vector2(events_room.position) * MapRoom.TILE, Vector2(events_room.size) * MapRoom.TILE)
 	for player in get_tree().get_nodes_in_group("Player"):
 		if room.has_point(player.global_position):
 			return true
@@ -50,7 +53,13 @@ func _player_in_events_room() -> bool:
 func random_walkable_point(rng: RandomNumberGenerator, fallback: Vector2 = Vector2.ZERO) -> Vector2:
 	var grid := walk_grid()
 	for attempt in range(200):
-		var cell := Vector2i(rng.randi_range(EVENTS_ROOM.position.x, EVENTS_ROOM.end.x - 1), rng.randi_range(EVENTS_ROOM.position.y, EVENTS_ROOM.end.y - 1))
+		var cell := Vector2i(rng.randi_range(events_room.position.x, events_room.end.x - 1), rng.randi_range(events_room.position.y, events_room.end.y - 1))
 		if grid.is_in_boundsv(cell) and not grid.is_point_solid(cell):
 			return grid.get_point_position(cell)
 	return fallback
+
+func _draw() -> void:
+	if Engine.is_editor_hint():
+		var room := Rect2(Vector2(events_room.position) * MapRoom.TILE, Vector2(events_room.size) * MapRoom.TILE)
+		draw_rect(room, Color(1.0, 0.75, 0.2, 0.8), false, 6.0)
+		draw_string(ThemeDB.fallback_font, room.position + Vector2(12, 40), "Events room (Shady Fella)", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(1.0, 0.75, 0.2))
