@@ -29,13 +29,15 @@ To test:
 
 ```sh
 git test quick   # import + unit + lobby navigation, ~5 s
-git test full    # + smoke match, host/client network test and dedicated server, ~3 min
+git test full    # + smoke match, Esc menu, tutorial and network test, ~2 min
+git test all     # + the dedicated server test (CI runs this)
 ```
 
 Hooks:
 
 - `pre-commit` runs `quick` when Godot files are staged.
-- `pre-push` runs `full`.
+- `pre-push` runs `full`, plus the dedicated server test when server or lobby
+  code is in the push.
 - `commit-msg` requires `type: subject` or `type(scope): subject`,
   e.g. `fix: ...` or `feat(weapons): ...`.
 
