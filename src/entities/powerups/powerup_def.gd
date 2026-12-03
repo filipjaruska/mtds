@@ -12,23 +12,26 @@ class_name PowerupDef
 @export var id: StringName
 @export var display_name: String = ""
 @export_multiline var description: String = ""
-## The card image (src/assets/cards/<id> (tmp).png while it is a placeholder).
-## Replace the PNG (and drop "(tmp)" from its name) to change the art.
+## Placeholders are named "<id> (tmp).png".
 @export var card_texture: Texture2D
 @export var rarity_color: Color = Color.WHITE
 
 @export_group("Timing")
-@export var duration: float = 30.0
+## How long the card stays active once played.
+@export_range(0.5, 120.0, 0.5, "suffix:s") var duration: float = 30.0
 ## 0 = unlimited uses while active.
 @export var max_uses: int = 0
+## Extra uses for every stack after the first.
 @export var uses_per_stack: int = 0
 ## Spend a use every time the owner fires.
 @export var consume_use_on_fire: bool = false
 
 @export_group("Stacking")
+## More copies than this do nothing.
 @export var max_stack_count: int = 4
 ## Effect scale for 2 stacks; every further stack adds stack_bonus_per_card.
 @export var stack_multiplier: float = 2.0
+## Added to the effect scale for every stack after the second.
 @export var stack_bonus_per_card: float = 0.1
 
 @export_group("Effect")

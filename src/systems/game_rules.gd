@@ -20,6 +20,7 @@ class_name GameRules
 @export_range(0.0, 120.0, 1.0, "suffix:s") var event_announce_seconds: float = 10.0
 
 @export_group("Player")
+## Normal movement speed.
 @export_range(50.0, 500.0, 5.0, "suffix:px/s") var walk_speed: float = 200.0
 @export_range(25.0, 250.0, 5.0, "suffix:px/s") var crouch_speed: float = 100.0
 @export_range(200.0, 1500.0, 25.0, "suffix:px/s") var dash_speed: float = 800.0
@@ -28,7 +29,7 @@ class_name GameRules
 @export_range(10.0, 1000.0, 5.0, "suffix:HP") var max_health: float = 100.0
 ## Health regen starts this long after the last hit...
 @export_range(0.0, 30.0, 0.5, "suffix:s") var regen_delay_seconds: float = 5.0
-## ...this share of max health per tick (0 = no regeneration)...
+## ...healing this share of max health per tick (0 = off)...
 @export_range(0.0, 1.0, 0.01) var regen_per_tick: float = 0.1
 ## ...one tick every this many seconds.
 @export_range(0.1, 5.0, 0.1, "suffix:s") var regen_tick_seconds: float = 1.0

@@ -11,22 +11,26 @@ class_name WeaponDef
 @export var display_name: String = ""
 
 @export_group("Firing")
+## Trigger pulls per second when holding fire.
 @export_range(0.1, 30.0, 0.05, "suffix:shots/s") var fire_rate: float = 1.0
 ## Maximum deviation of a shot from the aim direction, to either side.
 @export_range(0.0, 45.0, 0.1, "suffix:°") var spread_degrees: float = 0.0
+## Bullets per trigger pull (a shotgun fires several).
 @export_range(1, 20) var pellets: int = 1
 ## Random or evenly fanned. New patterns go in WeaponRules.shot_offsets.
 @export_enum("random", "even") var fire_pattern: String = "random"
 
 @export_group("Damage")
+## Damage per bullet (per pellet for shotguns) before resistances.
 @export var damage: float = 10.0
+## Cuts through damage resistance: at 0.1 a target that resists 15% only resists 5%.
 @export_range(0.0, 1.0, 0.05) var armor_penetration: float = 0.0
+## For melee: swing reach.
 @export_range(50.0, 2000.0, 10.0, "suffix:px") var max_range: float = 500.0
 ## Range must fit this band (normal view, crouched view, just past it, melee).
 ## Tests fail if it doesn't.
 @export_enum("close", "standard", "marksman", "melee") var range_class: String = "standard"
-## How fast the visible bullet flies. Damage lands when it arrives (the host
-## delays it by the travel time), so what you see is what hits.
+## Damage lands when the visible bullet arrives.
 @export_range(500.0, 10000.0, 100.0, "suffix:px/s") var bullet_speed: float = 2600.0
 
 ## Burn damage per second for burn_seconds. Ignores armor, stops regen.
@@ -34,7 +38,9 @@ class_name WeaponDef
 @export_range(0.0, 10.0, 0.5, "suffix:s") var burn_seconds: float = 0.0
 
 @export_group("Ammo")
+## Shots per magazine.
 @export_range(1, 200) var mag_size: int = 10
+## How long a reload takes.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var reload_time: float = 2.0
 ## Above 0: no ammo, each shot costs this much of your health instead.
 @export_range(0.0, 50.0, 0.5, "suffix:HP") var health_cost: float = 0.0
@@ -42,6 +48,7 @@ class_name WeaponDef
 @export_group("Movement")
 ## Movement speed multiplier applied briefly after each shot (1.0 = no slow).
 @export_range(0.1, 1.0, 0.05) var move_speed_mult: float = 1.0
+## How long that slow lasts after each shot.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var slow_duration: float = 0.0
 
 @export_group("Melee")
@@ -49,6 +56,7 @@ class_name WeaponDef
 ## max_range (from the player's centre) inside arc_degrees in front, uses no
 ## ammo and never reloads. Walls and riot shields block the swing.
 @export var melee: bool = false
+## Width of the swing in front of the player.
 @export_range(10.0, 360.0, 5.0, "suffix:°") var arc_degrees: float = 100.0
 ## Landed hits before the blade breaks and is gone (0 = never breaks). Misses
 ## don't count. The HUD shows the hits left. With Dual Wield each blade has its own.
