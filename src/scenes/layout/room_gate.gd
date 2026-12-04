@@ -20,12 +20,16 @@ static func create(rect: Rect2) -> RoomGate:
 	gate._shape = CollisionShape2D.new()
 	gate._shape.shape = shape
 	gate.add_child(gate._shape)
+	var occluder := LightOccluder2D.new()
+	occluder.occluder = OccluderPolygon2D.new()
+	occluder.occluder.polygon = PackedVector2Array([-rect.size * 0.5, Vector2(rect.size.x, -rect.size.y) * 0.5, rect.size * 0.5, Vector2(-rect.size.x, rect.size.y) * 0.5])
+	gate.add_child(occluder)
 	gate.collision_mask = 0
 	gate.set_open(false)
 	return gate
 
 func set_open(open: bool) -> void:
-	collision_layer = 0 if open else CombatServer.WALL_LAYER
+	collision_layer = 0 if open else CombatServer.WALL_LAYER | CombatServer.SIGHT_LAYER
 	visible = not open
 
 func is_open() -> bool:

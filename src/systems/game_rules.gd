@@ -35,7 +35,7 @@ class_name GameRules
 @export_range(0.1, 5.0, 0.1, "suffix:s") var regen_tick_seconds: float = 1.0
 
 @export_group("Camera")
-## How quickly the camera follows your aim. Higher = snappier.
+## Higher = snappier.
 @export_range(1.0, 20.0, 0.5) var camera_follow_speed: float = 5.0
 ## How quickly it zooms out and back in (Ctrl).
 @export_range(0.5, 10.0, 0.1) var camera_zoom_speed: float = 2.0
@@ -65,6 +65,13 @@ class_name GameRules
 @export_range(0.0, 3.0, 0.05, "suffix:s") var chat_fade_seconds: float = 0.4
 ## Messages that can wait behind the one being shown.
 @export_range(0, 10) var chat_max_queued: int = 3
+
+@export_group("Fog of war")
+## Walls, pillars and closed gates block sight: the map behind them goes dark
+## and players, NPCs and pickups there are hidden.
+@export var fog_of_war: bool = true
+## How dark the parts of the map you cannot see are.
+@export var fog_color: Color = Color(0.1, 0.1, 0.13)
 
 @export_group("Practice targets")
 @export_range(1.0, 1000.0, 1.0) var target_hp: float = 100.0

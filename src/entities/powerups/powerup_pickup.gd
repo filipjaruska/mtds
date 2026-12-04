@@ -18,6 +18,7 @@ var _taken := false
 const CARD_SCALE := 0.35
 
 func _ready() -> void:
+	add_to_group(FogOfWar.PICKUPS)
 	$Area2D.body_entered.connect(_on_body_entered)
 	$Area2D.body_exited.connect(_on_body_exited)
 	_apply_visuals()
@@ -44,7 +45,6 @@ func _apply_visuals() -> void:
 		sprite.texture = texture
 		sprite.scale = Vector2.ONE * CARD_SCALE
 	if glow_effect:
-		# A slightly larger, rarity-tinted copy behind the card.
 		glow_effect.texture = texture
 		glow_effect.scale = Vector2.ONE * CARD_SCALE * 1.18
 		glow_effect.modulate = Color(powerup_def.rarity_color, 0.5)

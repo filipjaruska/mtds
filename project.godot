@@ -188,7 +188,10 @@ scoreboard={
 2d_physics/layer_4="shields"
 2d_physics/layer_5="npcs"
 2d_physics/layer_6="water"
+2d_physics/layer_7="sight"
 
 [rendering]
+
+2d/shadow_atlas/size=4096
 
 textures/vram_compression/import_etc2_astc=true

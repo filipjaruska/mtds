@@ -58,7 +58,7 @@ Tailscale. Let UDP in on the port, e.g. on Windows:
 
 | To change | Open |
 | --- | --- |
-| Match length, speeds, health, camera, events timing | `src/game_rules.tres` |
+| Match length, speeds, health, camera, events timing, fog of war | `src/game_rules.tres` |
 | A weapon | `src/entities/weapons/defs/<weapon>.tres` |
 | A card | `src/entities/powerups/defs/<card>.tres` |
 | An event's numbers and lines | its scene's root node in `src/entities/events/` |

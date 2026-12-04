@@ -23,6 +23,7 @@ const SUITES := [
 	"res://tests/test_dedicated_server.gd",
 	"res://tests/test_player_names.gd",
 	"res://tests/test_arch_tool.gd",
+	"res://tests/test_fog_of_war.gd",
 	"res://tests/test_maps.gd",
 ]
 

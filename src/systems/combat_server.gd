@@ -8,11 +8,10 @@ class_name CombatServer
 const HITBOX_LAYER := 2 # physics layer 2 "hitboxes"
 const WALL_LAYER := 4 # physics layer 3 "walls" (map TileSets use this)
 const SHIELD_LAYER := RiotShield.SHIELD_LAYER # physics layer 4 "shields"
-const NPC_LAYER := 16 # physics layer 5 "npcs" (Shady Fella...)
-## Physics layer 6 "water": stops walking, not shots (shots never test it).
-const WATER_LAYER := 32
-## Bodies in this group can be shot and cut: they have take_hit(amount,
-## shooter_id) and is_hittable() (TrainingTarget, Shady Fella).
+const NPC_LAYER := 16 # physics layer 5 "npcs"
+const WATER_LAYER := 32 # physics layer 6 "water": blocks walking, not shots
+const SIGHT_LAYER := 64 # physics layer 7 "sight": blocks only fog of war
+## Group for things that can be hit: they need take_hit(amount, shooter_id) and is_hittable().
 const SHOOTABLE := &"shootable"
 ## How far a shot may start from where the host sees the shooter.
 const MAX_ORIGIN_DISTANCE := 150.0
@@ -179,8 +178,7 @@ func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: 
 	var now := Time.get_ticks_msec()
 	var window := int(WeaponRules.interval_msec(stats.fire_rate) * 0.8)
 	var recent: Array = _swings.get(shooter_id, []).filter(func(s): return now - s.t < window)
-	# Two blades strike together. The first blade's hit can already have ended
-	# Dual Wield (its blade broke), so remember the swing pair was dual.
+	# Remember the pair was dual: the first hit can break a blade and end Dual Wield.
 	var hands := 2 if dual or recent.any(func(s): return s.dual) else 1
 	if recent.size() >= hands:
 		return # faster than the blade(s) can swing

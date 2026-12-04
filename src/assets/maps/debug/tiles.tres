@@ -6,6 +6,9 @@
 [ext_resource type="Texture2D" uid="uid://baa43t8wy234y" path="res://src/assets/maps/debug/tile_pillar (tmp).png" id="4_qwlyu"]
 [ext_resource type="Texture2D" uid="uid://cmxtmixm5unuk" path="res://src/assets/maps/debug/tile_sarcophagus (tmp).png" id="5_bm74c"]
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_sight"]
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yk6cy"]
 texture = ExtResource("1_eqqgw")
 texture_region_size = Vector2i(64, 64)
@@ -21,12 +24,16 @@ texture = ExtResource("3_odjt3")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_sight")
+0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yffc8"]
 texture = ExtResource("4_qwlyu")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_sight")
+0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_avf1m"]
 texture = ExtResource("5_bm74c")
@@ -35,9 +42,12 @@ texture_region_size = Vector2i(64, 64)
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [resource]
+occlusion_layer_0/light_mask = 1
 tile_size = Vector2i(64, 64)
 physics_layer_0/collision_layer = 4
 physics_layer_0/collision_mask = 0
+physics_layer_1/collision_layer = 64
+physics_layer_1/collision_mask = 0
 sources/0 = SubResource("TileSetAtlasSource_yk6cy")
 sources/1 = SubResource("TileSetAtlasSource_0sama")
 sources/2 = SubResource("TileSetAtlasSource_4j6aa")

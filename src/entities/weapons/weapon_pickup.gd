@@ -13,6 +13,7 @@ var _local_player_inside: Node = null
 var _taken := false
 
 func _ready() -> void:
+	add_to_group(FogOfWar.PICKUPS)
 	if label:
 		label.visible = false
 	if placeholder_sprite:
@@ -78,7 +79,7 @@ func _find_player(peer_id: int) -> Node2D:
 			return node
 	return null
 
-# Only the local player's presence matters: it is the only one that reads input here.
+# Only the local player reads input here.
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("Player") and body.is_multiplayer_authority():
 		_local_player_inside = body

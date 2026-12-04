@@ -73,6 +73,8 @@ func _setup_multiplayer_authority():
 	if camera_component:
 		camera_component.set_camera_authority(is_authority)
 	dash_cooldown_indicator.visible = is_authority
+	if is_authority:
+		FogOfWar.attach(player_root)
 
 func _process(delta):
 	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id() and not health.is_dead:
