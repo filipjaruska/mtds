@@ -39,8 +39,9 @@ esac
 git config core.hooksPath .githooks
 git config hooks.godot "$godot"
 git config alias.test '!sh tests/run.sh'
+git config alias.tool '!sh tools/tool.sh'
 chmod +x .githooks/* 2>/dev/null
-echo "Git:    hooks on, 'git test quick' and 'git test full' added"
+echo "Git:    hooks on, 'git test quick', 'git test full' and 'git tool' added"
 
 echo "Import: importing the project (first time can take a minute)..."
 if "$godot" --headless --path . --import >/dev/null 2>&1; then

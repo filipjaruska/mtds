@@ -28,6 +28,21 @@ git test full    # + smoke match, Esc menu, tutorial and network test, ~2 min
 git test all     # + the dedicated server test (CI runs this)
 ```
 
+To see how the code connects (reads the scripts and scenes; nothing runs):
+
+```sh
+git tool flow RoomGameEvent._lock          # what happens when it runs, across files,
+                                           # through signals (⚡ → listeners) and RPCs (⇒)
+git tool callers PowerupManager.grant_card # everything that leads to it, back to the engine
+git tool signal health_changed             # who declares, emits and listens to it
+git tool rpcs                              # every RPC: who may send it, who does
+```
+
+Add `--depth N` to go deeper (3 by default) and `--mermaid` to `flow` or
+`callers` for a diagram in `tools/out/` (VS Code shows it with a Mermaid
+preview extension; GitHub shows it as is). Only the game's own functions are
+listed; a call through a variable several classes could answer lists them all.
+
 Hooks:
 
 - `pre-commit` runs `quick` when Godot files are staged.

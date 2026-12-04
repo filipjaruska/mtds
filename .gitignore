@@ -3,3 +3,6 @@
 .vscode/
 .idea/
 img.png.import
+
+# git tool --mermaid diagrams
+tools/out/
