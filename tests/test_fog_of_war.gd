@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## Fog of war: what casts a shadow also hides players behind it, and the other
-## way round, so you never see a shadow with someone visible in it.
+## Fog of war: a building's outer walls part inside from outside; walls
+## within a building don't block sight.
 
 const TILE_SETS := [
 	"res://src/assets/maps/catacombs/tiles.tres",
@@ -9,30 +9,38 @@ const TILE_SETS := [
 	"res://src/assets/maps/tokyo_ruins/tiles.tres",
 ]
 
-func _sight_layer(tiles: TileSet) -> int:
-	for i in tiles.get_physics_layers_count():
-		if tiles.get_physics_layer_collision_layer(i) == CombatServer.SIGHT_LAYER:
-			return i
-	return -1
-
-func test_shadows_and_sight_match() -> void:
+func test_walls_are_marked_in_tile_sets() -> void:
 	for path in TILE_SETS:
 		var tiles: TileSet = load(path)
-		var sight := _sight_layer(tiles)
-		check(sight >= 0 and tiles.get_occlusion_layers_count() > 0, "%s has no sight layer" % path.get_file())
-		if sight < 0:
-			continue
 		var blocking := 0
 		for s in tiles.get_source_count():
 			var source := tiles.get_source(tiles.get_source_id(s)) as TileSetAtlasSource
 			var data := source.get_tile_data(Vector2i.ZERO, 0)
-			var shadow := data.get_occluder_polygons_count(0) > 0
-			var blocks := data.get_collision_polygons_count(sight) > 0
-			check_eq(shadow, blocks, "%s source %d: shadow and sight" % [path.get_file(), s])
-			if blocks:
+			if tiles.get_occlusion_layers_count() > 0 and data.get_occluder_polygons_count(0) > 0:
 				blocking += 1
 				check(data.get_collision_polygons_count(0) > 0, "%s source %d blocks sight but not walking" % [path.get_file(), s])
 		check(blocking > 0, "%s: nothing blocks sight" % path.get_file())
+
+## A 5x5 room "a" (walls round, a pillar in the middle) next to a corridor.
+func test_only_outer_walls_block() -> void:
+	var owners := {}
+	var walls := {}
+	for x in 5:
+		for y in 5:
+			owners[Vector2i(x, y)] = "a"
+			if x == 0 or y == 0 or x == 4 or y == 4:
+				walls[Vector2i(x, y)] = "a"
+	walls[Vector2i(2, 2)] = "a" # pillar
+	walls[Vector2i(7, 0)] = null # corridor wall
+	var outer := FogOfWar.outer_walls(walls, owners)
+	check(not outer.has(Vector2i(2, 2)), "a pillar inside the room")
+	check(outer.has(Vector2i(0, 2)) and outer.has(Vector2i(4, 4)), "the room's border")
+	check(outer.has(Vector2i(7, 0)), "a wall outside any room")
+	check_eq(outer.size(), 17, "border and corridor wall")
+
+func test_rows_merge() -> void:
+	var cells: Array[Vector2i] = [Vector2i(2, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(3, 1)]
+	check_eq(FogOfWar.merge_rows(cells), [Rect2i(0, 0, 3, 1), Rect2i(0, 1, 1, 1), Rect2i(3, 1, 1, 1)], "rows")
 
 func test_walls_hide_what_is_behind() -> void:
 	var space := PhysicsServer2D.space_create()
