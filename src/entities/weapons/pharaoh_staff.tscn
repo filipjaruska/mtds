@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/entities/weapons/weapon_view.gd" id="1_view"]
-[ext_resource type="Texture2D" path="res://src/assets/weapons/pharaoh_staff/pharaoh_staff (tmp).svg" id="2_art"]
+[ext_resource type="Texture2D" path="res://src/assets/weapons/pharaoh_staff/pharaoh_staff (tmp).png" id="2_art"]
 
 [node name="PharaohStaff" type="Node2D" node_paths=PackedStringArray("muzzle", "sprite")]
 script = ExtResource("1_view")
@@ -10,8 +10,13 @@ sprite = NodePath("Sprite2D")
 casing_size = Vector2(0, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(14, 0)
+texture_filter = 1
+position = Vector2(31.5, 0)
+scale = Vector2(0.75, 0.75)
 texture = ExtResource("2_art")
+hframes = 18
+frame = 15
 
 [node name="Muzzle" type="Marker2D" parent="Sprite2D"]
-position = Vector2(30, 0)
+position = Vector2(39, 0)
+scale = Vector2(0.666667, 0.666667)

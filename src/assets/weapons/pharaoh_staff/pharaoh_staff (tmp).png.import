@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd258upuohe43"
-path="res://.godot/imported/bokken (tmp).svg-bcf00cfe040d9e93d1c5ca58fec365e7.ctex"
+uid="uid://bntsj5julp3w1"
+path="res://.godot/imported/pharaoh_staff (tmp).png-f5c493a7494b4c3352e9e175d0303705.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://src/assets/weapons/bokken/bokken (tmp).svg"
-dest_files=["res://.godot/imported/bokken (tmp).svg-bcf00cfe040d9e93d1c5ca58fec365e7.ctex"]
+source_file="res://src/assets/weapons/pharaoh_staff/pharaoh_staff (tmp).png"
+dest_files=["res://.godot/imported/pharaoh_staff (tmp).png-f5c493a7494b4c3352e9e175d0303705.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

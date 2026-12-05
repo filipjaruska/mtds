@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/entities/events/boss/boss_event.gd" id="1_event"]
 [ext_resource type="Script" path="res://src/entities/events/npc_body.gd" id="2_body"]
 [ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/weapons/bokken/bokken (tmp).svg" id="4_bokken"]
+[ext_resource type="Texture2D" path="res://src/assets/weapons/bokken/bokken (tmp).png" id="4_bokken"]
 [ext_resource type="Texture2D" path="res://src/assets/npcs/weeb/headband (tmp).svg" id="5_band"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
@@ -67,7 +67,10 @@ texture = ExtResource("5_band")
 
 [node name="Sprite" type="Sprite2D" parent="Body/Look/Weapon"]
 position = Vector2(42, 12)
+scale = Vector2(0.85, 0.85)
 texture = ExtResource("4_bokken")
+hframes = 18
+frame = 15
 
 [node name="Name" type="Label" parent="Body"]
 offset_left = -90.0

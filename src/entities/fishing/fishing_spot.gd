@@ -6,8 +6,8 @@ class_name FishingSpot
 ## Walking farther away ends it.
 @export_range(30.0, 200.0, 5.0, "suffix:px") var reach: float = 90.0
 ## A bite comes after a wait between these two.
-@export_range(0.5, 20.0, 0.5, "suffix:s") var bite_min_seconds: float = 2.0
-@export_range(0.5, 30.0, 0.5, "suffix:s") var bite_max_seconds: float = 6.0
+@export_range(0.5, 20.0, 0.5, "suffix:s") var bite_min_seconds: float = 4.0
+@export_range(0.5, 30.0, 0.5, "suffix:s") var bite_max_seconds: float = 10.0
 ## How long the fish stays on the hook.
 @export_range(0.2, 3.0, 0.05, "suffix:s") var bite_seconds: float = 0.9
 ## Otherwise nothing.
