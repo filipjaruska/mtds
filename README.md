@@ -80,6 +80,7 @@ trade places. Start from `src/scenes/map_template.tscn`.
 - **Gated rooms:** closed until an event opens their gate; `EventGate` is a door inside a room that does the same.
 - **Room variants:** `RoomVariants` keeps one of its children each match.
 - **Spawns, weapons, cards:** `SpawnPoint`, `WeaponSpawner`, `PowerupSpawner` next to `Rooms`; each moves with the room it stands in.
+- **Fishing:** a `FishingSpot` by water, its Cast marker over the water (one per map).
 - **Outdoors:** tick Outdoors under Layout Rules: roads instead of tunnels, ground between buildings.
 
 "Reroll layout preview" on the root shows a layout; yellow warnings say what is

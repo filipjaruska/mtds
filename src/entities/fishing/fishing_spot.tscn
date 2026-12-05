@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/fishing/fishing_spot.gd" id="1_spot"]
+[ext_resource type="Texture2D" path="res://src/assets/fishing/bucket (tmp).svg" id="2_bucket"]
+[ext_resource type="Texture2D" path="res://src/assets/fishing/bobber (tmp).svg" id="3_bobber"]
+
+[node name="FishingSpot" type="Node2D"]
+script = ExtResource("1_spot")
+
+[node name="Bucket" type="Sprite2D" parent="."]
+texture = ExtResource("2_bucket")
+
+[node name="Cast" type="Marker2D" parent="."]
+position = Vector2(0, -96)
+
+[node name="Bobber" type="Sprite2D" parent="Cast"]
+z_index = 1
+texture = ExtResource("3_bobber")
