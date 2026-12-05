@@ -17,6 +17,8 @@ class_name FishingSpot
 @export var line_away: String = "It got away"
 @export var line_early: String = "Too soon, it swam off"
 
+const PROMPT := preload("res://src/ui/library/prompt_tag.tscn")
+
 @onready var _cast: Node2D = $Cast
 @onready var _bobber: Node2D = $Cast/Bobber
 
@@ -38,12 +40,7 @@ func _ready() -> void:
 	while _map != null and not _map is GameMap:
 		_map = _map.get_parent()
 	_bobber.visible = false
-	_prompt = Label.new()
-	_prompt.theme_type_variation = &"PromptTag"
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.size = Vector2(140, 24)
-	_prompt.z_index = 6
-	_prompt.visible = false
+	_prompt = PROMPT.instantiate()
 	add_child(_prompt)
 
 func _exit_tree() -> void:
@@ -122,31 +119,17 @@ func _bite() -> void:
 	_bob = create_tween().set_loops()
 	_bob.tween_property(_bobber, "position:y", 7.0, 0.08)
 	_bob.tween_property(_bobber, "position:y", 0.0, 0.12)
-	_float_text("!", UiPalette.M, UiPalette.WARN, _cast.global_position + Vector2(0, -22))
+	FloatText.pop(self, "!", _cast.global_position + Vector2(0, -22), UiPalette.WARN, UiPalette.M)
 
 @rpc("authority", "call_local", "reliable")
 func _end_line(line: String, card: bool) -> void:
 	if fisher == multiplayer.get_unique_id() and line != "":
-		_float_text(line, UiPalette.S if card else UiPalette.XS, UiPalette.GOOD if card else UiPalette.TEXT_DIM, global_position + Vector2(0, -80))
+		FloatText.pop(self, line, global_position + Vector2(0, -80), UiPalette.GOOD if card else UiPalette.TEXT_DIM, UiPalette.S if card else UiPalette.XS)
 	fisher = 0
 	biting = false
 	if _bob:
 		_bob.kill()
 	_bobber.visible = false
-
-func _float_text(text: String, font_size: int, color: Color, at: Vector2) -> void:
-	var label := Label.new()
-	label.text = text
-	label.size = Vector2(180, 24)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.z_index = 6
-	UiPalette.world_text(label, font_size, color)
-	add_child(label)
-	label.global_position = at + Vector2(-90, -12)
-	var tween := label.create_tween()
-	tween.tween_property(label, "position:y", label.position.y - 18, 0.9)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.9).set_delay(0.5)
-	tween.tween_callback(label.queue_free)
 
 # --- The local player ---------------------------------------------------------------------
 

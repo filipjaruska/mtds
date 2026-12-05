@@ -4,6 +4,15 @@
 [ext_resource type="FontFile" uid="uid://dmhrxp02mlko4" path="res://src/assets/fonts/ChakraPetch-Medium (tmp).ttf" id="2_1t80s"]
 [ext_resource type="FontFile" uid="uid://c16ujeb2kbwtx" path="res://src/assets/fonts/ChakraPetch-Bold (tmp).ttf" id="3_nwx0p"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scoreteam"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.22745098, 0.2509804, 0.29411766, 1)
+border_width_left = 4
+border_color = Color(1, 1, 1, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1t80s"]
 content_margin_left = 10.0
 content_margin_top = 10.0
@@ -1116,6 +1125,8 @@ ScoreRow/base_type = &"PanelContainer"
 ScoreRow/styles/panel = SubResource("StyleBoxFlat_bn5yg")
 ScoreRowAlt/base_type = &"PanelContainer"
 ScoreRowAlt/styles/panel = SubResource("StyleBoxFlat_ixp5w")
+ScoreRowTeam/base_type = &"PanelContainer"
+ScoreRowTeam/styles/panel = SubResource("StyleBoxFlat_scoreteam")
 ScoreRowMe/base_type = &"PanelContainer"
 ScoreRowMe/styles/panel = SubResource("StyleBoxFlat_pl7fe")
 ScreenBackground/base_type = &"Panel"

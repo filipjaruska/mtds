@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/library/float_text.gd" id="1_float"]
+
+[node name="FloatText" type="Label"]
+z_index = 10
+offset_right = 180.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_type_variation = &"WorldText"
+horizontal_alignment = 1
+script = ExtResource("1_float")

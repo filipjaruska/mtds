@@ -25,9 +25,6 @@ func _ready() -> void:
 			if InputMap.has_action(action):
 				text = text.replace(found.get_string(), "[%s]" % GameSettings.get_action_binding_text(action))
 		board.text = text
-		# The signs keep their size from the scene; the look comes from the palette.
-		board.remove_theme_color_override("font_color")
-		UiPalette.world_text(board, UiPalette.L, UiPalette.TEXT)
 	super._ready()
 
 func _process(_delta: float) -> void:

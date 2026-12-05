@@ -53,6 +53,8 @@ texture = ExtResource("4_cigarette")
 script = ExtResource("5_glow")
 
 [node name="Name" type="Label" parent="Body"]
+theme_type_variation = &"WorldText"
+theme_override_colors/font_color = Color(0.8156863, 0.83137256, 0.85882354, 1)
 offset_left = -90.0
 offset_top = 26.0
 offset_right = 90.0

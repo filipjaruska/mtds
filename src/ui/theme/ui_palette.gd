@@ -55,16 +55,7 @@ static func _static_init() -> void:
 	INFO = theme.get_color("info", "Palette")
 	GOLD = theme.get_color("gold", "Palette")
 
-## A label made in code, in the default text style.
-static func label(text: String, size: int = S, color: Color = TEXT) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return l
-
-## Text placed in the world (signs, damage numbers): the theme's WorldText style.
+## The theme's WorldText style.
 static func world_text(l: Label, size: int = S, color: Color = TEXT) -> void:
 	l.theme_type_variation = &"WorldText"
 	l.add_theme_font_size_override("font_size", size)

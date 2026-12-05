@@ -515,6 +515,15 @@ size_flags_horizontal = 3
 text = "Tab (hold)"
 horizontal_alignment = 2
 
+[node name="ResetSpacer" type="Control" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="ResetKeybinds" type="Button" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+layout_mode = 2
+focus_mode = 0
+text = "Reset Keybinds to Defaults"
+
 [node name="Controller" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
 visible = false
 layout_mode = 2
@@ -764,3 +773,5 @@ horizontal_alignment = 2
 
 [connection signal="toggled" from="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer/SkipSplash" to="." method="_on_skip_splash_toggled"]
 [connection signal="toggled" from="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer/Fullscreen" to="." method="_on_check_button_toggled"]
+
+[connection signal="pressed" from="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/ResetKeybinds" to="." method="_on_reset_keybinds_pressed"]

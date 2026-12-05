@@ -26,14 +26,12 @@ var invulnerable_until: int = 0
 
 ## Burn damage ignores armor. Each tick counts as a hit, which delays regen.
 const BURN_TICK_MSEC := 500
-const FLAME_TEXTURE := preload("res://src/assets/fx/flame (tmp).svg")
 # Host only.
 var _burn_until := 0
 var _burn_dps := 0.0
 var _burn_attacker := 0
 var _burn_next_tick := 0
-# Every peer: the flames on the player while burning.
-var _flame: Sprite2D
+@onready var _flame: Sprite2D = get_parent().get_node_or_null("Flame")
 var _flame_tween: Tween
 var _flame_until := 0
 
@@ -249,11 +247,7 @@ func _show_burning(seconds: float) -> void:
 		_hide_flame()
 		return
 	if _flame == null:
-		_flame = Sprite2D.new()
-		_flame.texture = FLAME_TEXTURE
-		_flame.position = Vector2(0, -14)
-		_flame.z_index = 3
-		get_parent().add_child(_flame) # this node is hidden; the flames sit on the player
+		return
 	_flame.visible = true
 	if _flame_tween == null or not _flame_tween.is_valid():
 		_flame_tween = create_tween().set_loops()

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://src/assets/npcs/pachinko/ball (tmp).svg" id="1_ball"]
+
+[node name="Ball" type="Sprite2D"]
+z_index = 5
+texture = ExtResource("1_ball")

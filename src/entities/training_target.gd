@@ -4,7 +4,7 @@ class_name TrainingTarget
 ## training_target.tscn. HP and respawn time are in game_rules.tres.
 
 const RADIUS := 22.0
-const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
+const RULES: GameRules = preload("res://src/game_rules.tres")
 var MAX_HP: float = RULES.target_hp
 var RESPAWN_SECONDS: float = RULES.target_respawn_seconds
 
@@ -54,15 +54,4 @@ func _respawn() -> void:
 		.tween_property(_rings, "scale", Vector2.ONE, 0.25)
 
 func _float_number(amount: float) -> void:
-	var label := Label.new()
-	label.text = str(int(round(amount)))
-	UiPalette.world_text(label, 18, UiPalette.WARN)
-	label.size = Vector2(60, 24)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = Vector2(-30 + randf_range(-10, 10), -RADIUS - 28)
-	label.z_index = 10
-	add_child(label)
-	var tween := label.create_tween().set_parallel()
-	tween.tween_property(label, "position:y", label.position.y - 30.0, 0.6)
-	tween.tween_property(label, "modulate:a", 0.0, 0.6).set_delay(0.2)
-	tween.chain().tween_callback(label.queue_free)
+	FloatText.pop(self, str(int(round(amount))), global_position + Vector2(randf_range(-10, 10), -RADIUS - 16), UiPalette.WARN, 18)

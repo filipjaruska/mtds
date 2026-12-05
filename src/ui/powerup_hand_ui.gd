@@ -3,6 +3,7 @@ class_name PowerupHandUI
 ## The fanned card hand. Diffs each update (HandLayout.diff) to pick animations.
 
 const SLOT_COUNT := 4
+const BURST_TEXT := preload("res://src/ui/library/burst_text.tscn")
 const MOVE_DURATION := 0.18
 const GAMEPAD_HOTKEYS := ["←", "↑", "→", "↓"]
 
@@ -14,7 +15,7 @@ var _played_slot := -1
 var _expanded := false
 var _shuffle_held := false
 var _time := 0.0
-@onready var _hint: Label = $Hint # styled by the CardHint theme variation
+@onready var _hint: Label = $Hint
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -46,7 +47,6 @@ func _process(delta: float) -> void:
 		var matches: bool = selected_def != &"" and i != _selected and _inventory[i].def == selected_def
 		view.set_highlight(1.0 if matches else 0.0)
 		view.tick(_time, 1.0 if _shuffle_held and i != _selected else 0.0)
-	# Details mode explains itself; shuffle mode gets a hint.
 	_hint.visible = _shuffle_held
 	_hint.text = "Merge"
 
@@ -96,7 +96,6 @@ func play_card(slot: int) -> void:
 	if view.count > 1:
 		_burst_text("x%d" % view.count, rise + Vector2(HandLayout.CARD_SIZE.x * 0.5, HandLayout.CARD_SIZE.y * 0.4), UiPalette.ACCENT)
 
-## Kept for callers of the old inventory UI.
 func highlight_slot(slot: int, _duration: float = 0.4) -> void:
 	play_card(slot)
 
@@ -124,7 +123,7 @@ func _place(index: int, state: StringName, animate: bool) -> void:
 func _ghost(texture: Texture2D, over: Control) -> TextureRect:
 	var ghost := TextureRect.new()
 	ghost.texture = texture
-	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE # before size, see CardView._texture
+	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE # before size
 	ghost.stretch_mode = TextureRect.STRETCH_SCALE
 	ghost.size = HandLayout.CARD_SIZE
 	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -149,16 +148,10 @@ func _fly_ghost(texture: Texture2D, from_slot: int, to_slot: int) -> void:
 	tween.chain().tween_callback(ghost.queue_free)
 
 func _burst_text(text: String, at: Vector2, color: Color) -> void:
-	var label := Label.new()
+	var label: Label = BURST_TEXT.instantiate()
 	label.text = text
-	label.theme_type_variation = &"BurstText"
 	label.add_theme_color_override("font_color", color)
-	label.size = Vector2(260, 44)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.pivot_offset = label.size * 0.5
 	label.position = at - label.size * 0.5
-	label.scale = Vector2(0.4, 0.4)
-	label.z_index = 3
 	add_child(label)
 	var tween := create_tween()
 	tween.tween_property(label, "scale", Vector2(1.6, 1.6), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

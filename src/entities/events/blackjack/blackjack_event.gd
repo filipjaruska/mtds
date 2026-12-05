@@ -2,7 +2,8 @@ extends RoomGameEvent
 class_name BlackjackEvent
 ## Blackjack room game. Rules are in BlackjackRules.
 
-const CARD_SIZE := Vector2(30, 42)
+const CARD_SIZE := Vector2(30, 42) # src/ui/library/playing_card.tscn
+const HAND := preload("res://src/entities/events/blackjack/blackjack_hand.tscn")
 const CARD_GAP := 14.0
 
 @export_group("Blackjack")
@@ -45,17 +46,10 @@ func _game_started(game: Dictionary) -> void:
 	_views.append(_hand_view(table.host_spot()))
 
 func _hand_view(spot: Vector2) -> Dictionary:
-	var root := Node2D.new()
-	root.z_index = 2
+	var root: Node2D = HAND.instantiate()
 	add_child(root)
 	root.global_position = spot
-	var total := Label.new()
-	total.size = Vector2(120, 20)
-	total.position = Vector2(-60, CARD_SIZE.y * 0.5 + 2)
-	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UiPalette.world_text(total, UiPalette.XS, UiPalette.TEXT)
-	root.add_child(total)
-	return {"root": root, "cards": [], "total": total}
+	return {"root": root, "cards": [], "total": root.get_node("Total")}
 
 func _game_tick() -> void:
 	if steps.is_empty() or _views.is_empty() or table == null:
@@ -86,7 +80,7 @@ func _lay_cards(view: Dictionary, faces: Array[int]) -> void:
 	var cards: Array = view.cards
 	var root: Node2D = view.root
 	while cards.size() < faces.size():
-		var card := PlayingCardView.new(CARD_SIZE)
+		var card := PlayingCardView.create()
 		root.add_child(card)
 		card.position = root.to_local(table.host().global_position) - CARD_SIZE * 0.5
 		cards.append(card)

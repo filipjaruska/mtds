@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/playing_card_view.gd" id="1_card"]
+[ext_resource type="Texture2D" path="res://src/assets/cards/card_back (tmp).png" id="2_back"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_face"]
+bg_color = Color(0.9568627, 0.94509804, 0.91764706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 2
+
+[node name="PlayingCard" type="Control"]
+custom_minimum_size = Vector2(30, 42)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 30.0
+offset_bottom = 42.0
+pivot_offset = Vector2(15, 21)
+mouse_filter = 2
+script = ExtResource("1_card")
+
+[node name="Back" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_back")
+expand_mode = 1
+
+[node name="Face" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_face")
+
+[node name="Rank" type="Label" parent="Face"]
+layout_mode = 0
+offset_left = 2.0
+offset_right = 30.0
+offset_bottom = 19.0
+theme_override_font_sizes/font_size = 14
+mouse_filter = 2
+
+[node name="Suit" type="TextureRect" parent="Face"]
+layout_mode = 0
+offset_left = 10.4
+offset_top = 21.4
+offset_right = 29.0
+offset_bottom = 40.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

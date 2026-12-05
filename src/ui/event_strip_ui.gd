@@ -1,69 +1,25 @@
 extends Control
 class_name EventStripUI
-## The strip under the match clock: a row for every in-game event running now
-## ("2 cards left", or the time it has left with the bar draining) and, in the
-## last seconds before it starts (GameRules.event_announce_seconds), one for the
-## next to come ("Shady Fella  in 0:08", the bar filling up). A row pops when its event starts. Reads the map's EventDirector;
-## sits at the top centre of the screen.
+## Event rows under the match clock: running events, plus the next one shortly
+## before it starts.
 
 const RULES: GameRules = preload("res://src/game_rules.tres")
-const WIDTH := 240.0
-const BAR_HEIGHT := 4.0
+const ROW := preload("res://src/ui/event_strip_row.tscn")
 ## Max rows for running events (the next event always gets one).
 const MAX_RUNNING := 3
 
-var _column: VBoxContainer
-var _rows: Array = [] # {panel, icon, name, status, back, bar}
+var _rows: Array = [] # {panel, icon, name, status, bar, event}
+
+@onready var _column: VBoxContainer = $Rows
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_column = VBoxContainer.new()
-	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_column.add_theme_constant_override("separation", 4)
-	_column.position = Vector2(-WIDTH * 0.5, 0)
-	_column.custom_minimum_size = Vector2(WIDTH, 0)
-	add_child(_column)
 	for i in range(MAX_RUNNING + 1):
-		_rows.append(_make_row())
+		var panel: Control = ROW.instantiate()
+		_column.add_child(panel)
+		_rows.append({"panel": panel, "icon": panel.get_node("Column/Row/Icon"), "name": panel.get_node("Column/Row/Name"),
+			"status": panel.get_node("Column/Row/Status"), "bar": panel.get_node("Column/Bar/Fill"), "event": null})
 	visible = false
 	EventManager.game_event_started.connect(_on_event_started)
-
-func _make_row() -> Dictionary:
-	var panel := PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.custom_minimum_size = Vector2(WIDTH, 0)
-	_column.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	panel.add_child(column)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	column.add_child(row)
-	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(22, 22)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(icon)
-	var title := UiPalette.label("", UiPalette.S, UiPalette.TEXT)
-	title.uppercase = true
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	var status := UiPalette.label("", UiPalette.S, UiPalette.TEXT_DIM)
-	row.add_child(status)
-	var bar_holder := Control.new()
-	bar_holder.custom_minimum_size = Vector2(0, BAR_HEIGHT)
-	bar_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(bar_holder)
-	var back := ColorRect.new()
-	back.color = UiPalette.WELL
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bar_holder.add_child(back)
-	var bar := ColorRect.new()
-	bar.color = UiPalette.ACCENT
-	bar.size = Vector2(0, BAR_HEIGHT)
-	bar_holder.add_child(bar)
-	panel.visible = false
-	return {"panel": panel, "icon": icon, "name": title, "status": status, "back": back, "bar": bar, "event": null}
 
 func _director() -> EventDirector:
 	# PlayerUI's owner: EventStrip -> PlayerUI -> PlayerCamera -> CameraComponent -> Player -> map.
@@ -103,7 +59,7 @@ func _show_running(row: Dictionary, event: GameEvent) -> void:
 		text = _clock(left) + " left" if text == "" else text
 		fraction = clampf(left / event.spec.lasts_seconds, 0.0, 1.0) if event.spec.lasts_seconds > 0.0 else 1.0
 	row.status.text = text if text != "" else "now"
-	row.bar.size.x = row.back.size.x * fraction
+	row.bar.anchor_right = fraction
 
 func _show_next(row: Dictionary, director: EventDirector) -> void:
 	_fill(row, director.specs[director.next_index], false)
@@ -112,7 +68,7 @@ func _show_next(row: Dictionary, director: EventDirector) -> void:
 	row.status.text = "in " + _clock(wait)
 	var span := minf(director.next_wait, RULES.event_announce_seconds)
 	var fraction := 1.0 - wait / span if span > 0.0 else 1.0
-	row.bar.size.x = row.back.size.x * clampf(fraction, 0.0, 1.0)
+	row.bar.anchor_right = clampf(fraction, 0.0, 1.0)
 
 func _fill(row: Dictionary, spec: EventSpec, live: bool) -> void:
 	row.name.text = spec.display_name

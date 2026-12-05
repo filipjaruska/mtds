@@ -8,10 +8,10 @@ var _match_results_overlay: CanvasLayer = null
 var _menu_overlay: Node = null
 ## A message from a dedicated server.
 var _server_note := ""
-var _server_label: Label
+@onready var _server_label: Label = %ServerLabel
 ## Late joiner: when the running match ends (local clock).
 var _running_until_msec := 0
-var _running_label: Label
+@onready var _running_label: Label = %RunningLabel
 
 const MATCH_RESULTS_SCENE := preload("res://src/ui/menus/match_results.tscn")
 const PAUSE_MENU_SCENE := preload("res://src/ui/menus/pause_menu.tscn")
@@ -59,14 +59,6 @@ func _ready() -> void:
 	_sync_settings_ui()
 	_setup_ui_for_role()
 	
-	_server_label = UiPalette.label("", UiPalette.S, UiPalette.ACCENT)
-	_server_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_server_label.visible = false
-	start_button.get_parent().add_sibling(_server_label)
-	_running_label = UiPalette.label("", UiPalette.M, UiPalette.WARN)
-	_running_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_running_label.visible = false
-	start_button.get_parent().add_sibling(_running_label)
 	var player_color: Color = GameSettings.player_color
 	player_color.a = 1.0
 	if multiplayer.get_unique_id() != 1:
@@ -164,7 +156,7 @@ func _show_map(map_path: String) -> void:
 		index = available_maps.size() - 1
 	map_dropdown.select(index)
 
-## Host -> everyone: the lobby settings. Sent whole so they can never drift apart.
+## Host -> everyone. Sent whole so they can't drift apart.
 @rpc("authority", "call_local", "reliable")
 func sync_lobby_settings(game_type: String, map_path: String) -> void:
 	GameManager.set_game_type(game_type)

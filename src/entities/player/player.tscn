@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://src/ui/chat_input.gd" id="16_chat_input"]
 [ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 [ext_resource type="Script" path="res://src/ui/event_strip_ui.gd" id="17_event_strip"]
+[ext_resource type="Texture2D" path="res://src/assets/fx/flame (tmp).svg" id="flame_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_b7jsc"]
 radius = 26.0192
@@ -262,6 +263,34 @@ grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("17_event_strip")
 
+[node name="Rows" type="VBoxContainer" parent="CameraComponent/PlayerCamera/PlayerUI/EventStrip"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 0
+offset_left = -120.0
+offset_right = 120.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="PeaceHint" type="Label" parent="CameraComponent/PlayerCamera/PlayerUI"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -250.0
+offset_right = 200.0
+offset_bottom = -220.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
+theme_override_font_sizes/font_size = 16
+text = "No fighting here"
+horizontal_alignment = 1
+
 [node name="TopBar" type="Control" parent="CameraComponent/PlayerCamera/PlayerUI"]
 theme = ExtResource("main_theme")
 layout_mode = 3
@@ -333,5 +362,11 @@ shape = SubResource("CircleShape2D_b7jsc")
 [node name="HealthRegenTimer" type="Timer" parent="HealthComponent"]
 wait_time = 5.0
 one_shot = true
+
+[node name="Flame" type="Sprite2D" parent="."]
+visible = false
+z_index = 3
+position = Vector2(0, -14)
+texture = ExtResource("flame_tex")
 
 [connection signal="timeout" from="HealthComponent/HealthRegenTimer" to="HealthComponent" method="_on_heal_timer_timeout"]

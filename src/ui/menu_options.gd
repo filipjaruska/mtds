@@ -1,7 +1,7 @@
 extends Control
 
-## Window sizes. Every size shows the same part of the map (see ViewRules);
-## a bigger window is only sharper. Sizes larger than the screen are hidden.
+## Every size shows the same area (ViewRules), bigger is just sharper.
+## Sizes larger than the screen are hidden.
 const RESOLUTION: Dictionary = {
 	"1152 x 648": Vector2i(1152, 648),
 	"1280 x 720": Vector2i(1280, 720),
@@ -76,7 +76,6 @@ func _ready() -> void:
 
 	fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	_setup_keybind_rows()
-	_add_reset_keybinds_button()
 	_refresh_all_binding_labels()
 	_apply_options_theme()
 
@@ -106,7 +105,6 @@ func on_resolution_selected(index: int) -> void:
 	if RESOLUTION.has(selected_text):
 		var size: Vector2i = RESOLUTION[selected_text]
 		DisplayServer.window_set_size(size)
-		# Keep the window on screen, centred.
 		var screen := DisplayServer.screen_get_usable_rect()
 		DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
 
@@ -146,22 +144,6 @@ func _ensure_row_scrollbar_pad(row: HBoxContainer) -> void:
 	pad.custom_minimum_size = Vector2(28, 0)
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(pad)
-
-
-func _add_reset_keybinds_button() -> void:
-	if _keybinds_list.get_node_or_null("ResetKeybinds") != null:
-		return
-
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 12)
-	_keybinds_list.add_child(spacer)
-
-	var reset_button := Button.new()
-	reset_button.name = "ResetKeybinds"
-	reset_button.text = "Reset Keybinds to Defaults"
-	reset_button.focus_mode = Control.FOCUS_NONE
-	reset_button.pressed.connect(_on_reset_keybinds_pressed)
-	_keybinds_list.add_child(reset_button)
 
 
 func _on_reset_keybinds_pressed() -> void:

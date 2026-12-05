@@ -64,6 +64,7 @@ var _inside: Array[int] = []
 
 var _zone: PeaceZone
 var _bubble: ChatBubbleView
+const HUD := preload("res://src/entities/events/room_game/room_game_hud.tscn")
 var _hud: CanvasLayer
 var _hud_title: Label
 var _hud_line: Label
@@ -285,26 +286,11 @@ func _say(line: String) -> void:
 # --- Your own result, on your screen ----------------------------------------------------
 
 func _open_hud() -> void:
-	_hud = CanvasLayer.new()
-	_hud.layer = 40
+	_hud = HUD.instantiate()
 	add_child(_hud)
-	var panel := PanelContainer.new()
-	panel.theme = load(UiPalette.THEME_PATH)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.offset_top = 120
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	panel.add_child(column)
-	_hud_title = UiPalette.label(game_name, UiPalette.M, UiPalette.GOLD)
-	_hud_title.uppercase = true
-	_hud_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_hud_title)
-	_hud_line = UiPalette.label("", UiPalette.S, UiPalette.TEXT)
-	_hud_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_hud_line)
+	_hud_title = _hud.get_node("Panel/Column/Title")
+	_hud_line = _hud.get_node("Panel/Column/Line")
+	_hud_title.text = game_name
 
 func _update_hud() -> void:
 	if not is_instance_valid(_hud):

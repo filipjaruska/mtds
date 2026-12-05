@@ -191,6 +191,21 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Switch Team"
 
+[node name="ServerLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96862745, 0.5803922, 0.11764706, 1)
+autowrap_mode = 3
+
+[node name="RunningLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
 [node name="RightPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer"]
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2

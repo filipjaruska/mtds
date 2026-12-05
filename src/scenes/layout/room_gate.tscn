@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/scenes/layout/room_gate.gd" id="1_gate"]
+[ext_resource type="Texture2D" path="res://src/assets/maps/gate (tmp).svg" id="2_look"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(64, 64)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_gate"]
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
+[node name="RoomGate" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_gate")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="Occluder" type="LightOccluder2D" parent="."]
+occluder = SubResource("OccluderPolygon2D_gate")
+
+[node name="Look" type="Sprite2D" parent="."]
+light_mask = 2
+texture = ExtResource("2_look")

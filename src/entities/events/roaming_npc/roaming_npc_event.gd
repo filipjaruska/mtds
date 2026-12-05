@@ -14,7 +14,7 @@ class_name RoamingNpcEvent
 ## synced by the RPCs below.
 
 const State := RoamingNpcRules.State
-const DIALOG := preload("res://src/entities/events/roaming_npc/trade_dialog.gd")
+const DIALOG := preload("res://src/entities/events/roaming_npc/trade_dialog.tscn")
 
 @export var npc_name: String = "Shady Fella"
 @export_group("Numbers")
@@ -68,7 +68,6 @@ func _ready() -> void:
 	_reach.body_exited.connect(_on_body_exited)
 	_prompt.visible = false
 	_name.text = npc_name
-	UiPalette.world_text(_name, UiPalette.S, UiPalette.TEXT_DIM)
 	_bubble = ChatBubbleView.create(14, 200.0, ChatBubbleView.Align.CENTER, true)
 	var anchor := Node2D.new()
 	anchor.position = Vector2(0, -34)
@@ -247,7 +246,7 @@ func _open_dialog(cards: Array[StringName]) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	_close_local_dialog()
-	_dialog = DIALOG.new()
+	_dialog = DIALOG.instantiate()
 	_dialog.offer = cards
 	_dialog.title = npc_name
 	_dialog.line = line_trade

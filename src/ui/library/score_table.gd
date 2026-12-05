@@ -1,10 +1,9 @@
 extends VBoxContainer
 class_name ScoreTable
-## The score table shared by the scoreboard (Tab) and the match results:
-## a header, then ScoreRow lines from ResultsFormat.rows(). Your own line is
-## marked; in team matches each team's players follow its summary line.
+## Score table used by the scoreboard and the results screen.
 
 const ROW := preload("res://src/ui/library/score_row.tscn")
+const EMPTY := preload("res://src/ui/library/score_empty.tscn")
 
 func show_results(results: Array, team_mode: bool, my_id: int) -> void:
 	for child in get_children():
@@ -25,9 +24,7 @@ func show_results(results: Array, team_mode: bool, my_id: int) -> void:
 		line.show_player(row, color, row.id == my_id, index % 2 == 1)
 		index += 1
 	if results.is_empty():
-		var empty := UiPalette.label("No match stats yet", UiPalette.S, UiPalette.TEXT_DIM)
-		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		add_child(empty)
+		add_child(EMPTY.instantiate())
 
 static func player_color(peer_id: int) -> Color:
 	var value = GameManager.get_player(peer_id).get("color", Color.WHITE)

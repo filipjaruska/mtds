@@ -1,8 +1,6 @@
 extends CanvasLayer
-## A roaming NPC's offer (Shady Fella's) on the choosing player's screen: his cards side by side
-## above the hand. Pick one with its card key (1, 2, 3...) or a click. The
-## player can still move; walking away, getting hurt, Esc or taking too long
-## closes it. While it is open the trigger and card keys belong to it.
+## A roaming NPC's offer. Pick with the card keys or a click. Closes on walking
+## away, damage, Esc or timeout. Takes over the trigger and card keys while open.
 
 signal picked(index: int)
 signal closed
@@ -12,89 +10,47 @@ var title := ""
 var line := ""
 var choose_seconds := 8.0
 
-var _row: HBoxContainer
-var _timer_bar: ColorRect
-var _timer_back: ColorRect
+const SLOT := preload("res://src/entities/events/roaming_npc/trade_slot.tscn")
+
 var _opened_msec := 0
 var _done := false
 var _last_health := -1
 
+@onready var _cards: HBoxContainer = $Holder/Panel/Column/Cards
+@onready var _fill: Control = $Holder/Panel/Column/Bar/Fill
+
 func _ready() -> void:
-	layer = 60
 	InputManager.choosing_card = true
 	_opened_msec = Time.get_ticks_msec()
-	var holder := Control.new()
-	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(holder)
-	var panel := PanelContainer.new()
-	panel.theme = load("res://src/ui/theme/main_theme.tres")
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_KEEP_SIZE)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_bottom = -250
-	holder.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
-	panel.add_child(column)
-	var title := UiPalette.label(title, UiPalette.L, UiPalette.ACCENT)
-	title.uppercase = true
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
-	var sub := UiPalette.label(line, UiPalette.S, UiPalette.TEXT_DIM)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(sub)
-	_row = HBoxContainer.new()
-	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override("separation", 16)
-	column.add_child(_row)
-	var bar := Control.new()
-	bar.custom_minimum_size = Vector2(0, 4)
-	column.add_child(bar)
-	_timer_back = ColorRect.new()
-	_timer_back.color = UiPalette.WELL
-	_timer_back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bar.add_child(_timer_back)
-	_timer_bar = ColorRect.new()
-	_timer_bar.color = UiPalette.ACCENT
-	_timer_bar.size = Vector2(0, 4)
-	bar.add_child(_timer_bar)
+	$Holder/Panel/Column/Title.text = title
+	$Holder/Panel/Column/Line.text = line
 	show_offer(offer)
 	EventManager.health_changed.connect(_on_health_changed)
 
 func show_offer(cards: Array[StringName]) -> void:
 	offer = cards
-	for child in _row.get_children():
+	for child in _cards.get_children():
 		child.queue_free()
 	for i in range(offer.size()):
 		var def := PowerupDefs.get_def(offer[i])
 		if def == null:
 			continue
-		var slot := VBoxContainer.new()
-		slot.add_theme_constant_override("separation", 4)
-		_row.add_child(slot)
-		var card_box := Control.new()
-		card_box.custom_minimum_size = HandLayout.CARD_SIZE
-		card_box.mouse_filter = Control.MOUSE_FILTER_STOP
-		card_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var slot: Control = SLOT.instantiate()
+		_cards.add_child(slot)
+		var card_box: Control = slot.get_node("CardBox")
 		card_box.gui_input.connect(func(event: InputEvent):
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 				choose(i))
-		slot.add_child(card_box)
 		var view := CardView.create()
 		view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_box.add_child(view)
 		view.set_card(def, 1)
 		view.set_hotkey(GameSettings.get_action_binding_text("powerup_slot_%d" % (i + 1)))
-		var about := UiPalette.label(def.get_type_description(), UiPalette.XS, UiPalette.TEXT_DIM)
-		about.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		about.custom_minimum_size = Vector2(HandLayout.CARD_SIZE.x + 40, 0)
-		slot.add_child(about)
+		slot.get_node("About").text = def.get_type_description()
 
 func _process(_delta: float) -> void:
 	var elapsed := (Time.get_ticks_msec() - _opened_msec) / 1000.0
-	_timer_bar.size.x = _timer_back.size.x * clampf(1.0 - elapsed / choose_seconds, 0.0, 1.0)
+	_fill.anchor_right = clampf(1.0 - elapsed / choose_seconds, 0.0, 1.0)
 	if elapsed > choose_seconds:
 		close()
 		return

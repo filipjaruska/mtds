@@ -1,13 +1,8 @@
 extends Node2D
 class_name FogOfWar
-## The local player's sight, inside or outside. A building's outer walls part
-## the two: from outside you see into it only through its doorways, from inside
-## you see out only through them. Walls within a building don't block sight,
-## and walls themselves are always drawn lit.
-##
-## Which tiles are walls for this: the ones with an occluder in their tile set
-## (walls, pillars; not debris, fences or water). Closed room gates block too.
-## Out of sight the map goes dark and players, NPCs and pickups are hidden.
+## The local player's sight. Only a building's outer walls block it, so you see
+## in and out through doorways. Tiles with an occluder count as walls.
+## Hides players, NPCs and pickups out of sight.
 
 const RULES: GameRules = preload("res://src/game_rules.tres")
 const PICKUPS := &"pickup"
@@ -15,19 +10,20 @@ const HIDDEN_GROUPS: Array[StringName] = [&"Player", CombatServer.SHOOTABLE, PIC
 ## Also checks the target's sides, so a shoulder in a doorway shows.
 const SIDE := 14.0
 const TILE := 64
-## Light mask of walls: lit by their own light, which casts no shadows.
+## Walls use this light mask so WallLight keeps them lit.
 const WALL_LIGHT := 2
 
 var player: Node2D
-var _light: PointLight2D
-var _wall_light: PointLight2D
 var _clear: Color
+
+@onready var _dark: CanvasModulate = $Dark
+@onready var _light: PointLight2D = $Light
+@onready var _wall_light: PointLight2D = $WallLight
 
 static func attach(local_player: Node2D) -> void:
 	if not RULES.fog_of_war or DisplayServer.get_name() == "headless":
 		return
-	var fog := FogOfWar.new()
-	fog.name = "FogOfWar"
+	var fog: FogOfWar = load("res://src/entities/player/fog_of_war.tscn").instantiate()
 	fog.player = local_player
 	local_player.get_parent().add_child.call_deferred(fog)
 
@@ -66,32 +62,15 @@ static func merge_rows(cells: Array[Vector2i]) -> Array[Rect2i]:
 	return out
 
 func _ready() -> void:
-	var dark := CanvasModulate.new()
-	dark.color = RULES.fog_color
-	add_child(dark)
-	_light = _add_light(1)
-	_light.shadow_enabled = true
-	_light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
-	_wall_light = _add_light(WALL_LIGHT)
+	var light := Color(Color.WHITE - _dark.color, 1.0)
+	_light.color = light
+	_wall_light.color = light
 	_build_sight()
 	_clear = RenderingServer.get_default_clear_color()
-	RenderingServer.set_default_clear_color(_clear * RULES.fog_color)
+	RenderingServer.set_default_clear_color(_clear * _dark.color)
 
 func _exit_tree() -> void:
 	RenderingServer.set_default_clear_color(_clear)
-
-func _add_light(item_mask: int) -> PointLight2D:
-	var white := Gradient.new()
-	white.colors = PackedColorArray([Color.WHITE, Color.WHITE])
-	var texture := GradientTexture2D.new()
-	texture.gradient = white
-	var light := PointLight2D.new()
-	light.texture = texture
-	light.texture_scale = 100.0 # 6400 px across: past the screen at any zoom
-	light.color = Color(Color.WHITE - RULES.fog_color, 1.0)
-	light.range_item_cull_mask = item_mask
-	add_child(light)
-	return light
 
 func _build_sight() -> void:
 	var map := get_parent()
@@ -110,8 +89,6 @@ func _build_sight() -> void:
 			if data and data.get_occluder_polygons_count(0) > 0:
 				walls[at] = room
 				layer.light_mask = WALL_LIGHT
-	for gate in map.find_children("*", "RoomGate", true, false):
-		gate.light_mask = WALL_LIGHT
 	var body := StaticBody2D.new()
 	body.name = "Sight"
 	body.collision_layer = CombatServer.SIGHT_LAYER

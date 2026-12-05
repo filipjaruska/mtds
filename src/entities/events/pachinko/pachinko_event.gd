@@ -21,7 +21,8 @@ class_name PachinkoEvent
 @export var line_win: String = "Lucky~!"
 @export var line_close: String = "Thank you for playing, master!"
 
-const BALL_TEXTURE := preload("res://src/assets/npcs/pachinko/ball (tmp).svg")
+const BALL := preload("res://src/entities/events/pachinko/pachinko_ball.tscn")
+const PROMPT := preload("res://src/ui/library/prompt_tag.tscn")
 const ROW_HEIGHT := 12.0
 const STEP_WIDTH := 7.0
 
@@ -45,12 +46,7 @@ func _ready() -> void:
 	for i in range(table.seats().size()):
 		machine_user.append(0)
 		_seat_keys.append(table.seats()[i])
-	_prompt = Label.new()
-	_prompt.theme_type_variation = &"PromptTag"
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.size = Vector2(140, 24)
-	_prompt.z_index = 6
-	_prompt.visible = false
+	_prompt = PROMPT.instantiate()
 	add_child(_prompt)
 
 # --- Host -------------------------------------------------------------------------------
@@ -135,9 +131,7 @@ func _show_balls() -> void:
 			run.shown += 1
 
 func _drop_ball(seat: int, run: Dictionary, ball: Dictionary) -> void:
-	var ball_node := Sprite2D.new()
-	ball_node.texture = BALL_TEXTURE
-	ball_node.z_index = 5
+	var ball_node: Node2D = BALL.instantiate()
 	add_child(ball_node)
 	run.nodes.append(ball_node)
 	var top := table.seat_spot(seat)
@@ -153,18 +147,9 @@ func _drop_ball(seat: int, run: Dictionary, ball: Dictionary) -> void:
 	tween.tween_property(ball_node, "modulate:a", 0.0, 0.3).set_delay(0.3)
 
 func _show_landing(seat: int, run: Dictionary, win: bool) -> void:
-	var label := Label.new()
-	label.text = "WIN!" if win else "miss"
-	label.size = Vector2(100, 20)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.z_index = 6
-	UiPalette.world_text(label, UiPalette.S if win else UiPalette.XS, UiPalette.GOOD if win else UiPalette.TEXT_DIM)
-	add_child(label)
-	label.global_position = table.seat_spot(seat) + Vector2(-50, -34)
+	var label := FloatText.pop(self, "WIN!" if win else "miss", table.seat_spot(seat) + Vector2(0, -24),
+			UiPalette.GOOD if win else UiPalette.TEXT_DIM, UiPalette.S if win else UiPalette.XS)
 	run.nodes.append(label)
-	var tween := label.create_tween()
-	tween.tween_property(label, "position:y", label.position.y - 18, 0.8)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.8).set_delay(0.4)
 
 # --- The local player: walk up and play ----------------------------------------------------
 

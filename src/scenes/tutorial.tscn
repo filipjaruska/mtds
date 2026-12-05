@@ -44,56 +44,48 @@ position = Vector2(288, 416)
 [node name="Signs" type="Node2D" parent="." unique_id=755966821]
 
 [node name="Sign1" type="Label" parent="Signs" unique_id=1124445138]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 96.0
 offset_top = 88.0
 offset_right = 928.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Move with {ui_up} {ui_left} {ui_down} {ui_right}. Aim with the mouse.
 Head right through the doorway."
 horizontal_alignment = 1
 
 [node name="Sign2" type="Label" parent="Signs" unique_id=1351778920]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 1120.0
 offset_top = 88.0
 offset_right = 1952.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "{shoot} to shoot, {reload} to reload.
 Knock down the targets."
 horizontal_alignment = 1
 
 [node name="Sign3" type="Label" parent="Signs" unique_id=2119957623]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 2144.0
 offset_top = 88.0
 offset_right = 2976.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "{dash} to dash: a quick burst of speed.
 Dash past the pillars."
 horizontal_alignment = 1
 
 [node name="Sign4" type="Label" parent="Signs" unique_id=776191757]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 3168.0
 offset_top = 88.0
 offset_right = 4128.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "{interact} to pick up a weapon (you carry two).
 {switch_weapon} to switch, {ui_drop_weapon} to drop.
@@ -101,42 +93,36 @@ The katana kills in one cut, then breaks."
 horizontal_alignment = 1
 
 [node name="Sign5" type="Label" parent="Signs" unique_id=374900208]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 4200.0
 offset_top = 60.0
 offset_right = 5400.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "{interact} to collect a card. {powerup_slot_1} to {powerup_slot_4} to play one.
 Hold {powerup_details} to read your cards."
 horizontal_alignment = 1
 
 [node name="Sign6" type="Label" parent="Signs" unique_id=286509121]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 5472.0
 offset_top = 88.0
 offset_right = 7328.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Hold {ui_crouch} to crouch: you move slower but see further.
 Try the M1903 on the far targets."
 horizontal_alignment = 1
 
 [node name="Sign7" type="Label" parent="Signs"]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 7520.0
 offset_top = 60.0
 offset_right = 8480.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Shuffle: your hand has four slots. Hold {powerup_shuffle} and press two slots
 with the same card to merge them: one stack that plays stronger and longer,
@@ -144,14 +130,12 @@ and a free slot. Grab two of a kind below and merge them."
 horizontal_alignment = 1
 
 [node name="Sign8" type="Label" parent="Signs"]
+theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 8672.0
 offset_top = 60.0
 offset_right = 10272.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Events happen during every match: the strip under the clock warns you
 a few seconds before. Shady Fella sells cards: walk up and press {interact}

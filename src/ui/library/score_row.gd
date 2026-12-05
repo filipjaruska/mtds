@@ -1,7 +1,6 @@
 extends PanelContainer
 class_name ScoreRow
-## One line of the score table (ScoreTable): the column header, a team summary
-## or a player. The layout lives in score_row.tscn; this only fills it in.
+## One score table row: header, team summary or player.
 
 @onready var _rank: Label = $Columns/Rank
 @onready var _icon: TextureRect = $Columns/Icon
@@ -18,10 +17,9 @@ func show_header() -> void:
 	for label in [_rank, _name, _kills, _deaths, _damage]:
 		label.theme_type_variation = &"CaptionLabel"
 		label.uppercase = true
-	_icon.self_modulate = Color(1, 1, 1, 0) # keeps the column width
+	_icon.self_modulate = Color(1, 1, 1, 0) # invisible but keeps its width
 	_tag.visible = false
 
-## row: a "player" row from ResultsFormat.rows().
 func show_player(row: Dictionary, color: Color, is_me: bool, alternate: bool) -> void:
 	theme_type_variation = &"ScoreRowMe" if is_me else (&"ScoreRowAlt" if alternate else &"ScoreRow")
 	_set_texts(str(row.rank), row.name, str(row.kills), str(row.deaths), str(row.damage))
@@ -30,16 +28,10 @@ func show_player(row: Dictionary, color: Color, is_me: bool, alternate: bool) ->
 	_tag.visible = is_me
 	_tag.text = "YOU"
 
-## row: a "team" row from ResultsFormat.rows().
 func show_team(row: Dictionary, color: Color) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.SURFACE_HOVER
-	box.border_width_left = 4
+	theme_type_variation = &"ScoreRowTeam"
+	var box := get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	box.border_color = color
-	box.content_margin_left = 10
-	box.content_margin_right = 14
-	box.content_margin_top = 8
-	box.content_margin_bottom = 8
 	add_theme_stylebox_override("panel", box)
 	_set_texts("", "%s team" % TeamRules.NAMES[row.team], str(row.kills), str(row.deaths), str(row.damage))
 	_name.uppercase = true

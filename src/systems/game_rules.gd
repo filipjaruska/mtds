@@ -38,7 +38,7 @@ class_name GameRules
 ## Higher = snappier.
 @export_range(1.0, 20.0, 0.5) var camera_follow_speed: float = 5.0
 @export_range(0.5, 10.0, 0.1) var camera_zoom_speed: float = 2.0
-## With the cursor this close to the player the camera stays centred.
+## Camera stays centered while the cursor is this close.
 @export_range(0.0, 500.0, 10.0, "suffix:px") var camera_center_radius: float = 200.0
 
 @export_group("Weapons")
@@ -66,12 +66,8 @@ class_name GameRules
 @export_range(0, 10) var chat_max_queued: int = 3
 
 @export_group("Fog of war")
-## Inside and outside: you see into a building, or out of it, only through its
-## doorways. What you can't see goes dark, and players, NPCs and pickups there
-## are hidden.
+## You only see into or out of buildings through doorways.
 @export var fog_of_war: bool = true
-## How dark the parts of the map you cannot see are.
-@export var fog_color: Color = Color(0.1, 0.1, 0.13)
 
 @export_group("Practice targets")
 @export_range(1.0, 1000.0, 1.0) var target_hp: float = 100.0

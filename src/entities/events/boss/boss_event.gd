@@ -89,7 +89,6 @@ func _ready() -> void:
 			held_area = Rect2(room.global_position + Vector2(used.position) * MapRoom.TILE, Vector2(used.size) * MapRoom.TILE)
 		else:
 			held_area = Rect2(home.global_position - FALLBACK_LAIR_SIZE * 0.5, FALLBACK_LAIR_SIZE)
-	UiPalette.world_text(_name, UiPalette.S, UiPalette.GOLD)
 	_bubble = ChatBubbleView.create(14, 220.0, ChatBubbleView.Align.CENTER, true)
 	var anchor := Node2D.new()
 	anchor.position = Vector2(0, -42)
