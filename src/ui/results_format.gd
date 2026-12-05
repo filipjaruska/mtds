@@ -1,12 +1,9 @@
 extends RefCounted
 class_name ResultsFormat
-## Pure helpers for the scoreboard (Tab) and the match results screen. `results`
-## is GameManager.get_sorted_match_results(): [{id, name, team, kills, deaths,
-## damage_dealt}], best damage first. Nothing here touches nodes.
+## Scoreboard and results screen helpers. `results` comes from
+## GameManager.get_sorted_match_results().
 
-## The table rows, top to bottom. Deathmatch: one row per player, ranked.
-## Teams: a team row (best team first, winner flagged) followed by its players,
-## ranked within the team.
+## Deathmatch: ranked players. Teams: each team row followed by its players.
 ##   {kind: "team", team, kills, deaths, damage, winning}
 ##   {kind: "player", rank, id, name, team, kills, deaths, damage}
 static func rows(results: Array, team_mode: bool) -> Array[Dictionary]:
@@ -33,8 +30,7 @@ static func rows(results: Array, team_mode: bool) -> Array[Dictionary]:
 				rank += 1
 	return out
 
-## What the results screen leads with, from `my_id`'s point of view:
-## {title, subtitle, outcome: "win" | "loss" | "draw" | "none"}.
+## {title, subtitle, outcome: "win" | "loss" | "draw" | "none"} for `my_id`.
 static func headline(results: Array, team_mode: bool, my_id: int) -> Dictionary:
 	if results.is_empty():
 		return {"title": "Match over", "subtitle": "Nobody scored this time.", "outcome": "none"}

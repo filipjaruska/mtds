@@ -1,8 +1,6 @@
 extends PanelContainer
 class_name LobbyPlayerRow
-## One player in the lobby list: their sprite in their colour, name, team tag
-## (team matches), HOST tag and whether they are ready. Your own row is marked
-## like on the scoreboard. Layout in lobby_player_row.tscn.
+## One player in the lobby list.
 
 @onready var _icon: TextureRect = $Columns/Icon
 @onready var _name: Label = $Columns/Name
@@ -10,7 +8,7 @@ class_name LobbyPlayerRow
 @onready var _host: Label = $Columns/Host
 @onready var _ready_tag: Label = $Columns/Ready
 
-## team: the team index in team matches, -1 otherwise.
+## team: -1 outside team matches.
 func show_player(player_name: String, color: Color, team: int, is_host: bool, is_ready: bool, is_me: bool) -> void:
 	theme_type_variation = &"ScoreRowMe" if is_me else &"ScoreRow"
 	_icon.modulate = color

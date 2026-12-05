@@ -1,13 +1,7 @@
 extends CanvasLayer
 class_name PauseMenu
-## The in-match Esc menu. The match keeps running (it's multiplayer); the local
-## player just stops taking gameplay input while it is open
-## (InputManager.menu_open). Owned by the lobby, which runs the session.
-##   Resume     back to the game
-##   Options    the options screen on top (Esc there comes back here)
-##   End match  host only: finish the round now, results for everyone
-##   Leave      click twice; the host leaving ends the session for everyone
-## The layout is pause_menu.tscn; this script only wires it up.
+## In-match Esc menu. The match keeps running; only your input stops.
+## Leave needs two clicks. The host leaving ends the session.
 
 const OPTIONS_SCENE := "res://src/ui/menus/options.tscn"
 const CONFIRM_SECONDS := 3.0
@@ -35,7 +29,7 @@ func is_open() -> bool:
 	return _open
 
 func _exit_tree() -> void:
-	InputManager.menu_open = false # never leave gameplay input muted
+	InputManager.menu_open = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("pause_menu") or event.is_echo():
@@ -44,7 +38,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if lobby.has_menu_overlay():
-		_back_from_options() # Esc in Options: back to this menu
+		_back_from_options()
 		return
 	_set_open(not _open)
 
@@ -52,7 +46,7 @@ func _process(_delta: float) -> void:
 	if _open and not _in_match():
 		_set_open(false)
 	if _open and not lobby.has_menu_overlay() and not _panel.visible:
-		_panel.visible = true # Options was closed some other way
+		_panel.visible = true
 	if _leave_armed_until > 0 and Time.get_ticks_msec() > _leave_armed_until:
 		_disarm_leave()
 

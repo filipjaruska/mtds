@@ -1,16 +1,15 @@
 extends RefCounted
 class_name HandLayout
-## Pure layout math for the hand of cards (PowerupHandUI). Positions are the
-## bottom-centre of each card, relative to the hand's origin (bottom-centre of
-## the screen); rotation turns around that point, so the fan opens upwards.
+## Card hand layout math. Positions are each card's bottom-centre relative to
+## the bottom-centre of the screen.
 
-## Size a card is drawn at (the PNGs are 160x224).
+## The PNGs are 160x224.
 const CARD_SIZE := Vector2(88, 123)
-## Distance between neighbouring cards in the fan; less than the width so they overlap.
+## Less than the card width, so they overlap.
 const SPACING := 62.0
 ## Degrees between neighbouring cards.
 const FAN_DEGREES := 6.0
-## How much lower each step away from the centre sits (makes the arc).
+## Drop per step away from the centre.
 const ARC_DROP := 5.0
 ## Selected / merging cards rise out of the hand.
 const LIFT := 30.0
@@ -18,7 +17,7 @@ const LIFT := 30.0
 const SPREAD_SPACING := 150.0
 const SPREAD_SCALE := 1.3
 const SPREAD_RAISE := 12.0
-## Stacked copies behind a card (shuffle merges): shown up to this many.
+## Max stacked copies drawn behind a card.
 const MAX_PILE_SHOWN := 3
 
 ## state: &"normal", &"lifted" or &"spread".
@@ -34,8 +33,7 @@ static func slot_transform(index: int, slot_count: int, state: StringName) -> Di
 		scale = 1.08
 	return {"position": position, "rotation": deg_to_rad(centered * FAN_DEGREES), "scale": scale}
 
-## Copies drawn behind a card with `count` stacked, nearest first:
-## [{offset: Vector2, rotation: float, shade: float (0 = black, 1 = unchanged)}].
+## [{offset, rotation, shade}], nearest first. shade 0 = black.
 static func pile_offsets(count: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for k in range(1, mini(count, MAX_PILE_SHOWN + 1)):
@@ -46,10 +44,8 @@ static func pile_offsets(count: int) -> Array[Dictionary]:
 		})
 	return out
 
-## Works out what changed between two inventories (arrays of {def, count} per
-## slot) so the hand can pick an animation. `played` is the slot the player
-## just used, or -1. Returns [{kind, slot, from}] with kind one of
-## &"collected", &"merged" (from = source slot), &"played", &"cleared".
+## Diff of two inventories, for picking animations. `played`: slot used or -1.
+## Returns [{kind, slot, from}]; kind: collected, merged, played, cleared.
 static func diff(before: Array, after: Array, played: int) -> Array[Dictionary]:
 	var changes: Array[Dictionary] = []
 	var lost := {} # slot -> def that lost cards

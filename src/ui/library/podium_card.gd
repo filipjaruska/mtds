@@ -1,11 +1,9 @@
 extends PanelContainer
 class_name PodiumCard
-## One of the top three on the results screen. Taller for a better place, so
-## the row reads as a podium (cards sit on a shared baseline).
+## A top-three card on the results screen, taller for better places.
 
 const HEIGHTS := {1: 270.0, 2: 240.0, 3: 215.0}
 
-## row: a "player" row from ResultsFormat.rows().
 func show_player(row: Dictionary, place: int, color: Color, is_me: bool) -> void:
 	theme_type_variation = &"PodiumCardFirst" if place == 1 else &"PodiumCard"
 	custom_minimum_size.y = HEIGHTS.get(place, 215.0)

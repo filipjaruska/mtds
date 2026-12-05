@@ -1,6 +1,5 @@
 extends HBoxContainer
-## The two weapon slots under the ammo count: "1 PISTOL" "2 EMPTY", the one in
-## your hands outlined in orange (SlotTagActive).
+## The two weapon slots under the ammo count.
 
 @onready var _slots: Array[Label] = [$WeaponSlot1, $WeaponSlot2]
 

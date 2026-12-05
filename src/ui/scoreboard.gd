@@ -1,11 +1,10 @@
 extends CanvasLayer
-## The scoreboard shown while Tab is held: every player's kills, deaths and
-## damage (ScoreTable), with the game type and time left in the corner.
+## Scoreboard shown while Tab is held.
 
 @onready var _table: ScoreTable = %Table
 @onready var _info: Label = %Info
 
-var _shown_key := 0 # rows are rebuilt only when the stats change
+var _shown_key := 0 # rebuild only when stats change
 
 func _ready() -> void:
 	layer = 80

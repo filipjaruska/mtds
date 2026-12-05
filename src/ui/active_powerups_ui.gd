@@ -1,17 +1,14 @@
 extends Control
 class_name ActivePowerupsUI
-## The cards in effect, down the left edge: one active_powerup_row.tscn per
-## card, with a strip along the bottom for the time (or uses) left and, for the
-## Riot Shield, a second strip for the shield's HP.
+## Active cards down the left edge, with time/uses left and shield HP.
 
 const ROW_SCENE := preload("res://src/ui/library/active_powerup_row.tscn")
 const ROW_MIN_SIZE := Vector2(190, 38)
 const ROW_ENTER_DURATION := 0.15
-## Card thumbnail size; stacked cards show as a small pile behind it.
 const THUMB_SIZE := Vector2(24, 34)
 const BAR_LEFT := 40.0
 
-## Riot Shield HP (0..1) while the shield is up, -1 otherwise. Set by PlayerUI.
+## 0..1, -1 when there's no shield.
 var shield_fraction := -1.0
 
 @onready var effects_container = $ScrollContainer/VBoxContainer
@@ -26,8 +23,7 @@ func _ready():
 func _process(_delta: float):
 	_update_effect_timers()
 
-## `active` is PowerupManager.active: entries from PowerupRules. Rows are keyed
-## by powerup id and reused, so calling this every frame is cheap.
+## Rows are reused, so calling this every frame is cheap.
 func update_active_powerups(active: Array):
 	_entries.clear()
 	for entry in active:
@@ -73,7 +69,6 @@ func _refresh_static_labels(display: Control, entry: Dictionary) -> void:
 		uses_badge.text = str(entry.uses_left)
 	_build_thumb(display.get_node("Thumb"), card, entry.stacks)
 
-## The card image with one copy behind it per extra stack (like the hand's piles).
 func _build_thumb(thumb: Control, card: PowerupDef, stacks: int) -> void:
 	if thumb.get_meta("stacks", -1) == stacks:
 		return
@@ -89,7 +84,7 @@ func _build_thumb(thumb: Control, card: PowerupDef, stacks: int) -> void:
 func _thumb_rect(card: PowerupDef, offset: Vector2, shade: float) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = card.card_texture
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE # before size, or it is clamped to the texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE # before size, or it gets clamped
 	rect.stretch_mode = TextureRect.STRETCH_SCALE
 	rect.size = THUMB_SIZE
 	rect.position = offset
@@ -116,7 +111,6 @@ func _update_row_progress(display: Control, entry: Dictionary) -> void:
 	var fill_width: float = maxf((row_width - bar_left) * percentage, 0.0)
 	_update_shield_bar(display, card, row_width)
 
-	# Time left: the strip along the bottom of the row (placed in the scene) shrinks.
 	bar_fill.offset_right = bar_fill.offset_left + fill_width
 
 	var uses_low: bool = entry.uses_left >= 0 and entry.uses_left <= 3
@@ -127,7 +121,6 @@ func _update_row_progress(display: Control, entry: Dictionary) -> void:
 	else:
 		bar_fill.color = card.rarity_color
 
-## A thin bar under the Steel Skin row showing what is left of the shield.
 func _update_shield_bar(display: Control, card: PowerupDef, row_width: float) -> void:
 	var bar: ColorRect = display.get_node("ShieldBar")
 	bar.visible = card.ability is RiotShieldAbility and shield_fraction >= 0.0
