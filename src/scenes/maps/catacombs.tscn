@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://src/scenes/layout/room_spot.gd" id="bj_spot"]
 [ext_resource type="PackedScene" path="res://src/entities/fishing/fishing_spot.tscn" id="fishing_spot"]
 [ext_resource type="PackedScene" path="res://src/entities/fishing/leak.tscn" id="leak"]
+[ext_resource type="AudioStream" uid="uid://bp0poe82bitxn" path="res://src/assets/sounds/world/water_dripping.wav" id="snd_1"]
 
 [sub_resource type="Resource" id="Resource_xbxl2"]
 script = ExtResource("3_vg5cl")
@@ -32,6 +33,7 @@ script = ExtResource("1_ed704")
 playerScene = ExtResource("2_kb018")
 layout_rules = SubResource("Resource_xbxl2")
 events = Array[Resource]([ExtResource("shady_fella"), ExtResource("bj_spec"), ExtResource("tut_spec")])
+ambience = ExtResource("snd_1")
 
 [node name="Rooms" type="Node2D" parent="." unique_id=351502302]
 

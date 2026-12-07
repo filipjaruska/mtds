@@ -38,6 +38,10 @@ const DIALOG := preload("res://src/entities/events/roaming_npc/trade_dialog.tscn
 @export var line_trade: String = "Pick one. Quick, before someone sees."
 @export var line_already_picked: String = "One per customer."
 @export var line_busy: String = "Wait your turn."
+@export_group("Sounds")
+@export var appear_sound: AudioStream
+@export var leave_sound: AudioStream
+@export_group("")
 @export var line_hands_full: String = "Your hands are full, pal."
 
 ## Every peer.
@@ -220,6 +224,7 @@ func _appear(at: Vector2, cards: Array[StringName], line: String) -> void:
 	body.position = at
 	offer = cards
 	_say(line)
+	AudioManager.play_at(appear_sound, body.global_position)
 	var tween := create_tween()
 	body.modulate.a = 0.0
 	tween.tween_property(body, "modulate:a", 1.0, 0.4)
@@ -230,6 +235,7 @@ func _set_state(new_state: State, cards: Array[StringName], line: String) -> voi
 	offer = cards
 	_say(line)
 	if state == State.FLEEING or state == State.LEAVING:
+		AudioManager.play_at(leave_sound, body.global_position)
 		_close_local_dialog()
 		create_tween().tween_property(body, "modulate:a", 0.0, flee_seconds).set_ease(Tween.EASE_IN)
 	elif _dialog:

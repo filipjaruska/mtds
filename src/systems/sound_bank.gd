@@ -3,8 +3,9 @@ class_name SoundBank
 ## The game's sounds that belong to no weapon, map or event: edit
 ## res://src/sounds.tres in the inspector. An empty slot plays nothing.
 ##
-## Weapons have their own (Sounds in each WeaponDef), maps their music (Music on
-## the map's root), events optional music of their own (Music on the event's root).
+## Weapons have their own (Sounds in each WeaponDef), maps their music and
+## ambience (on the map's root), events theirs (on the event's root: music,
+## a boss waking, cards dealt...), the fishing spot and leaky roof on their scenes.
 ##
 ## For variety, make a slot an AudioStreamRandomizer: several takes, picked at
 ## random, with random pitch and volume, so the hundredth shot doesn't sound
@@ -34,6 +35,12 @@ class_name SoundBank
 @export var player_respawn: AudioStream
 ## You dashed.
 @export var dash: AudioStream
+## A player catching fire.
+@export var burning: AudioStream
+## A player surviving a lethal hit (Last Stand).
+@export var last_stand: AudioStream
+## A riot shield breaking.
+@export var shield_break: AudioStream
 
 @export_group("Pickups and cards")
 ## You picked up a weapon.
@@ -48,9 +55,19 @@ class_name SoundBank
 @export var event_started: AudioStream
 ## The match is over.
 @export var match_over: AudioStream
+## Each of the match's last seconds.
+@export var countdown_tick: AudioStream
+
+@export_group("World")
+## A gate opening.
+@export var gate_open: AudioStream
+## A gate closing.
+@export var gate_close: AudioStream
 
 @export_group("Menus")
 ## Any button pressed.
 @export var ui_click: AudioStream
 ## The mouse moving onto a button.
 @export var ui_hover: AudioStream
+## Someone else's chat message.
+@export var chat_message: AudioStream

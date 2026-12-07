@@ -1,6 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/entities/events/pachinko/pachinko_event.gd" id="1_event"]
+[ext_resource type="AudioStream" uid="uid://gjc4eag01lm6" path="res://src/assets/sounds/cards/elastic_twang.wav" id="snd_1"]
+[ext_resource type="AudioStream" uid="uid://cy0a7rdcpm8on" path="res://src/assets/sounds/cards/match_xylophone_1.wav" id="snd_2"]
+[ext_resource type="AudioStream" uid="uid://bmxkgib46rlmo" path="res://src/assets/sounds/cards/match_xylophone_2.wav" id="snd_3"]
+[ext_resource type="AudioStream" uid="uid://2efxmx48gktd" path="res://src/assets/sounds/cards/match_xylophone_3.wav" id="snd_4"]
+[ext_resource type="AudioStream" uid="uid://yxwfkr54x3ii" path="res://src/assets/sounds/cards/match_xylophone_4.wav" id="snd_5"]
+[ext_resource type="AudioStream" uid="uid://2rwd7od8w0j0" path="res://src/assets/sounds/cards/match_xylophone_5.wav" id="snd_6"]
+[ext_resource type="AudioStream" uid="uid://dchsq8q2v0e0v" path="res://src/assets/sounds/cards/match_xylophone_6.wav" id="snd_7"]
+[ext_resource type="AudioStream" uid="uid://danmursmpfd6p" path="res://src/assets/sounds/cards/coins_gather_medium.wav" id="snd_8"]
+[ext_resource type="AudioStream" uid="uid://cs83hs73tk3pm" path="res://src/assets/sounds/stings/brass_negative_quick.wav" id="snd_9"]
 
 [node name="Pachinko" type="Node2D"]
 script = ExtResource("1_event")
@@ -15,3 +24,7 @@ line_all_lose = ""
 line_all_win = ""
 line_mixed = ""
 status_playing = "playing"
+launch_sound = ExtResource("snd_1")
+pin_sounds = Array[AudioStream]([ExtResource("snd_2"), ExtResource("snd_3"), ExtResource("snd_4"), ExtResource("snd_5"), ExtResource("snd_6"), ExtResource("snd_7")])
+win_sound = ExtResource("snd_8")
+miss_sound = ExtResource("snd_9")

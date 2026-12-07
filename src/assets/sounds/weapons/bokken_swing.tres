@@ -1,0 +1,8 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" uid="uid://uri2u4dv8ncp" path="res://src/assets/sounds/weapons/swipe.wav" id="1_snd"]
+
+[resource]
+random_pitch = 1.12
+streams_count = 1
+stream_0/stream = ExtResource("1_snd")

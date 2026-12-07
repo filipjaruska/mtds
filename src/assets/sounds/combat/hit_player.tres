@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" uid="uid://cfv88aqc4muh2" path="res://src/assets/sounds/combat/impact_wet.wav" id="1_snd"]
+[ext_resource type="AudioStream" uid="uid://gs40voqu77q4" path="res://src/assets/sounds/combat/splat_quick.wav" id="2_snd"]
+[ext_resource type="AudioStream" uid="uid://1nj07wisu04q" path="res://src/assets/sounds/combat/crunch_quick.wav" id="3_snd"]
+
+[resource]
+random_pitch = 1.1
+streams_count = 3
+stream_0/stream = ExtResource("1_snd")
+stream_1/stream = ExtResource("2_snd")
+stream_2/stream = ExtResource("3_snd")

@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://src/entities/events/npc_body.gd" id="2_body"]
 [ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
 [ext_resource type="Texture2D" path="res://src/assets/weapons/pharaoh_staff/pharaoh_staff (tmp).png" id="4_staff"]
+[ext_resource type="AudioStream" uid="uid://bwl7smcs6g60x" path="res://src/assets/sounds/world/stone_push_long.wav" id="snd_1"]
+[ext_resource type="AudioStream" uid="uid://n6hnndhu0qn3" path="res://src/assets/sounds/world/ghost_long.wav" id="snd_2"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 26.0
@@ -32,6 +34,8 @@ drop_cards = Array[StringName]([&"swift_feet"])
 lines_wake = Array[String](["Who disturbs my sleep?", "Three thousand years... and you woke me.", "Kneel before the Pharaoh!"])
 lines_free = Array[String](["No tomb can hold me!", "Egypt shall rise again!"])
 lines_die = Array[String](["My curse... lives on...", "Not again..."])
+wake_sound = ExtResource("snd_1")
+death_sound = ExtResource("snd_2")
 
 [node name="Body" type="CharacterBody2D" parent="."]
 collision_layer = 0

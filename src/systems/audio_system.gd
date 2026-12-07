@@ -7,6 +7,7 @@ extends Node
 ##   AudioManager.play_ui(stream)             menus (UI bus)
 ## Music follows what is on by itself (SoundRules.music_for): the menu's out of
 ## a match, the map's in one, and an event's own while it runs (a boss theme).
+## A map's ambience loops quietly under the match the same way.
 ##
 ## Which sound plays when is data: res://src/sounds.tres, each WeaponDef's
 ## Sounds, Music on maps and events. This script listens to EventManager for
@@ -23,6 +24,7 @@ const FAR := 2200.0 # gunshots
 const NEAR := 1100.0 # impacts, deaths, reloads
 const MUSIC_FADE := 1.5
 const SILENT_DB := -60.0
+const COUNTDOWN_SECONDS := 10
 
 var _world: Array[AudioStreamPlayer2D] = []
 var _world_started: Array[int] = []
@@ -32,8 +34,13 @@ var _flat_started: Array[int] = []
 var _music: Array[AudioStreamPlayer] = []
 var _music_on := 0
 var _music_tween: Tween
+var _ambience: AudioStreamPlayer
+var _ambience_tween: Tween
+## What the ambience is fading to (its stream changes halfway).
+var _ambience_target: AudioStream
 var _map: GameMap
 var _events: Array[GameEvent] = []
+var _last_tick := -1
 
 
 func _ready() -> void:
@@ -56,6 +63,13 @@ func _ready() -> void:
 		player.finished.connect(_on_music_finished.bind(player))
 		add_child(player)
 		_music.append(player)
+	_ambience = AudioStreamPlayer.new()
+	_ambience.bus = &"SFX"
+	_ambience.volume_db = SILENT_DB
+	_ambience.finished.connect(func() -> void:
+		if _ambience.stream:
+			_ambience.play())
+	add_child(_ambience)
 
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().scene_changed.connect(_refresh_music)
@@ -68,7 +82,26 @@ func _ready() -> void:
 	EventManager.game_event_started.connect(_on_game_event_started)
 	EventManager.game_event_ended.connect(_on_game_event_ended)
 	EventManager.game_state_changed.connect(_on_game_state_changed)
+	ChatManager.message_received.connect(_on_chat_message)
 	_refresh_music.call_deferred()
+
+
+## Release every stream on exit, or the audio server holds them.
+func _exit_tree() -> void:
+	for child in get_children():
+		if child is AudioStreamPlayer or child is AudioStreamPlayer2D:
+			child.stop()
+			child.stream = null
+
+
+func _process(_delta: float) -> void:
+	if not GameManager.is_state(GameManager.GameState.PLAYING):
+		_last_tick = -1
+		return
+	var second := ceili(GameManager.get_match_time_remaining())
+	if second != _last_tick and second >= 1 and second <= COUNTDOWN_SECONDS:
+		play_flat(BANK.countdown_tick)
+	_last_tick = second
 
 
 # --- Playing ------------------------------------------------------------------
@@ -129,6 +162,24 @@ func play_music(stream: AudioStream, fade: float = MUSIC_FADE) -> void:
 func current_music() -> AudioStream:
 	return _music[_music_on].stream
 
+## Fades the ambience loop over to `stream` (null: fades it out).
+func play_ambience(stream: AudioStream, fade: float = MUSIC_FADE) -> void:
+	if _ambience_target == stream or _silent():
+		return
+	_ambience_target = stream
+	if _ambience_tween:
+		_ambience_tween.kill()
+	_ambience_tween = create_tween()
+	if _ambience.playing:
+		_ambience_tween.tween_method(_set_music_volume.bind(_ambience), db_to_linear(_ambience.volume_db), 0.0, fade * 0.5)
+	_ambience_tween.tween_callback(func() -> void:
+		_ambience.stop()
+		_ambience.stream = stream
+		if stream:
+			_ambience.play())
+	if stream:
+		_ambience_tween.tween_method(_set_music_volume.bind(_ambience), 0.0, 1.0, fade)
+
 
 func _silent() -> bool:
 	return GameManager.dedicated_server
@@ -158,6 +209,7 @@ func _refresh_music() -> void:
 			event_music.append(event.music)
 	play_music(SoundRules.music_for(in_match, event_music, _map.music if in_match else null,
 		BANK.match_music, BANK.menu_music))
+	play_ambience(_map.ambience if in_match else null)
 
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
@@ -231,6 +283,10 @@ func _on_powerup_collected(player: Node, _card: PowerupDef, _slot: int) -> void:
 func _on_powerup_used(player: Node, _card: PowerupDef, _slot: int) -> void:
 	if _is_local(player):
 		play_flat(BANK.card_use)
+
+func _on_chat_message(peer_id: int, _text: String) -> void:
+	if peer_id != multiplayer.get_unique_id():
+		play_ui(BANK.chat_message)
 
 func _on_game_state_changed(old_state: int, new_state: int) -> void:
 	if old_state == GameManager.GameState.PLAYING and new_state == GameManager.GameState.GAME_OVER:

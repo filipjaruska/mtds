@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://src/entities/weapons/weapon_def.gd" id="1_def"]
 [ext_resource type="PackedScene" uid="uid://cslbakgrwn56g" path="res://src/entities/weapons/pistol.tscn" id="2_view"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/pistol_fire.tres" id="snd_1"]
+[ext_resource type="AudioStream" uid="uid://uxp1qxly40uj" path="res://src/assets/sounds/weapons/slide_and_click.wav" id="snd_2"]
+[ext_resource type="AudioStream" uid="uid://dji224nu7joay" path="res://src/assets/sounds/weapons/weapon_equip.wav" id="snd_3"]
 
 [resource]
 script = ExtResource("1_def")
@@ -21,3 +24,6 @@ reload_time = 2.0
 move_speed_mult = 0.85
 slow_duration = 0.3
 view_scene = ExtResource("2_view")
+fire_sound = ExtResource("snd_1")
+reload_sound = ExtResource("snd_2")
+equip_sound = ExtResource("snd_3")

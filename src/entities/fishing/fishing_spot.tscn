@@ -3,9 +3,17 @@
 [ext_resource type="Script" path="res://src/entities/fishing/fishing_spot.gd" id="1_spot"]
 [ext_resource type="Texture2D" path="res://src/assets/fishing/bucket (tmp).svg" id="2_bucket"]
 [ext_resource type="Texture2D" path="res://src/assets/fishing/bobber (tmp).svg" id="3_bobber"]
+[ext_resource type="AudioStream" uid="uid://ddypoig0o1orh" path="res://src/assets/sounds/world/plop_quick.wav" id="snd_1"]
+[ext_resource type="AudioStream" uid="uid://lk3fi86e1x7q" path="res://src/assets/sounds/world/splash_quick.wav" id="snd_2"]
+[ext_resource type="AudioStream" uid="uid://bvqaw0p7gllrd" path="res://src/assets/sounds/world/water_splashing.wav" id="snd_3"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/drip.tres" id="snd_4"]
 
 [node name="FishingSpot" type="Node2D"]
 script = ExtResource("1_spot")
+cast_sound = ExtResource("snd_1")
+bite_sound = ExtResource("snd_2")
+catch_sound = ExtResource("snd_3")
+away_sound = ExtResource("snd_4")
 
 [node name="Bucket" type="Sprite2D" parent="."]
 texture = ExtResource("2_bucket")

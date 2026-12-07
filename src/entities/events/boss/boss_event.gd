@@ -45,6 +45,10 @@ const FALLBACK_LAIR_SIZE := Vector2(640, 640)
 @export_group("Weapon and drops")
 ## What he fights with (a WeaponDef id: its damage, speed, burn...).
 @export var weapon: StringName = &"pharaoh_staff"
+@export_group("Sounds")
+@export var wake_sound: AudioStream
+@export var death_sound: AudioStream
+@export_group("")
 ## Empty = none.
 @export var drop_weapon: StringName = &"pharaoh_staff"
 @export var drop_cards: Array[StringName] = [&"swift_feet"]
@@ -248,6 +252,7 @@ func _wake(at: Vector2, held: float, line: String) -> void:
 	create_tween().tween_property(body, "modulate:a", 1.0, 0.8)
 	if home:
 		home.open()
+	AudioManager.play_at(wake_sound, home.global_position if home else at, AudioManager.FAR)
 	_say(line)
 	_show_hp()
 
@@ -258,6 +263,7 @@ func _set_state(new_state: State, line: String) -> void:
 	if state == State.DEAD:
 		hp = 0.0
 		_show_hp()
+		AudioManager.play_at(death_sound, body.global_position, AudioManager.FAR)
 		body.collision_layer = 0
 		create_tween().tween_property(body, "modulate:a", 0.0, 2.0).set_delay(0.4)
 

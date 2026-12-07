@@ -53,3 +53,55 @@ func test_options_sliders_name_real_buses() -> void:
 
 func test_sound_bank_loads() -> void:
 	check(load("res://src/sounds.tres") is SoundBank)
+
+## A sound that would play: a WAV with length, or a randomizer whose takes all are.
+func _playable(stream: AudioStream) -> bool:
+	if stream is AudioStreamRandomizer:
+		if stream.streams_count == 0:
+			return false
+		for i in range(stream.streams_count):
+			if stream.get_stream(i) == null or not _playable(stream.get_stream(i)):
+				return false
+		return true
+	return stream.get_length() > 0.0
+
+func test_sound_bank_slots_play() -> void:
+	var bank: SoundBank = load("res://src/sounds.tres")
+	for prop in bank.get_property_list():
+		var value = bank.get(prop.name)
+		if value is AudioStream:
+			check(_playable(value), "sounds.tres " + prop.name)
+
+func test_every_weapon_sounds_when_fired() -> void:
+	for path in DirAccess.get_files_at("res://src/entities/weapons/defs/"):
+		if not path.ends_with(".tres"):
+			continue
+		var def: WeaponDef = load("res://src/entities/weapons/defs/" + path)
+		check(def.fire_sound != null and _playable(def.fire_sound), def.id + " fire_sound")
+		for slot in ["reload_sound", "equip_sound"]:
+			if def.get(slot) != null:
+				check(_playable(def.get(slot)), def.id + " " + slot)
+
+## Sounds set on scene roots (events, fishing, maps) load and have length.
+func test_scene_sounds_play() -> void:
+	var scenes := ["res://src/entities/events/tutankhamun/tutankhamun.tscn", "res://src/entities/events/weeb/weeb.tscn",
+		"res://src/entities/events/shady_fella/shady_fella.tscn", "res://src/entities/events/blackjack/blackjack_event.tscn",
+		"res://src/entities/events/pachinko/pachinko_event.tscn", "res://src/entities/fishing/fishing_spot.tscn",
+		"res://src/entities/fishing/leak.tscn", "res://src/scenes/maps/catacombs.tscn", "res://src/scenes/maps/tokyo_ruins.tscn"]
+	for path in scenes:
+		var state := (load(path) as PackedScene).get_state()
+		var found := 0
+		for i in range(state.get_node_property_count(0)):
+			var value = state.get_node_property_value(0, i)
+			var name := state.get_node_property_name(0, i)
+			var streams: Array = value if value is Array else [value]
+			for stream in streams:
+				if stream is AudioStream:
+					found += 1
+					check(_playable(stream), "%s %s" % [path.get_file(), name])
+		check(found > 0, path.get_file() + " has sounds")
+
+func test_ambience_loops() -> void:
+	for path in ["res://src/assets/sounds/world/ambient_wind.wav", "res://src/assets/sounds/world/water_dripping.wav"]:
+		var wav: AudioStreamWAV = load(path)
+		check(wav.loop_mode != AudioStreamWAV.LOOP_DISABLED, path.get_file() + " loops")

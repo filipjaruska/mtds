@@ -5,6 +5,8 @@ extends Node2D
 ## A drop falls after a wait between these two.
 @export_range(0.2, 10.0, 0.1, "suffix:s") var min_seconds: float = 0.6
 @export_range(0.2, 10.0, 0.1, "suffix:s") var max_seconds: float = 2.2
+## Only heard close by.
+@export var drop_sound: AudioStream
 
 @onready var _drop: Sprite2D = $Drop
 @onready var _ripple: Sprite2D = $Ripple
@@ -27,6 +29,7 @@ func _fall() -> void:
 	tween.tween_callback(_splash)
 
 func _splash() -> void:
+	AudioManager.play_at(drop_sound, global_position, 600.0)
 	_drop.visible = false
 	_ripple.visible = true
 	_ripple.scale = Vector2(0.2, 0.2)

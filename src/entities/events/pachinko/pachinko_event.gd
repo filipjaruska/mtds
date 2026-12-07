@@ -20,6 +20,13 @@ class_name PachinkoEvent
 @export_range(30.0, 200.0, 5.0, "suffix:px") var reach: float = 90.0
 @export var line_win: String = "Lucky~!"
 @export var line_close: String = "Thank you for playing, master!"
+@export_group("Sounds")
+@export var launch_sound: AudioStream
+## One per row, the last one repeats.
+@export var pin_sounds: Array[AudioStream] = []
+@export var win_sound: AudioStream
+@export var miss_sound: AudioStream
+@export_group("")
 
 const BALL := preload("res://src/entities/events/pachinko/pachinko_ball.tscn")
 const PROMPT := preload("res://src/ui/library/prompt_tag.tscn")
@@ -139,9 +146,14 @@ func _drop_ball(seat: int, run: Dictionary, ball: Dictionary) -> void:
 	var tween := create_tween()
 	var at := top
 	var step_time := ball_seconds * 0.8 / (PachinkoRules.ROWS + 1)
+	AudioManager.play_at(launch_sound, top)
+	var row := 0
 	for step in ball.path:
 		at += Vector2(step * STEP_WIDTH, ROW_HEIGHT)
 		tween.tween_property(ball_node, "global_position", at, step_time).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		if not pin_sounds.is_empty():
+			tween.tween_callback(AudioManager.play_at.bind(pin_sounds[mini(row, pin_sounds.size() - 1)], at))
+		row += 1
 	tween.tween_property(ball_node, "global_position", at + Vector2(0, ROW_HEIGHT), step_time)
 	tween.tween_callback(_show_landing.bind(seat, run, bool(ball.win)))
 	tween.tween_property(ball_node, "modulate:a", 0.0, 0.3).set_delay(0.3)
@@ -150,6 +162,7 @@ func _show_landing(seat: int, run: Dictionary, win: bool) -> void:
 	var label := FloatText.pop(self, "WIN!" if win else "miss", table.seat_spot(seat) + Vector2(0, -24),
 			UiPalette.GOOD if win else UiPalette.TEXT_DIM, UiPalette.S if win else UiPalette.XS)
 	run.nodes.append(label)
+	AudioManager.play_at(win_sound if win else miss_sound, table.seat_spot(seat))
 
 # --- The local player: walk up and play ----------------------------------------------------
 

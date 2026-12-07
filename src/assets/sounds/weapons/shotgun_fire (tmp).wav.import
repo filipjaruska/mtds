@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cbtll0clxw4kq"
+path="res://.godot/imported/shotgun_fire (tmp).wav-76078a60ad14cd3b7a41b3ed4381bc6a.sample"
+
+[deps]
+
+source_file="res://src/assets/sounds/weapons/shotgun_fire (tmp).wav"
+dest_files=["res://.godot/imported/shotgun_fire (tmp).wav-76078a60ad14cd3b7a41b3ed4381bc6a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

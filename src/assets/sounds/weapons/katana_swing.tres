@@ -1,0 +1,10 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" uid="uid://bovi1r6senpue" path="res://src/assets/sounds/weapons/sword_light.wav" id="1_snd"]
+[ext_resource type="AudioStream" uid="uid://t1tiffq6i4fr" path="res://src/assets/sounds/weapons/sword_slice.wav" id="2_snd"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("1_snd")
+stream_1/stream = ExtResource("2_snd")

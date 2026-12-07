@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
 [ext_resource type="Texture2D" path="res://src/assets/weapons/bokken/bokken (tmp).png" id="4_bokken"]
 [ext_resource type="Texture2D" path="res://src/assets/npcs/weeb/headband (tmp).svg" id="5_band"]
+[ext_resource type="AudioStream" uid="uid://bq5fi4m0wkj4i" path="res://src/assets/sounds/weapons/sword_unsheath.wav" id="snd_1"]
+[ext_resource type="AudioStream" uid="uid://bc0v3jsl3yuom" path="res://src/assets/sounds/stings/brass_defeated.wav" id="snd_2"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 24.0
@@ -37,6 +39,8 @@ drop_cards = Array[StringName]([&"dual_wield"])
 lines_wake = Array[String](["Baka! This shrine is sacred!", "You are not worthy of the blade!", "Omae wa mou shindeiru."])
 lines_free = Array[String]([])
 lines_die = Array[String](["Nani?!", "I... was the chosen one...", "Sayonara..."])
+wake_sound = ExtResource("snd_1")
+death_sound = ExtResource("snd_2")
 
 [node name="Body" type="CharacterBody2D" parent="."]
 collision_layer = 0

@@ -16,6 +16,12 @@ class_name FishingSpot
 @export var line_nothing: String = "Just an old boot"
 @export var line_away: String = "It got away"
 @export var line_early: String = "Too soon, it swam off"
+@export_group("Sounds")
+@export var cast_sound: AudioStream
+@export var bite_sound: AudioStream
+@export var catch_sound: AudioStream
+@export var away_sound: AudioStream
+@export_group("")
 
 const PROMPT := preload("res://src/ui/library/prompt_tag.tscn")
 
@@ -105,6 +111,7 @@ func _watch_line() -> void:
 func _cast_line(peer: int) -> void:
 	fisher = peer
 	biting = false
+	AudioManager.play_at(cast_sound, _cast.global_position)
 	_bobber.visible = true
 	_bobber.position = Vector2.ZERO
 	_bob = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
@@ -114,6 +121,7 @@ func _cast_line(peer: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _bite() -> void:
 	biting = true
+	AudioManager.play_at(bite_sound, _cast.global_position)
 	if _bob:
 		_bob.kill()
 	_bob = create_tween().set_loops()
@@ -125,6 +133,8 @@ func _bite() -> void:
 func _end_line(line: String, card: bool) -> void:
 	if fisher == multiplayer.get_unique_id() and line != "":
 		FloatText.pop(self, line, global_position + Vector2(0, -80), UiPalette.GOOD if card else UiPalette.TEXT_DIM, UiPalette.S if card else UiPalette.XS)
+	if line != "":
+		AudioManager.play_at(catch_sound if card or line == line_nothing else away_sound, _cast.global_position)
 	fisher = 0
 	biting = false
 	if _bob:

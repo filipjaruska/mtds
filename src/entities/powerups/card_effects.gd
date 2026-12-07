@@ -55,7 +55,7 @@ func _update_shield(active: Array) -> void:
 
 func _remove_shield() -> void:
 	if is_instance_valid(_shield):
-		# Free the name now so a new shield can take it in the same frame.
+		# Free the name so a new shield can use it this frame.
 		_shield.name = "RiotShieldOld"
 		_shield.queue_free()
 	_shield = null
@@ -114,6 +114,7 @@ func notify_kill() -> void:
 func play_last_stand() -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
+	AudioManager.play_at(AudioManager.BANK.last_stand, player.global_position)
 	var sprite := player.get_node_or_null("PlayerSprite") as CanvasItem
 	if sprite == null:
 		return

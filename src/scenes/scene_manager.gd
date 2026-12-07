@@ -45,6 +45,8 @@ const MAX_DROP_DISTANCE := 200.0
 @export_range(0.0, 36000.0, 10.0, "suffix:s") var match_seconds: float = 0.0
 ## Plays during a match here (loops). Empty: Match Music in res://src/sounds.tres.
 @export var music: AudioStream
+## A quiet loop under everything during a match (wind, dripping water).
+@export var ambience: AudioStream
 @export_tool_button("Reroll layout preview", "RandomNumberGenerator") var reroll_preview := _preview_layout
 @export_tool_button("Clear layout preview", "Remove") var clear_preview := _clear_preview
 
@@ -331,6 +333,7 @@ func _report_layout(signature: int) -> void:
 ## Host -> everyone: opens or closes every gated room and EventGate with this name.
 @rpc("authority", "call_local", "reliable")
 func set_gate_open(gate: StringName, open: bool) -> void:
+	_play_gate_sounds(gate, open)
 	for room in rooms:
 		if room.gate == gate:
 			room.set_gates_open(open)
@@ -338,6 +341,18 @@ func set_gate_open(gate: StringName, open: bool) -> void:
 		if door.gate == gate:
 			door.set_open(open)
 	_walk = null
+
+func _play_gate_sounds(gate: StringName, open: bool) -> void:
+	var doors: Array = []
+	for room in rooms:
+		if room.gate == gate:
+			doors.append_array(room.gates)
+	for door: EventGate in find_children("*", "EventGate", true, false):
+		if door.gate == gate:
+			doors.append(door)
+	for door in doors:
+		if is_instance_valid(door) and door.is_inside_tree() and door.is_open() != open:
+			AudioManager.play_at(AudioManager.BANK.gate_open if open else AudioManager.BANK.gate_close, door.global_position)
 
 func _preview_layout() -> void:
 	_clear_preview()

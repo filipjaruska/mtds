@@ -248,6 +248,8 @@ func _show_burning(seconds: float) -> void:
 		return
 	if _flame == null:
 		return
+	if not _flame.visible:
+		AudioManager.play_at(AudioManager.BANK.burning, get_parent().global_position)
 	_flame.visible = true
 	if _flame_tween == null or not _flame_tween.is_valid():
 		_flame_tween = create_tween().set_loops()

@@ -13,6 +13,13 @@ const CARD_GAP := 14.0
 @export_range(0, 21) var player_stand_on: int = 17
 ## The dealer draws while under this.
 @export_range(2, 21) var dealer_stand_on: int = 17
+@export_group("Sounds")
+@export var deal_sound: AudioStream
+## Only you hear it.
+@export var win_sound: AudioStream
+## Only you hear it.
+@export var lose_sound: AudioStream
+@export_group("")
 
 var hands: Array = []
 var dealer_hand: Array[int] = []
@@ -79,17 +86,21 @@ func _game_tick() -> void:
 func _lay_cards(view: Dictionary, faces: Array[int]) -> void:
 	var cards: Array = view.cards
 	var root: Node2D = view.root
+	var laid := cards.size()
 	while cards.size() < faces.size():
 		var card := PlayingCardView.create()
 		root.add_child(card)
 		card.position = root.to_local(table.host().global_position) - CARD_SIZE * 0.5
 		cards.append(card)
+		AudioManager.play_at(deal_sound, root.global_position)
 	for k in range(cards.size()):
 		var card: PlayingCardView = cards[k]
 		var target := Vector2((k - (cards.size() - 1) * 0.5) * CARD_GAP, 0) - CARD_SIZE * 0.5
 		if not card.position.is_equal_approx(target):
 			create_tween().tween_property(card, "position", target, 0.18).set_ease(Tween.EASE_OUT)
 		if card.card != faces[k]:
+			if k < laid:
+				AudioManager.play_at(deal_sound, root.global_position)
 			card.flip_to(faces[k], 0.12)
 
 func _game_over() -> void:
@@ -98,6 +109,8 @@ func _game_over() -> void:
 		var total: Label = _views[i].total
 		total.text += "  " + result_text(results[i])
 		total.add_theme_color_override("font_color", UiPalette.BAD if results[i] == LOSE_ALL else UiPalette.GOOD)
+		if seated[i] == multiplayer.get_unique_id():
+			AudioManager.play_flat(lose_sound if results[i] == LOSE_ALL else win_sound)
 
 func hud_line(seat: int) -> String:
 	var you := BlackjackRules.showing(hands[seat], seat, steps, _shown)

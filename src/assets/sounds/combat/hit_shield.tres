@@ -1,0 +1,10 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" uid="uid://djcw6safuar20" path="res://src/assets/sounds/combat/metal_clang.wav" id="1_snd"]
+[ext_resource type="AudioStream" uid="uid://cnw8t6gemnoop" path="res://src/assets/sounds/combat/metal_blunt_tap.wav" id="2_snd"]
+
+[resource]
+random_pitch = 1.1
+streams_count = 2
+stream_0/stream = ExtResource("1_snd")
+stream_1/stream = ExtResource("2_snd")
