@@ -1,12 +1,12 @@
-[gd_resource type="AudioStreamRandomizer" format=3]
+[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3]
 
-[ext_resource type="AudioStream" uid="uid://00j6o07mikyj" path="res://src/assets/sounds/combat/stone_on_stone.wav" id="1_snd"]
-[ext_resource type="AudioStream" uid="uid://dw8trhvh21v2x" path="res://src/assets/sounds/combat/brick_on_brick.wav" id="2_snd"]
-[ext_resource type="AudioStream" uid="uid://bnsl1fhq76in8" path="res://src/assets/sounds/combat/hit_muffled.wav" id="3_snd"]
+[ext_resource type="Script" path="res://src/systems/sound_effect.gd" id="1_fx"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/hit_muffled.wav" id="2_take"]
 
 [resource]
+script = ExtResource("1_fx")
+volume_db = -14.5
+playback_mode = 1
 random_pitch = 1.15
-streams_count = 3
-stream_0/stream = ExtResource("1_snd")
-stream_1/stream = ExtResource("2_snd")
-stream_2/stream = ExtResource("3_snd")
+streams_count = 1
+stream_0/stream = ExtResource("2_take")

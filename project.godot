@@ -193,6 +193,5 @@ scoreboard={
 
 [rendering]
 
-2d/shadow_atlas/size=4096
-
 textures/vram_compression/import_etc2_astc=true
+2d/shadow_atlas/size=4096

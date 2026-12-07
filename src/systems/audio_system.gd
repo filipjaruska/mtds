@@ -7,7 +7,8 @@ extends Node
 ##   AudioManager.play_ui(stream)             menus (UI bus)
 ## Music follows what is on by itself (SoundRules.music_for): the menu's out of
 ## a match, the map's in one, and an event's own while it runs (a boss theme).
-## A map's ambience loops quietly under the match the same way.
+## A match starts quiet: no effects for its first QUIET_START seconds (spawning,
+## the starting weapon and cards).
 ##
 ## Which sound plays when is data: res://src/sounds.tres, each WeaponDef's
 ## Sounds, Music on maps and events. This script listens to EventManager for
@@ -25,6 +26,7 @@ const NEAR := 1100.0 # impacts, deaths, reloads
 const MUSIC_FADE := 1.5
 const SILENT_DB := -60.0
 const COUNTDOWN_SECONDS := 10
+const QUIET_START := 2.0
 
 var _world: Array[AudioStreamPlayer2D] = []
 var _world_started: Array[int] = []
@@ -34,13 +36,15 @@ var _flat_started: Array[int] = []
 var _music: Array[AudioStreamPlayer] = []
 var _music_on := 0
 var _music_tween: Tween
-var _ambience: AudioStreamPlayer
-var _ambience_tween: Tween
-## What the ambience is fading to (its stream changes halfway).
-var _ambience_target: AudioStream
 var _map: GameMap
 var _events: Array[GameEvent] = []
 var _last_tick := -1
+var _quiet_until_msec := 0
+## SoundEffect -> plain AudioStreamRandomizer copy. The audio thread holding a
+## scripted resource crashed the game on exit.
+var _plain := {}
+## So only real respawns chime, not the first spawn.
+var _died := false
 
 
 func _ready() -> void:
@@ -63,13 +67,6 @@ func _ready() -> void:
 		player.finished.connect(_on_music_finished.bind(player))
 		add_child(player)
 		_music.append(player)
-	_ambience = AudioStreamPlayer.new()
-	_ambience.bus = &"SFX"
-	_ambience.volume_db = SILENT_DB
-	_ambience.finished.connect(func() -> void:
-		if _ambience.stream:
-			_ambience.play())
-	add_child(_ambience)
 
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().scene_changed.connect(_refresh_music)
@@ -92,6 +89,7 @@ func _exit_tree() -> void:
 		if child is AudioStreamPlayer or child is AudioStreamPlayer2D:
 			child.stop()
 			child.stream = null
+	_plain.clear()
 
 
 func _process(_delta: float) -> void:
@@ -108,28 +106,32 @@ func _process(_delta: float) -> void:
 
 ## Not played at all past max_distance from the camera.
 func play_at(stream: AudioStream, at: Vector2, max_distance: float = NEAR, volume_db: float = 0.0) -> void:
-	if stream == null or _silent():
+	if stream == null or _silent() or _quiet():
 		return
 	var camera := get_viewport().get_camera_2d()
 	if camera and not SoundRules.audible(camera.get_screen_center_position().distance_to(at), max_distance):
 		return
+	var volume := volume_db + _volume_of(stream)
+	stream = _playable(stream)
 	var i := _pick(_world, _world_started, stream)
 	var voice := _world[i]
 	voice.stream = stream
 	voice.global_position = at
 	voice.max_distance = max_distance
-	voice.volume_db = volume_db
+	voice.volume_db = volume
 	voice.play()
 	_world_started[i] = Time.get_ticks_msec()
 
 func play_flat(stream: AudioStream, bus: StringName = &"SFX", volume_db: float = 0.0) -> void:
-	if stream == null or _silent():
+	if stream == null or _silent() or (bus != &"UI" and _quiet()):
 		return
+	var volume := volume_db + _volume_of(stream)
+	stream = _playable(stream)
 	var i := _pick(_flat, _flat_started, stream)
 	var voice := _flat[i]
 	voice.stream = stream
 	voice.bus = bus
-	voice.volume_db = volume_db
+	voice.volume_db = volume
 	voice.play()
 	_flat_started[i] = Time.get_ticks_msec()
 
@@ -162,27 +164,27 @@ func play_music(stream: AudioStream, fade: float = MUSIC_FADE) -> void:
 func current_music() -> AudioStream:
 	return _music[_music_on].stream
 
-## Fades the ambience loop over to `stream` (null: fades it out).
-func play_ambience(stream: AudioStream, fade: float = MUSIC_FADE) -> void:
-	if _ambience_target == stream or _silent():
-		return
-	_ambience_target = stream
-	if _ambience_tween:
-		_ambience_tween.kill()
-	_ambience_tween = create_tween()
-	if _ambience.playing:
-		_ambience_tween.tween_method(_set_music_volume.bind(_ambience), db_to_linear(_ambience.volume_db), 0.0, fade * 0.5)
-	_ambience_tween.tween_callback(func() -> void:
-		_ambience.stop()
-		_ambience.stream = stream
-		if stream:
-			_ambience.play())
-	if stream:
-		_ambience_tween.tween_method(_set_music_volume.bind(_ambience), 0.0, 1.0, fade)
-
-
 func _silent() -> bool:
 	return GameManager.dedicated_server
+
+func _quiet() -> bool:
+	return Time.get_ticks_msec() < _quiet_until_msec
+
+func _volume_of(stream: AudioStream) -> float:
+	return stream.volume_db if stream is SoundEffect else 0.0
+
+func _playable(stream: AudioStream) -> AudioStream:
+	if not stream is SoundEffect:
+		return stream
+	if not _plain.has(stream):
+		var plain := AudioStreamRandomizer.new()
+		plain.playback_mode = stream.playback_mode
+		plain.random_pitch = stream.random_pitch
+		plain.random_volume_offset_db = stream.random_volume_offset_db
+		for i in range(stream.streams_count):
+			plain.add_stream(-1, stream.get_stream(i), stream.get_stream_probability_weight(i))
+		_plain[stream] = plain
+	return _plain[stream]
 
 func _pick(voices: Array, started: Array[int], stream: AudioStream) -> int:
 	var states: Array = []
@@ -209,7 +211,6 @@ func _refresh_music() -> void:
 			event_music.append(event.music)
 	play_music(SoundRules.music_for(in_match, event_music, _map.music if in_match else null,
 		BANK.match_music, BANK.menu_music))
-	play_ambience(_map.ambience if in_match else null)
 
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
@@ -217,6 +218,8 @@ func _on_node_added(node: Node) -> void:
 	elif node is GameMap:
 		_map = node
 		_events.clear()
+		_died = false
+		_quiet_until_msec = Time.get_ticks_msec() + int(QUIET_START * 1000.0)
 		node.tree_exited.connect(_on_map_left.bind(node), CONNECT_ONE_SHOT)
 		_refresh_music()
 
@@ -265,11 +268,13 @@ func _on_player_damaged(player: Node, _amount: float, _health_left: float) -> vo
 		play_flat(BANK.player_hurt)
 
 func _on_player_died(player: Node) -> void:
+	if _is_local(player):
+		_died = true
 	if player is Node2D:
 		play_at(BANK.player_death, player.global_position)
 
 func _on_player_respawned(player: Node) -> void:
-	if _is_local(player):
+	if _is_local(player) and _died:
 		play_flat(BANK.player_respawn)
 
 func _on_weapon_picked_up(player: Node, _weapon: WeaponDef) -> void:

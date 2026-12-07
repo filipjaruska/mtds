@@ -1,12 +1,16 @@
-[gd_resource type="AudioStreamRandomizer" format=3]
+[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3]
 
-[ext_resource type="AudioStream" uid="uid://ydetwuouii6l" path="res://src/assets/sounds/cards/card_draw_1.wav" id="1_snd"]
-[ext_resource type="AudioStream" uid="uid://gw4jcytk6yh6" path="res://src/assets/sounds/cards/card_draw_2.wav" id="2_snd"]
-[ext_resource type="AudioStream" uid="uid://cpctp1iqmqrcg" path="res://src/assets/sounds/cards/card_draw_3.wav" id="3_snd"]
+[ext_resource type="Script" path="res://src/systems/sound_effect.gd" id="1_fx"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/card_draw_1.wav" id="2_take"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/card_draw_2.wav" id="3_take"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/card_draw_3.wav" id="4_take"]
 
 [resource]
+script = ExtResource("1_fx")
+volume_db = -6.0
+playback_mode = 0
 random_pitch = 1.08
 streams_count = 3
-stream_0/stream = ExtResource("1_snd")
-stream_1/stream = ExtResource("2_snd")
-stream_2/stream = ExtResource("3_snd")
+stream_0/stream = ExtResource("2_take")
+stream_1/stream = ExtResource("3_take")
+stream_2/stream = ExtResource("4_take")

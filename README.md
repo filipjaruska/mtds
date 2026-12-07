@@ -56,30 +56,23 @@ Tailscale. Let UDP in on the port, e.g. on Windows:
 
 ## Editing the game
 
-| To change | Open |
-| --- | --- |
-| Match length, speeds, health, camera, events timing, fog of war | `src/game_rules.tres` |
-| A weapon | `src/entities/weapons/defs/<weapon>.tres` |
-| A card | `src/entities/powerups/defs/<card>.tres` |
-| An event's numbers and lines | its scene's root node in `src/entities/events/` |
-| UI look | `src/ui/theme/main_theme.tres` |
-| Sounds (hits, deaths, cards, menus) and menu music | `src/sounds.tres` |
-| A weapon's sounds | Sounds in `src/entities/weapons/defs/<weapon>.tres` |
-| A map's music and ambience | Music, Ambience on the map's root node |
-| An event's sounds (boss waking, cards dealt...) | Sounds on its scene's root node |
+| To change                                                       | Open                                                |
+| --------------------------------------------------------------- | --------------------------------------------------- |
+| Match length, speeds, health, camera, events timing, fog of war | `src/game_rules.tres`                               |
+| A weapon                                                        | `src/entities/weapons/defs/<weapon>.tres`           |
+| A card                                                          | `src/entities/powerups/defs/<card>.tres`            |
+| An event's numbers and lines                                    | its scene's root node in `src/entities/events/`     |
+| UI look                                                         | `src/ui/theme/main_theme.tres`                      |
+| Sounds (hits, deaths, cards, menus) and menu music              | `src/sounds.tres`                                   |
+| A weapon's sounds                                               | Sounds in `src/entities/weapons/defs/<weapon>.tres` |
+| A map's music                                                   | Music on the map's root node                        |
+| An event's sounds (boss waking, cards dealt...)                 | Sounds on its scene's root node                     |
 
 ### Sound
 
-`AudioManager` (`src/systems/audio_system.gd`) plays everything: world sounds
-fade and pan with distance from the camera, music crossfades by itself (menu,
-then the map's in a match, an event's own while it runs, like a boss theme).
-Every slot is an `AudioStream` and an empty one plays nothing. The files are in
-`src/assets/sounds/` (where each comes from: `SOURCES.md` there); the gunshots
-are "(tmp)" stand-ins. The match's last 10 seconds tick.
-
 - Short effects as `.wav`, music as `.ogg` with Loop ticked in the Import dock.
-- For variety make a slot an `AudioStreamRandomizer`: a few takes plus random
-  pitch, so the hundredth shot doesn't sound like the first.
+- A new sound: duplicate a `SoundEffect` `.tres` next to it, put the new file
+  in its Streams (several takes are picked at random) and set its Volume.
 - Buses: Music, SFX, UI (all into Master, which has a limiter); each has a
   slider in Options > Audio and the volumes are saved.
 - From code: `AudioManager.play_at(stream, position)` in the world,
@@ -114,11 +107,11 @@ size). Big ones (boss, room game) come at about ⅓ and ⅔ of the match, two
 picked at random; small ones keep their own timing. F9 in debug builds starts
 the next one.
 
-| Kind | Folder | Themes |
-|---|---|---|
-| Roaming NPC: wanders, trades cards | `roaming_npc/` | Shady Fella |
-| Boss: wakes in his lair (`BossLair`), fights, drops loot | `boss/` | Tutankhamun, the Weeb |
-| Room game: a gated room opens for a game (`RoomGameTable`) | `room_game/` | Blackjack, Pachinko |
+| Kind                                                       | Folder         | Themes                |
+| ---------------------------------------------------------- | -------------- | --------------------- |
+| Roaming NPC: wanders, trades cards                         | `roaming_npc/` | Shady Fella           |
+| Boss: wakes in his lair (`BossLair`), fights, drops loot   | `boss/`        | Tutankhamun, the Weeb |
+| Room game: a gated room opens for a game (`RoomGameTable`) | `room_game/`   | Blackjack, Pachinko   |
 
 A new event of a kind is a new scene with that kind's script, set up in the
 inspector, plus its spec in the map's Events.

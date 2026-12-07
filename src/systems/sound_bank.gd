@@ -1,16 +1,7 @@
 extends Resource
 class_name SoundBank
-## The game's sounds that belong to no weapon, map or event: edit
-## res://src/sounds.tres in the inspector. An empty slot plays nothing.
-##
-## Weapons have their own (Sounds in each WeaponDef), maps their music and
-## ambience (on the map's root), events theirs (on the event's root: music,
-## a boss waking, cards dealt...), the fishing spot and leaky roof on their scenes.
-##
-## For variety, make a slot an AudioStreamRandomizer: several takes, picked at
-## random, with random pitch and volume, so the hundredth shot doesn't sound
-## like the first. Short effects as .wav, music as .ogg (tick Loop in the Import
-## dock; music that doesn't loop is restarted when it ends).
+## General game sounds, edited in src/sounds.tres. Empty slots stay silent.
+## Weapons, maps and events have their own sound settings.
 
 @export_group("Music")
 ## Main menu and lobby.

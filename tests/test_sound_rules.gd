@@ -82,12 +82,12 @@ func test_every_weapon_sounds_when_fired() -> void:
 			if def.get(slot) != null:
 				check(_playable(def.get(slot)), def.id + " " + slot)
 
-## Sounds set on scene roots (events, fishing, maps) load and have length.
+## Sounds set on scene roots (events, fishing) load and have length.
 func test_scene_sounds_play() -> void:
 	var scenes := ["res://src/entities/events/tutankhamun/tutankhamun.tscn", "res://src/entities/events/weeb/weeb.tscn",
 		"res://src/entities/events/shady_fella/shady_fella.tscn", "res://src/entities/events/blackjack/blackjack_event.tscn",
 		"res://src/entities/events/pachinko/pachinko_event.tscn", "res://src/entities/fishing/fishing_spot.tscn",
-		"res://src/entities/fishing/leak.tscn", "res://src/scenes/maps/catacombs.tscn", "res://src/scenes/maps/tokyo_ruins.tscn"]
+		"res://src/entities/fishing/leak.tscn"]
 	for path in scenes:
 		var state := (load(path) as PackedScene).get_state()
 		var found := 0
@@ -101,7 +101,18 @@ func test_scene_sounds_play() -> void:
 					check(_playable(stream), "%s %s" % [path.get_file(), name])
 		check(found > 0, path.get_file() + " has sounds")
 
-func test_ambience_loops() -> void:
-	for path in ["res://src/assets/sounds/world/ambient_wind.wav", "res://src/assets/sounds/world/water_dripping.wav"]:
-		var wav: AudioStreamWAV = load(path)
-		check(wav.loop_mode != AudioStreamWAV.LOOP_DISABLED, path.get_file() + " loops")
+## Every sound the game ships is a SoundEffect, so its volume can be tuned by ear.
+func test_sounds_are_sound_effects() -> void:
+	for dir in DirAccess.get_directories_at("res://src/assets/sounds/"):
+		for file in DirAccess.get_files_at("res://src/assets/sounds/" + dir):
+			if file.ends_with(".tres"):
+				var fx = load("res://src/assets/sounds/%s/%s" % [dir, file])
+				check(fx is SoundEffect, file + " is a SoundEffect")
+				if fx is SoundEffect:
+					check(fx.volume_db >= -40.0 and fx.volume_db <= 12.0, file + " volume in range")
+					check(_playable(fx), file + " plays")
+
+## Maps have no sound of their own beyond music: no ambience loops.
+func test_maps_have_no_ambience() -> void:
+	var props := (load("res://src/scenes/scene_manager.gd") as Script).get_script_property_list()
+	check(props.filter(func(p): return p.name == "ambience").is_empty(), "GameMap has no ambience")

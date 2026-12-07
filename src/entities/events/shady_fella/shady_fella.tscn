@@ -5,8 +5,8 @@
 [ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
 [ext_resource type="Texture2D" path="res://src/assets/npcs/shady_fella/cigarette (tmp).svg" id="4_cigarette"]
 [ext_resource type="Script" path="res://src/entities/events/glow_pulse.gd" id="5_glow"]
-[ext_resource type="AudioStream" uid="uid://bgg4k7n3jooj7" path="res://src/assets/sounds/world/whistle.wav" id="snd_1"]
-[ext_resource type="AudioStream" uid="uid://bqv7tbpbjj86u" path="res://src/assets/sounds/world/whoosh_2.wav" id="snd_2"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/shady_appear.tres" id="snd_1"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/shady_leave.tres" id="snd_2"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 22.0

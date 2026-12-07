@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://src/entities/events/blackjack/blackjack_event.gd" id="1_event"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_1"]
-[ext_resource type="AudioStream" uid="uid://6rlc5mwd6gcc" path="res://src/assets/sounds/cards/chips_gather_2.wav" id="snd_2"]
-[ext_resource type="AudioStream" uid="uid://dcjj1565r5wjn" path="res://src/assets/sounds/stings/brass_negative.wav" id="snd_3"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/blackjack_win.tres" id="snd_2"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/blackjack_lose.tres" id="snd_3"]
 
 [node name="Blackjack" type="Node2D"]
 script = ExtResource("1_event")

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/entities/weapons/weapon_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://src/entities/weapons/bokken.tscn" id="2_view"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/bokken_swing.tres" id="snd_1"]
-[ext_resource type="AudioStream" uid="uid://wmx1h6t50nsg" path="res://src/assets/sounds/weapons/wood_small_pickup.wav" id="snd_2"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/bokken_equip.tres" id="snd_2"]
 
 [resource]
 script = ExtResource("1_def")

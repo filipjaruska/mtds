@@ -4,25 +4,24 @@
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/hit_player.tres" id="snd_1"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/hit_wall.tres" id="snd_2"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/hit_shield.tres" id="snd_3"]
-[ext_resource type="AudioStream" uid="uid://bsj6w0ol2e0tm" path="res://src/assets/sounds/combat/sword_clash_2.wav" id="snd_4"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/weapon_shatter.tres" id="snd_4"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/player_hurt.tres" id="snd_5"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/player_death.tres" id="snd_6"]
-[ext_resource type="AudioStream" uid="uid://bdh76lf07brvn" path="res://src/assets/sounds/stings/brass_chime_quick.wav" id="snd_7"]
-[ext_resource type="AudioStream" uid="uid://bvc1xc7evuk53" path="res://src/assets/sounds/combat/whoosh_1.wav" id="snd_8"]
-[ext_resource type="AudioStream" uid="uid://qs2ggrwxd0sa" path="res://src/assets/sounds/combat/light_match.wav" id="snd_9"]
-[ext_resource type="AudioStream" uid="uid://coyt6m6c7uvyh" path="res://src/assets/sounds/stings/brass_chime_positive.wav" id="snd_10"]
-[ext_resource type="AudioStream" uid="uid://cw2jglkp3jhf8" path="res://src/assets/sounds/combat/sword_drop.wav" id="snd_11"]
-[ext_resource type="AudioStream" uid="uid://6p7l7rkkc8to" path="res://src/assets/sounds/weapons/weapon_pick_up.wav" id="snd_12"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/respawn.tres" id="snd_7"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/dash.tres" id="snd_8"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/burning.tres" id="snd_9"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/last_stand.tres" id="snd_10"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/shield_break.tres" id="snd_11"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/weapon_pickup.tres" id="snd_12"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_13"]
-[ext_resource type="AudioStream" uid="uid://53c08icodncu" path="res://src/assets/sounds/cards/card_fan.wav" id="snd_14"]
-[ext_resource type="AudioStream" uid="uid://2sjnymyyims0" path="res://src/assets/sounds/stings/brass_level_start.wav" id="snd_15"]
-[ext_resource type="AudioStream" uid="uid://cumr30p3bvvbv" path="res://src/assets/sounds/stings/brass_level_complete.wav" id="snd_16"]
-[ext_resource type="AudioStream" uid="uid://cfvkpw1vm4iv8" path="res://src/assets/sounds/stings/clock_tick_only.wav" id="snd_17"]
-[ext_resource type="AudioStream" uid="uid://ctgtyoxurktb8" path="res://src/assets/sounds/world/industrial_door_open.wav" id="snd_18"]
-[ext_resource type="AudioStream" uid="uid://m0fey23bv74o" path="res://src/assets/sounds/world/industrial_door_close.wav" id="snd_19"]
-[ext_resource type="AudioStream" uid="uid://c3ioiljf7x8ol" path="res://src/assets/sounds/ui/click_double_on.wav" id="snd_20"]
-[ext_resource type="AudioStream" uid="uid://55y0i6sstsd7" path="res://src/assets/sounds/ui/select_1.wav" id="snd_21"]
-[ext_resource type="AudioStream" uid="uid://c7fi7cpdd0woo" path="res://src/assets/sounds/ui/pop_2.wav" id="snd_22"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_use.tres" id="snd_14"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/event_started.tres" id="snd_15"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/match_over.tres" id="snd_16"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/countdown_tick.tres" id="snd_17"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/gate_open.tres" id="snd_18"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/gate_close.tres" id="snd_19"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/ui/hover.tres" id="snd_21"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/ui/chat_message.tres" id="snd_22"]
 
 [resource]
 script = ExtResource("1_bank")
@@ -45,6 +44,5 @@ match_over = ExtResource("snd_16")
 countdown_tick = ExtResource("snd_17")
 gate_open = ExtResource("snd_18")
 gate_close = ExtResource("snd_19")
-ui_click = ExtResource("snd_20")
 ui_hover = ExtResource("snd_21")
 chat_message = ExtResource("snd_22")
