@@ -43,6 +43,8 @@ const MAX_DROP_DISTANCE := 200.0
 @export var events: Array[EventSpec] = []
 ## Match length. 0 = Match Seconds in game_rules.tres.
 @export_range(0.0, 36000.0, 10.0, "suffix:s") var match_seconds: float = 0.0
+## Plays during a match here (loops). Empty: Match Music in res://src/sounds.tres.
+@export var music: AudioStream
 @export_tool_button("Reroll layout preview", "RandomNumberGenerator") var reroll_preview := _preview_layout
 @export_tool_button("Clear layout preview", "Remove") var clear_preview := _clear_preview
 

@@ -63,6 +63,24 @@ Tailscale. Let UDP in on the port, e.g. on Windows:
 | A card | `src/entities/powerups/defs/<card>.tres` |
 | An event's numbers and lines | its scene's root node in `src/entities/events/` |
 | UI look | `src/ui/theme/main_theme.tres` |
+| Sounds (hits, deaths, cards, menus) and menu music | `src/sounds.tres` |
+| A weapon's sounds | Sounds in `src/entities/weapons/defs/<weapon>.tres` |
+| A map's music | Music on the map's root node |
+
+### Sound
+
+`AudioManager` (`src/systems/audio_system.gd`) plays everything: world sounds
+fade and pan with distance from the camera, music crossfades by itself (menu,
+then the map's in a match, an event's own while it runs, like a boss theme).
+Every slot is an `AudioStream` and an empty one plays nothing.
+
+- Short effects as `.wav`, music as `.ogg` with Loop ticked in the Import dock.
+- For variety make a slot an `AudioStreamRandomizer`: a few takes plus random
+  pitch, so the hundredth shot doesn't sound like the first.
+- Buses: Music, SFX, UI (all into Master, which has a limiter); each has a
+  slider in Options > Audio and the volumes are saved.
+- From code: `AudioManager.play_at(stream, position)` in the world,
+  `play_flat(stream)` for what happens to you, `play_ui(stream)` in menus.
 
 New weapon or card: duplicate a `.tres` in its `defs/` folder and give it a new `id`.
 

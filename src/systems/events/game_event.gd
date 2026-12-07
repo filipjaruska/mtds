@@ -5,6 +5,9 @@ class_name GameEvent
 ##
 ## Override begin(), status_text(), time_left() and holds_small_events().
 
+## Music that replaces the map's while the event runs. Empty = keep the map's.
+@export var music: AudioStream
+
 var spec: EventSpec
 var map: GameMap
 var rng := RandomNumberGenerator.new() # host only

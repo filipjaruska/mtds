@@ -159,7 +159,15 @@ func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName
 	if not multiplayer.is_server() or def == null:
 		return
 	var space := get_viewport().world_2d.direct_space_state
+	_play_npc_shot.rpc(origin, def_id)
 	_shoot(origin, rotations, def, WeaponRules.effective_stats(def), exclude, space, 0)
+
+## Every peer: NPC shot sound (player shots play theirs in WeaponHolder).
+@rpc("authority", "call_local", "unreliable")
+func _play_npc_shot(origin: Vector2, def_id: StringName) -> void:
+	var def := WeaponDefs.get_def(def_id)
+	if def:
+		AudioManager.play_at(def.fire_sound, origin, AudioManager.FAR)
 
 ## Damage lands when the visible bullet does. The target may be gone by then.
 func _on_arrival(from: Vector2, to: Vector2, speed: float, effect: Callable) -> void:
@@ -257,7 +265,7 @@ static func cast_piercing(space: PhysicsDirectSpaceState2D, origin: Vector2, rot
 	while true:
 		var query := PhysicsRayQueryParameters2D.create(origin, to, HITBOX_LAYER | WALL_LAYER | SHIELD_LAYER | NPC_LAYER, skip)
 		query.collide_with_areas = true
-		# Walls and shields are bodies; player bodies sit on layer 1, which is not in the mask.
+		# Player bodies are on layer 1, which isn't in the mask.
 		query.collide_with_bodies = true
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():

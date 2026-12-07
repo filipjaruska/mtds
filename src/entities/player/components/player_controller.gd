@@ -141,6 +141,7 @@ func _change_state(new_state: PlayerState):
 			dash_direction = InputManager.get_movement_vector()
 			dash_timer = get_tree().create_timer(dash_duration)
 			dash_timer.timeout.connect(_on_dash_timer_timeout)
+			AudioManager.play_flat(AudioManager.BANK.dash)
 	
 	_recompute_current_speed()
 

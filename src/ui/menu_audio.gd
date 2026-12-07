@@ -1,27 +1,16 @@
 extends HSlider
+## Volume slider for one bus.
 
 @export
 var bus_name: String
-var bus_index: int
 
 func _ready():
-	bus_index = AudioServer.get_bus_index(bus_name)
-	if bus_index == -1:
+	if AudioServer.get_bus_index(bus_name) == -1:
 		editable = false
 		visible = false
-		value = 0.5 # backup value
 		return
-	
-	value_changed.connect(on_value_change)
-	value = db_to_linear(
-		AudioServer.get_bus_volume_db(bus_index)
-	)
-	
-func on_value_change(a: float):
-	if bus_index == -1:
-		return
-		
-	AudioServer.set_bus_volume_db(
-		bus_index,
-		linear_to_db(a)
-	)
+	value = GameSettings.get_bus_volume(bus_name)
+	value_changed.connect(_on_value_changed)
+
+func _on_value_changed(linear: float) -> void:
+	GameSettings.set_bus_volume(bus_name, linear)

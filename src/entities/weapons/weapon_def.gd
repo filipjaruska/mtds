@@ -52,15 +52,21 @@ class_name WeaponDef
 @export_range(0.0, 2.0, 0.05, "suffix:s") var slow_duration: float = 0.0
 
 @export_group("Melee")
-## A melee weapon swings instead of shooting: it hits the closest enemy within
-## max_range (from the player's centre) inside arc_degrees in front, uses no
-## ammo and never reloads. Walls and riot shields block the swing.
+## Swings instead of shooting: hits the closest enemy in the arc. No ammo.
 @export var melee: bool = false
 ## Width of the swing in front of the player.
 @export_range(10.0, 360.0, 5.0, "suffix:°") var arc_degrees: float = 100.0
 ## Landed hits before the blade breaks and is gone (0 = never breaks). Misses
 ## don't count. The HUD shows the hits left. With Dual Wield each blade has its own.
 @export_range(0, 50) var durability: int = 0
+
+@export_group("Sounds")
+## Every shot or swing. Use an AudioStreamRandomizer for pitch variety.
+@export var fire_sound: AudioStream
+## Only you hear it.
+@export var reload_sound: AudioStream
+## Only you hear it.
+@export var equip_sound: AudioStream
 
 @export_group("Map")
 ## At most one spot per map may hold this weapon.

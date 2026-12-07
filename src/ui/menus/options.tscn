@@ -222,6 +222,27 @@ step = 0.001
 script = ExtResource("2_3ig2g")
 bus_name = "SFX"
 
+[node name="UI" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/UI"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Menu Sounds"
+vertical_alignment = 1
+theme_type_variation = &"MutedLabel"
+
+[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/UI"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+max_value = 1.0
+step = 0.001
+script = ExtResource("2_3ig2g")
+bus_name = "UI"
+
 [node name="Keybinds" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
 visible = false
 layout_mode = 2

@@ -264,6 +264,9 @@ func _set_state(new_state: State, line: String) -> void:
 ## Every peer.
 @rpc("authority", "call_local", "unreliable")
 func _swing() -> void:
+	var def := WeaponDefs.get_def(weapon)
+	if def:
+		AudioManager.play_at(def.fire_sound, body.global_position, AudioManager.FAR)
 	var start := _weapon.rotation
 	var tween := create_tween()
 	tween.tween_property(_weapon, "rotation", start - 0.9, 0.06)

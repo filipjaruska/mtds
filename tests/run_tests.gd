@@ -26,6 +26,7 @@ const SUITES := [
 	"res://tests/test_fishing_rules.gd",
 	"res://tests/test_fog_of_war.gd",
 	"res://tests/test_maps.gd",
+	"res://tests/test_sound_rules.gd",
 ]
 
 var _started := false

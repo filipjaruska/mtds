@@ -28,8 +28,7 @@ func _ready() -> void:
 	_rng.randomize()
 	if powerup_manager:
 		powerup_manager.active_changed.connect(_on_powerups_changed)
-	# Authority is assigned before the player enters the tree; wait one frame so
-	# every peer has spawned its copy of this player before syncing.
+	# Wait a frame so every peer has spawned this player before syncing.
 	call_deferred("_initialize")
 
 func _initialize() -> void:
@@ -71,6 +70,8 @@ func _equip(next: Dictionary) -> void:
 		return
 	_commit(next, true)
 	var def := WeaponDefs.get_def(LoadoutRules.active(loadout).def)
+	if def:
+		AudioManager.play_flat(def.equip_sound)
 	EventManager.weapon_switched.emit(player, loadout.active, def)
 
 ## Advances reloads and bursts of the hands currently in use.
@@ -161,6 +162,9 @@ func _apply_result(hand: StringName, result: Dictionary, stats: Dictionary) -> v
 	if not result.shots.is_empty():
 		_fire_shots(hand, result.shots, stats)
 	if result.events.has(&"reload_started"):
+		var def := _def_in(hand)
+		if def:
+			AudioManager.play_flat(def.reload_sound)
 		EventManager.weapon_reloaded.emit(player, true, float(stats.reload_time))
 	if result.events.has(&"reloaded"):
 		EventManager.weapon_reloaded.emit(player, false, 0.0)
@@ -171,6 +175,7 @@ func _fire_shots(hand: StringName, offsets: Array[float], stats: Dictionary) -> 
 	var origin := view.muzzle_position() if view else global_position
 	if view:
 		view.play_fire()
+	_play_fire_sound(hand)
 	_play_fire_fx.rpc(hand)
 	var rotations := PackedFloat32Array()
 	for offset in offsets:
@@ -218,8 +223,7 @@ func _hands() -> Array[StringName]:
 func _stats_for(state: Dictionary) -> Dictionary:
 	return stats_for(state.def)
 
-## Current stats of a weapon for this player, modifiers included. The host uses
-## its mirror of other players to compute their damage.
+## Modifiers included. The host uses this on its copy of other players.
 func stats_for(def_id: StringName) -> Dictionary:
 	return WeaponRules.effective_stats(WeaponDefs.get_def(def_id), _modifiers())
 
@@ -402,7 +406,7 @@ func melee_hit_landed(def_id: StringName) -> void:
 		return
 	var remaining: Dictionary = LoadoutRules.drop(loadout, loadout.active).loadout
 	if LoadoutRules.active(remaining).is_empty():
-		remaining = LoadoutRules.with_weapon(WeaponDefs.default_def()) # never empty-handed
+		remaining = LoadoutRules.with_weapon(WeaponDefs.default_def())
 	_commit(remaining, true)
 	var now_held := LoadoutRules.active(loadout)
 	EventManager.weapon_switched.emit(player, loadout.active, WeaponDefs.get_def(now_held.def) if not now_held.is_empty() else null)
@@ -438,3 +442,15 @@ func _play_fire_fx(hand: StringName) -> void:
 	var view := _view_for(hand)
 	if view:
 		view.play_fire()
+	_play_fire_sound(hand)
+
+func _play_fire_sound(hand: StringName) -> void:
+	var def := _def_in(hand)
+	if def == null:
+		return
+	var view := _view_for(hand)
+	AudioManager.play_at(def.fire_sound, view.muzzle_position() if view else global_position, AudioManager.FAR)
+
+func _def_in(hand: StringName) -> WeaponDef:
+	var state := LoadoutRules.hand_state(loadout, hand)
+	return WeaponDefs.get_def(state.def) if state.has("def") else null

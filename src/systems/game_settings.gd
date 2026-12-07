@@ -3,6 +3,10 @@ extends Node
 
 const SECTION := "game"
 const KEYBINDS_SECTION := "keybinds"
+const AUDIO_SECTION := "audio"
+
+## Audio buses whose volume is set in Options > Audio and saved (0..1 each).
+const VOLUME_BUSES: Array[String] = ["Master", "Music", "SFX", "UI"]
 
 ## Actions shown in Options > Keybinds (keyboard/mouse).
 const REBINDABLE_ACTIONS: Array[String] = [
@@ -36,6 +40,7 @@ var player_name: String = "Player"
 signal profile_changed
 var _settings_path: String = ""
 var _default_keybinds: Dictionary = {}
+var _save_queued := false
 
 
 func _ready() -> void:
@@ -81,6 +86,7 @@ func load_settings() -> void:
 	player_color.a = 1.0
 	player_name = clean_name(str(config.get_value(SECTION, "player_name", "Player")))
 	_load_keybinds(config)
+	_load_volumes(config)
 
 
 func save_settings() -> void:
@@ -90,7 +96,40 @@ func save_settings() -> void:
 	config.set_value(SECTION, "player_color", player_color)
 	config.set_value(SECTION, "player_name", player_name)
 	_save_keybinds(config)
+	for bus_name: String in VOLUME_BUSES:
+		if AudioServer.get_bus_index(bus_name) >= 0:
+			config.set_value(AUDIO_SECTION, bus_name, get_bus_volume(bus_name))
 	config.save(_settings_path)
+
+
+func get_bus_volume(bus_name: String) -> float:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index < 0 or AudioServer.is_bus_mute(index):
+		return 0.0
+	return clampf(db_to_linear(AudioServer.get_bus_volume_db(index)), 0.0, 1.0)
+
+## Saves a moment later, since sliders fire constantly.
+func set_bus_volume(bus_name: String, linear: float) -> void:
+	_apply_bus_volume(bus_name, linear)
+	if not _save_queued:
+		_save_queued = true
+		get_tree().create_timer(0.5).timeout.connect(func() -> void:
+			_save_queued = false
+			save_settings())
+
+func _apply_bus_volume(bus_name: String, linear: float) -> void:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		return
+	linear = clampf(linear, 0.0, 1.0)
+	AudioServer.set_bus_mute(index, linear <= 0.0)
+	if linear > 0.0:
+		AudioServer.set_bus_volume_db(index, linear_to_db(linear))
+
+func _load_volumes(config: ConfigFile) -> void:
+	for bus_name: String in VOLUME_BUSES:
+		if config.has_section_key(AUDIO_SECTION, bus_name):
+			_apply_bus_volume(bus_name, float(config.get_value(AUDIO_SECTION, bus_name)))
 
 
 func set_skip_splash(enabled: bool) -> void:
@@ -162,7 +201,7 @@ func _is_joypad_event(event: InputEvent) -> bool:
 	return event is InputEventJoypadButton or event is InputEventJoypadMotion
 
 
-## Shift is reserved for shuffle merge; strip it from dash even if saved keybinds still have it.
+## Shift is the shuffle-merge key; old saves may still have it on dash.
 func _ensure_dash_does_not_use_shift() -> void:
 	if not InputMap.has_action("dash"):
 		return
