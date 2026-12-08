@@ -147,9 +147,6 @@ func _die(attacker_id: int) -> void:
 	if _burn_until > 0:
 		_stop_burning()
 	GameManager.record_death(get_multiplayer_authority(), attacker_id)
-	var killer := get_parent().get_parent().get_node_or_null(str(attacker_id)) if attacker_id > 0 else null
-	if killer and killer != get_parent() and killer.has_node("CardEffects"):
-		killer.get_node("CardEffects").notify_kill()
 	_on_died.rpc()
 	await get_tree().create_timer(RESPAWN_DELAY).timeout
 	if not is_inside_tree():

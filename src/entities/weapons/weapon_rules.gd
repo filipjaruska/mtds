@@ -29,9 +29,7 @@ static func new_state(def: WeaponDef, ammo: int = -1) -> Dictionary:
 		"burst_interval": 0,
 	}
 
-## Base stats from the definition with modifiers folded in. Modifiers never
-## change the definition, so removing a powerup simply means calling this again
-## without it.
+## Def stats with modifiers applied; never changes the def.
 ##   mods.damage_mult  +0.2 => 20% more damage
 ##   mods.reload_mult  +0.3 => reloads 30% faster
 ##   mods.spread_mult  +0.15 => 15% wider spread
@@ -57,7 +55,7 @@ static func effective_stats(def: WeaponDef, mods: Dictionary = {}) -> Dictionary
 		"burn_seconds": def.burn_seconds,
 	}
 
-## A full magazine right now (Kill Reload). Cancels a reload in progress.
+## A full magazine right now. Cancels a reload in progress.
 static func refill(state: Dictionary, stats: Dictionary) -> Dictionary:
 	var next := state.duplicate()
 	next.ammo = stats.mag_size
@@ -93,7 +91,7 @@ static func start_reload(state: Dictionary, stats: Dictionary, now: int) -> Dict
 	next.reload_done_at = now + int(stats.reload_time * 1000.0)
 	return _result(next, [], [&"reload_started"])
 
-## Empties the magazine as a rapid burst; the shots are produced by tick().
+## The shots come out of tick().
 static func start_burst(state: Dictionary, now: int, spread_degrees: float, shots_per_second: float) -> Dictionary:
 	if not is_idle(state, now) or state.ammo <= 0:
 		return _result(state)
@@ -124,7 +122,6 @@ static func tick(state: Dictionary, stats: Dictionary, now: int, rng: RandomNumb
 			events.append(&"fired")
 			fired_this_tick += 1
 		if next.burst_left == 0:
-			# Normal fire-rate cooldown applies after the burst.
 			next.next_shot_at = maxi(next.next_shot_at, now + interval_msec(stats.fire_rate))
 			events.append(&"burst_finished")
 
@@ -150,9 +147,7 @@ static func interval_msec(rate_per_second: float) -> int:
 static func _result(state: Dictionary, shots: Array[float] = [], events: Array[StringName] = []) -> Dictionary:
 	return {"state": state, "shots": shots, "events": events}
 
-## Melee: which candidate a swing hits. `candidates` are {id, position}; the
-## closest one within `reach` of `origin` and inside the arc around `aim`
-## (radians) wins. Returns its id, or -1 for a miss.
+## Closest {id, position} candidate in reach and in the arc, or -1.
 static func melee_target(origin: Vector2, aim: float, reach: float, arc_degrees: float, candidates: Array) -> int:
 	var best := -1
 	var best_distance := INF

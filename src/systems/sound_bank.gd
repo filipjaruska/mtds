@@ -38,6 +38,8 @@ class_name SoundBank
 @export var card_pickup: AudioStream
 ## You used a card.
 @export var card_use: AudioStream
+## Your Sixth Sense opening.
+@export var sense: AudioStream
 ## A decoy popping.
 @export var decoy_pop: AudioStream
 ## A Railshot beam.

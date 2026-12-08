@@ -1,13 +1,9 @@
 extends Node
 class_name CardEffects
-## The behaviour of card abilities that are more than stat modifiers.
-## Runs on every peer and, like WeaponHolder, derives its state from the
-## player's active powerups (PowerupManager.active_changed), so nothing has to be
-## undone when a card ends.
-##
-##   riot_shield      every peer shows the shield; the host owns its HP
-##   kill_reload      host side: notify_kill() refills the killer's magazines
-## Burst Fire, Dual Wield and Piercing Rounds live in WeaponHolder / CombatServer.
+## Card abilities, on every peer. Lasting ones (riot shield, sixth sense) follow
+## the active cards, so nothing needs undoing. Instant ones (decoy, switcheroo)
+## run once when played, decided by the host. Burst, Dual Wield and Railshot
+## live in WeaponHolder and CombatServer.
 
 @onready var player: Node2D = get_parent()
 @onready var powerup_manager: PowerupManager = player.get_node_or_null("PowerupManager")
@@ -170,6 +166,7 @@ func _update_sense_ring(active: Array) -> void:
 	_sense_ring.player = player
 	_sense_ring.ability = PowerupDefs.get_def(entry.def).ability
 	player.add_child(_sense_ring)
+	AudioManager.play_flat(AudioManager.BANK.sense)
 
 # --- Riot Shield ---------------------------------------------------------------
 
@@ -198,15 +195,3 @@ func _remove_shield() -> void:
 		_shield.name = "RiotShieldOld"
 		_shield.queue_free()
 	_shield = null
-
-# --- Kill Reload -----------------------------------------------------------------
-
-## Host: this player just killed someone.
-func notify_kill() -> void:
-	if not multiplayer.is_server() or powerup_manager == null:
-		return
-	if PowerupRules.entry_with_ability(powerup_manager.active, &"kill_reload").is_empty():
-		return
-	var holder: WeaponHolder = player.get_weapon_holder()
-	if holder:
-		holder.refill_magazines.rpc_id(player.get_multiplayer_authority())

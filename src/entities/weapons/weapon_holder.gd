@@ -172,8 +172,7 @@ func _try_fire_rail(now: int) -> bool:
 	_emit_hud()
 	return true
 
-## Consumes a Burst powerup use (if one is active) and starts bursts on every
-## hand that can fire.
+## Uses a Burst charge and starts bursts on every hand that can fire.
 func _try_start_burst(now: int) -> bool:
 	if powerup_manager == null:
 		return false
@@ -311,7 +310,6 @@ func _view_for(hand: StringName) -> WeaponView:
 		return _views[loadout.active]
 	return null
 
-## Makes the child view nodes match the loadout.
 func _reconcile_views() -> void:
 	while _views.size() > loadout.slots.size():
 		var extra: WeaponView = _views.pop_back()
@@ -446,18 +444,6 @@ func melee_hit_landed(def_id: StringName) -> void:
 @rpc("authority", "call_local", "reliable")
 func _play_break_fx(at: Vector2, rotation_value: float) -> void:
 	ImpactFx.shatter(player.get_parent(), at, Vector2.RIGHT.rotated(rotation_value))
-
-## Host -> owner: Kill Reload. Every hand in use gets a full magazine.
-@rpc("any_peer", "call_local", "reliable")
-func refill_magazines() -> void:
-	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
-		return
-	var refilled := loadout
-	for hand in _hands():
-		var state := LoadoutRules.hand_state(refilled, hand)
-		refilled = LoadoutRules.with_hand_state(refilled, hand, WeaponRules.refill(state, _stats_for(state)))
-	_commit(refilled, true)
-	EventManager.weapon_reloaded.emit(player, false, 0.0)
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_loadout(data: Dictionary) -> void:

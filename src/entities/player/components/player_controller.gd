@@ -16,7 +16,7 @@ var base_dash_cooldown: float = RULES.dash_cooldown_seconds * 1000.0 # msec
 var dash_cooldown: float = base_dash_cooldown # msec, after card bonuses
 var dash_duration: float = RULES.dash_seconds
 var _dash_cooldown_reduction: float = 0.0
-var _move_bonus: float = 0.0 # cards (Swift Feet): 0.15 = 15% faster walking
+var _move_bonus: float = 0.0 # from cards, 0.15 = 15% faster
 
 enum PlayerState {
 	NORMAL,

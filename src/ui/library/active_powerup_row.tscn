@@ -63,7 +63,7 @@ offset_right = -22.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ActiveName"
-text = "Quick Dash x2"
+text = "Switcheroo x2"
 vertical_alignment = 1
 
 [node name="UsesBadge" type="Label" parent="."]
