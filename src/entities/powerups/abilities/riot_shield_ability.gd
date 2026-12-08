@@ -1,7 +1,7 @@
 extends CardAbility
 class_name RiotShieldAbility
-## Raises a shield in front of the player that blocks shots until it breaks.
-## Behaviour: CardEffects and RiotShield.
+## A shield in front of the player that blocks shots until it breaks.
+## Code: CardEffects, RiotShield.
 
 ## Shield health at one stack; more stacks scale it like the card's stats.
 @export var hp: float = 150.0

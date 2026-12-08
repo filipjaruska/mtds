@@ -1,8 +1,6 @@
 extends CharacterBody2D
 class_name Player
-## The player root. Speeds, dash, health and camera feel are tuned in
-## res://src/game_rules.tres (Player and Camera groups); the components read
-## them from there.
+## Player root. Tuning lives in game_rules.tres.
 
 @onready var player_controller: Node2D = $PlayerController
 @onready var camera_component: Node2D = $CameraComponent

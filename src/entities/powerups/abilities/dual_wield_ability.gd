@@ -1,6 +1,6 @@
 extends CardAbility
 class_name DualWieldAbility
-## A copy of your gun in the other hand. Behaviour: WeaponHolder / LoadoutRules.
+## A copy of your gun in the other hand. Code: WeaponHolder, LoadoutRules.
 
 ## Extra spread while dual wielding. 0.15 = 15% more spread.
 @export_range(0.0, 2.0, 0.01) var spread: float = 0.15
