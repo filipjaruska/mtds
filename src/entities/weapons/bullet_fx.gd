@@ -14,7 +14,8 @@ enum Impact { NONE, WALL, PLAYER, SHIELD }
 
 const SCENE_PATH := "res://src/entities/weapons/fx/bullet.tscn"
 const DEFAULT_SPEED := 2600.0 # px/s
-const TRAIL_LENGTH := 70.0
+## Trail length.
+@export var trail_length := 70.0
 
 var _from: Vector2
 var _to: Vector2
@@ -53,7 +54,7 @@ func _process(delta: float) -> void:
 func _update(delta: float) -> void:
 	_travelled = minf(_travelled + _speed * delta, _distance)
 	var head := _from + _dir * _travelled
-	var tail := _from + _dir * maxf(_travelled - TRAIL_LENGTH, 0.0)
+	var tail := _from + _dir * maxf(_travelled - trail_length, 0.0)
 	_slug.position = head
 	_trail.points = PackedVector2Array([tail, head])
 	if _travelled >= _distance:

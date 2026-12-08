@@ -149,11 +149,14 @@ func _powerups(map: Node, player: Node2D, holder) -> void:
 	check(await wait_until(func(): return LoadoutRules.active(holder.loadout).ammo == 0, 3.0), "burst emptied the magazine, ammo=%s" % LoadoutRules.active(holder.loadout).ammo)
 	check(await wait_until(func(): return PowerupRules.entry_with_ability(pm.active, &"burst").is_empty(), 1.0), "burst used up")
 	
-	# Stat powerups are derived, not mutated: they apply and vanish cleanly.
-	pm._sync_activate.rpc(&"damage_boost", 1)
-	check(is_equal_approx(holder.stats_for(&"pistol").damage, 12.0), "damage boost applies")
-	pm.expire(&"damage_boost")
-	check(is_equal_approx(holder.stats_for(&"pistol").damage, 10.0), "damage back to base")
+	# Railshot: one trigger pull empties the magazine into a single beam and spends the card.
+	await tap("reload")
+	await wait_until(func(): return LoadoutRules.active(holder.loadout).ammo == 16, 4.0)
+	pm._sync_activate.rpc(&"railshot", 1)
+	await wait_until(func(): return WeaponRules.can_fire(LoadoutRules.active(holder.loadout), Time.get_ticks_msec()), 2.0)
+	await tap("shoot")
+	check(LoadoutRules.active(holder.loadout).ammo == 0, "the beam took the whole magazine, ammo=%s" % LoadoutRules.active(holder.loadout).ammo)
+	check(await wait_until(func(): return PowerupRules.entry_with_ability(pm.active, &"railshot").is_empty(), 1.0), "Railshot spent")
 	
 	# Decoy: one fake per card played, fanned out, running off; any hit pops it.
 	var start: Vector2 = player.global_position
@@ -193,7 +196,7 @@ func _event_blocks(map: Node, player: Node2D, holder) -> void:
 	await frames(2)
 	check(pm.get_used_inventory_slots() == 0 and pm.hand_ids.is_empty(), "the host took the cards")
 
-	map.spawn_card_pickup(&"damage_boost", player.global_position + Vector2(300, 0))
+	map.spawn_card_pickup(&"railshot", player.global_position + Vector2(300, 0))
 	await frames(2)
 	check(map.has_node("DroppedCard_1"), "a dropped card lies on the map")
 

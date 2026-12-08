@@ -109,7 +109,6 @@ static func entry_with_ability(active: Array, ability: StringName) -> Dictionary
 			return entry
 	return {}
 
-## Spread multiplier while dual wielding; more stacks tighten it.
 static func dual_spread(def: PowerupDef, stacks: int) -> float:
 	var a := def.ability as DualWieldAbility
 	var reduction := a.spread_reduction_per_stack * maxi(stacks - 1, 0)
@@ -144,13 +143,13 @@ static func charge_params(def: PowerupDef, stacks: int) -> Dictionary:
 		"knockback": a.knockback,
 	}
 
-## Piercing Rounds: extra players a shot passes through (0 = stops at the first).
-static func pierce(active: Array) -> int:
-	var entry := entry_with_ability(active, &"piercing")
-	if entry.is_empty():
-		return 0
-	var a := PowerupDefs.get_def(entry.def).ability as PiercingAbility
-	return a.pierce + a.pierce_per_stack * maxi(entry.stacks - 1, 0)
+static func rail_damage(def: PowerupDef, stacks: int, rounds_left: int, shot_damage: float, pellets: int) -> float:
+	var a := def.ability as RailshotAbility
+	var mag := minf(maxi(rounds_left, 0) * shot_damage * maxi(pellets, 1), a.mag_damage_cap)
+	return mag * per_stack(a.conversion, stacks)
+
+static func rail_breaks_shields(def: PowerupDef, stacks: int) -> bool:
+	return stacks >= (def.ability as RailshotAbility).breaks_shields_from_stacks
 
 ## Sixth Sense: ring radius at each angle. Closer targets make bigger bumps.
 static func sense_radii(angles: PackedFloat32Array, from: Vector2, targets: Array, a: SixthSenseAbility) -> PackedFloat32Array:

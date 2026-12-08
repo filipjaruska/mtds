@@ -74,7 +74,6 @@ func _equip(next: Dictionary) -> void:
 		AudioManager.play_flat(def.equip_sound)
 	EventManager.weapon_switched.emit(player, loadout.active, def)
 
-## Advances reloads and bursts of the hands currently in use.
 func _tick_hands(now: int) -> void:
 	for hand in _hands():
 		var state := LoadoutRules.hand_state(loadout, hand)
@@ -92,6 +91,8 @@ func _handle_fire_input(now: int) -> void:
 	# Calm zone: reloading is fine, shooting isn't.
 	if InputManager.is_shoot_pressed() and not PeaceZone.covers(player):
 		if not _can_pay(_stats_for(primary)):
+			return
+		if _try_fire_rail(now):
 			return
 		if not _stats_for(primary).melee and _try_start_burst(now):
 			return
@@ -136,6 +137,40 @@ func _swing_both_blades(now: int) -> void:
 			continue
 		loadout = LoadoutRules.with_hand_state(loadout, hand, result.state)
 		_apply_result(hand, result, stats)
+
+## Railshot: blades and health-cost weapons keep the charge for later.
+func _try_fire_rail(now: int) -> bool:
+	if powerup_manager == null or PowerupRules.entry_with_ability(powerup_manager.active, &"railshot").is_empty():
+		return false
+	var hand: StringName = &"primary"
+	if LoadoutRules.is_dual(loadout):
+		hand = LoadoutRules.pick_dual_hand(loadout, now)
+		if hand == &"":
+			return false
+	var state := LoadoutRules.hand_state(loadout, hand)
+	var stats := _stats_for(state)
+	if stats.melee or stats.health_cost > 0.0 or not WeaponRules.can_fire(state, now):
+		return false
+	if powerup_manager.try_consume_rail() <= 0:
+		return false
+	var rounds := int(state.ammo)
+	var next := state.duplicate()
+	next.ammo = 0
+	next.next_shot_at = now + WeaponRules.interval_msec(stats.fire_rate)
+	loadout = LoadoutRules.with_hand_state(loadout, hand, next)
+	if LoadoutRules.is_dual(loadout):
+		loadout = LoadoutRules.after_dual_shot(loadout, hand, WeaponRules.interval_msec(stats.fire_rate), now)
+	var view := _view_for(hand)
+	if view:
+		view.play_fire()
+	_play_fire_sound(hand)
+	_play_fire_fx.rpc(hand)
+	var combat: CombatServer = player.get_parent().get_node_or_null("Combat")
+	if combat:
+		combat.fire_rail(player, view.muzzle_position() if view else global_position, global_rotation, state.def, rounds)
+	EventManager.weapon_fired.emit(player, 0, int(stats.mag_size))
+	_emit_hud()
+	return true
 
 ## Consumes a Burst powerup use (if one is active) and starts bursts on every
 ## hand that can fire.
@@ -230,10 +265,8 @@ func stats_for(def_id: StringName) -> Dictionary:
 func _modifiers() -> Dictionary:
 	var mods: Dictionary = powerup_manager.get_modifiers() if powerup_manager else {}
 	mods["spread_mult"] = loadout.dual_spread if LoadoutRules.is_dual(loadout) else 0.0
-	mods["pierce"] = PowerupRules.pierce(powerup_manager.active) if powerup_manager else 0
 	return mods
 
-## Replaces the loadout and refreshes everything derived from it.
 func _commit(next: Dictionary, sync: bool) -> void:
 	loadout = next
 	_reconcile_views()

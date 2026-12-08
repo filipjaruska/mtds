@@ -167,12 +167,31 @@ func test_decoy_card() -> void:
 	check_eq(def.ability_kind(), &"decoy")
 	check_eq((def.ability as DecoyAbility).mimic_from_stacks, 3)
 
-func test_pierce_counts_stacks() -> void:
-	var def := PowerupDefs.get_def(&"damage_boost")
-	check_eq(PowerupRules.pierce([]), 0, "no card, no pierce")
-	check_eq(PowerupRules.pierce(PowerupRules.activate([], def, 1, 0)), 1)
-	check_eq(PowerupRules.pierce(PowerupRules.activate([], def, 3, 0)), 3)
+func test_rail_damage_from_the_magazine() -> void:
+	var def := PowerupDefs.get_def(&"railshot")
+	# Full magazines by stacks: the table in the card's design.
+	var guns := {
+		&"m1903": [62.5, 87.5, 112.5, 137.5],
+		&"shotgun": [62.5, 87.5, 112.5, 137.5],
+		&"m4": [52.5, 73.5, 94.5, 115.5],
+		&"mp5": [43.75, 61.25, 78.75, 96.25],
+		&"pistol": [40.0, 56.0, 72.0, 88.0],
+	}
+	for id in guns:
+		var gun := WeaponDefs.get_def(id)
+		for stacks in range(1, 5):
+			check_eq(PowerupRules.rail_damage(def, stacks, gun.mag_size, gun.damage, gun.pellets), guns[id][stacks - 1], "%s, %d stacks" % [id, stacks])
+	var m1903 := WeaponDefs.get_def(&"m1903")
+	check_eq(PowerupRules.rail_damage(def, 3, 4, m1903.damage, 1), 220.0 * 0.45, "one round fired: less damage")
+	check_eq(PowerupRules.rail_damage(def, 3, 0, m1903.damage, 1), 0.0, "empty magazine: nothing")
+	check(not PowerupRules.rail_breaks_shields(def, 3), "3 stacks: a shield stops it")
+	check(PowerupRules.rail_breaks_shields(def, 4), "4 stacks: shields shatter")
 
+func test_railshot_is_one_beam() -> void:
+	var def := PowerupDefs.get_def(&"railshot")
+	check(not def.consume_use_on_fire, "spent by the beam only, not by ordinary shots")
+	for stacks in range(1, 5):
+		check_eq(PowerupRules.activate([], def, stacks, 0)[0].uses_left, 1, "%d stacks: still one beam" % stacks)
 
 func test_charge_damage_scales() -> void:
 	var def := PowerupDefs.get_def(&"faster_dash")

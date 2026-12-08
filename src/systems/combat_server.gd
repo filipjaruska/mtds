@@ -22,7 +22,9 @@ const MAX_SHOTS_PER_REQUEST := 4
 
 var _pending: Array[Dictionary] = []
 var _recent_shots: Dictionary = {} # peer id -> Array of msec timestamps
-var _swings: Dictionary = {} # peer id -> recent accepted melee swings: [{t, dual}]
+var _swings: Dictionary = {} # peer id -> [{t, dual}]
+var _rails: Dictionary = {} # peer id -> expires_at of the Railshot already fired
+const RAIL_SCENE := preload("res://src/entities/weapons/fx/rail.tscn")
 
 ## Called on the shooting player's machine for every trigger pull.
 func fire(shooter: Node2D, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, max_range: float) -> void:
@@ -40,14 +42,43 @@ func request_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: String
 func _queue_resolve(shooter_id: int, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName) -> void:
 	_pending.append({"kind": &"resolve", "shooter_id": shooter_id, "origin": origin, "rotations": rotations, "def": def_id})
 
+## Shooter's machine. The card entry is read now because the spent card is
+## gone from the active list before the next physics step.
+func fire_rail(shooter: Node2D, origin: Vector2, rotation: float, def_id: StringName, rounds: int) -> void:
+	var entry := _rail_entry(shooter)
+	if entry.is_empty():
+		return
+	_pending.append({"kind": &"rail_predict", "shooter": shooter, "origin": origin, "rotation": rotation, "entry": entry})
+	if multiplayer.is_server():
+		_queue_rail(multiplayer.get_unique_id(), origin, rotation, def_id, rounds)
+	else:
+		request_rail.rpc_id(1, origin, rotation, def_id, rounds)
+
+@rpc("any_peer", "reliable")
+func request_rail(origin: Vector2, rotation: float, def_id: StringName, rounds: int) -> void:
+	if multiplayer.is_server():
+		_queue_rail(multiplayer.get_remote_sender_id(), origin, rotation, def_id, rounds)
+
+func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: StringName, rounds: int) -> void:
+	var shooter := _find_player(shooter_id)
+	var entry := _rail_entry(shooter) if shooter else {}
+	if entry.is_empty():
+		return # no Railshot active in the host's view
+	_pending.append({"kind": &"rail", "shooter_id": shooter_id, "origin": origin, "rotation": rotation, "def": def_id, "rounds": rounds, "entry": entry})
+
 func _physics_process(_delta: float) -> void:
 	var batch := _pending
 	_pending = []
 	for item in batch:
-		if item.kind == &"predict":
-			_predict(item)
-		else:
-			_resolve(item)
+		match item.kind:
+			&"predict":
+				_predict(item)
+			&"rail_predict":
+				_predict_rail(item)
+			&"rail":
+				_resolve_rail(item)
+			_:
+				_resolve(item)
 
 func _predict(item: Dictionary) -> void:
 	var shooter: Node2D = item.shooter
@@ -111,6 +142,115 @@ func _copy_to_decoys(shooter: Node2D, shooter_id: int, def_id: StringName, rotat
 		offsets.append(angle_difference(aim, rot))
 	for decoy in decoys:
 		decoy.copy_shot(def_id, offsets)
+
+# --- Railshot -----------------------------------------------------------------------
+
+func _predict_rail(item: Dictionary) -> void:
+	var shooter: Node2D = item.shooter
+	var entry: Dictionary = item.entry
+	if not is_instance_valid(shooter):
+		return
+	var def := PowerupDefs.get_def(entry.def)
+	var a := def.ability as RailshotAbility
+	var hit := cast_rail(shooter.get_world_2d().direct_space_state, item.origin, item.rotation, a.beam_range,
+		_exclude_for(shooter), PowerupRules.rail_breaks_shields(def, entry.stacks))
+	_spawn_rail(item.origin, hit.end, hit.impact, a.beam_speed)
+
+## Host: validates against its own view of the shooter, then lands the beam.
+func _resolve_rail(item: Dictionary) -> void:
+	var shooter_id: int = item.shooter_id
+	var shooter := _find_player(shooter_id)
+	if shooter == null:
+		return
+	var holder: WeaponHolder = shooter.get_weapon_holder()
+	var health: HealthComponent = shooter.get_health_component()
+	var weapon := WeaponDefs.get_def(item.def)
+	var entry: Dictionary = item.entry
+	if holder == null or health == null or health.is_dead or weapon == null or weapon.melee:
+		return
+	if PeaceZone.covers(shooter) or not holder.has_weapon(weapon.id):
+		return
+	if _rails.get(shooter_id, -1) == entry.expires_at:
+		return # one beam per Railshot
+	if not _within_budget(shooter_id, 1, Time.get_ticks_msec()):
+		return
+	_rails[shooter_id] = entry.expires_at
+	var origin: Vector2 = item.origin
+	if origin.distance_to(shooter.global_position) > MAX_ORIGIN_DISTANCE:
+		origin = shooter.global_position
+	var card := PowerupDefs.get_def(entry.def)
+	var a := card.ability as RailshotAbility
+	var stats := holder.stats_for(weapon.id)
+	var rounds := clampi(int(item.rounds), 0, weapon.mag_size)
+	var damage := PowerupRules.rail_damage(card, entry.stacks, rounds, stats.damage, stats.pellets)
+	var hit := cast_rail(shooter.get_world_2d().direct_space_state, origin, item.rotation, a.beam_range,
+		_exclude_for(shooter), PowerupRules.rail_breaks_shields(card, entry.stacks))
+	for victim in hit.healths:
+		_on_arrival(origin, victim.global_position, a.beam_speed, func() -> void:
+			if is_instance_valid(victim):
+				victim.apply_damage(damage, stats.armor_penetration, shooter_id))
+	for target in hit.targets:
+		_on_arrival(origin, target.global_position, a.beam_speed, func() -> void:
+			if is_instance_valid(target):
+				target.take_hit(damage, shooter_id))
+	for shield in hit.shields:
+		_on_arrival(origin, shield.global_position, a.beam_speed, func() -> void:
+			if is_instance_valid(shield):
+				shield.take_hit(shield.hp))
+	if hit.stopped_by:
+		var stopper: RiotShield = hit.stopped_by
+		_on_arrival(origin, hit.end, a.beam_speed, func() -> void:
+			if is_instance_valid(stopper):
+				stopper.take_hit(damage))
+	for peer in multiplayer.get_peers():
+		if peer != shooter_id:
+			_show_rail.rpc_id(peer, origin, hit.end, hit.impact, a.beam_speed)
+	if shooter_id != multiplayer.get_unique_id():
+		_spawn_rail(origin, hit.end, hit.impact, a.beam_speed)
+
+func _rail_entry(shooter: Node) -> Dictionary:
+	var pm := shooter.get_node_or_null("PowerupManager") as PowerupManager
+	return PowerupRules.entry_with_ability(pm.active, &"railshot") if pm else {}
+
+@rpc("authority", "call_remote", "unreliable")
+func _show_rail(origin: Vector2, end: Vector2, impact: int, speed: float) -> void:
+	_spawn_rail(origin, end, impact, speed)
+
+func _spawn_rail(origin: Vector2, end: Vector2, impact: int, speed: float) -> void:
+	BulletFx.spawn(get_parent(), origin, end, impact, speed, RAIL_SCENE)
+	AudioManager.play_at(AudioManager.BANK.rail, origin, AudioManager.FAR)
+
+## Goes through walls and everything hittable, up to the first riot shield
+## (shatters it and continues when break_shields).
+## Returns {end, healths, targets, shields, stopped_by, impact}.
+static func cast_rail(space: PhysicsDirectSpaceState2D, origin: Vector2, rotation: float, max_range: float,
+		exclude: Array[RID], break_shields: bool) -> Dictionary:
+	var to := origin + Vector2.RIGHT.rotated(rotation) * max_range
+	var skip: Array[RID] = exclude.duplicate()
+	var out := {"end": to, "healths": [], "targets": [], "shields": [], "stopped_by": null, "impact": BulletFx.Impact.NONE}
+	for i in range(64): # loop guard
+		var query := PhysicsRayQueryParameters2D.create(origin, to, HITBOX_LAYER | SHIELD_LAYER | NPC_LAYER, skip)
+		query.collide_with_areas = true
+		query.collide_with_bodies = true
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		skip.append(hit.rid)
+		var collider: Object = hit.collider
+		if collider is Area2D:
+			var health := collider.get_parent() as HealthComponent if collider.is_in_group("hitbox") else null
+			if health and not out.healths.has(health):
+				out.healths.append(health)
+		elif collider is RiotShield:
+			if not break_shields:
+				out.end = hit.position
+				out.stopped_by = collider
+				out.impact = BulletFx.Impact.SHIELD
+				break
+			out.shields.append(collider)
+		elif collider.is_in_group(SHOOTABLE) and collider.is_hittable():
+			out.targets.append(collider)
+	return out
 
 ## Host: hits land when the bullets arrive. shooter_id 0 = an NPC.
 func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stats: Dictionary,

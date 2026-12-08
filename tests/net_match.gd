@@ -138,6 +138,7 @@ func _run_host() -> void:
 	check(shield != null, "host raised its riot shield")
 	if shield:
 		shield.take_hit(9999.0)
+	_player(1).get_node("PowerupManager").expire(&"armor") # its damage resist would skew the Railshot check
 
 	# Chat: the client said hello and then spammed (see _run_client).
 	check(await wait_until(func(): return _chat_from(client_id).size() > 0, 6.0), "host received the client's chat")
@@ -156,6 +157,12 @@ func _run_host() -> void:
 		check(await wait_until(func(): return client_pm.hand_ids.size() == 1, 4.0), "the host knows the client holds it: %s" % [client_pm.hand_ids])
 		fella_event.body.take_hit(10.0, 1)
 		check(fella_event.state == RoamingNpcRules.State.FLEEING, "shot: he runs")
+
+	# Cards (see _client_cards): the client's Railshot lands once, the second beam is refused.
+	var dealt := func() -> float: return gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0)
+	check(await wait_until(func(): return dealt.call() > 10.0, 25.0), "the client's Railshot hit the host")
+	await seconds(1.0)
+	check(is_equal_approx(dealt.call(), 50.0), "one beam of 16 pistol rounds: 40 damage, the second refused (dealt %s)" % dealt.call())
 
 	await seconds(6.0) # let the client finish its checks
 	finish()
@@ -291,7 +298,22 @@ func _run_client() -> void:
 		check(_map().get_children().any(func(c): return String(c.name).begins_with("DroppedCard_")), "client sees the card he dropped")
 		check(await wait_freed(fella_event, 6.0), "client sees him go")
 
+	await _client_cards(me, host)
 	finish()
+
+## Client, core part: the new cards across the network (see the end of _run_host).
+func _client_cards(me: Node2D, host: Node2D) -> void:
+	var my_pm = me.get_node("PowerupManager")
+	var combat = _map().get_node("Combat")
+	# Railshot: a full pistol magazine (16 x 10) at one stack is 40 damage. The
+	# host takes the card from its own view, so a second beam on the same card is refused.
+	my_pm._sync_activate.rpc(&"railshot", 1)
+	await seconds(0.3)
+	var aim := (host.global_position - me.global_position).angle()
+	combat.fire_rail(me, me.global_position, aim, &"pistol", 16)
+	await seconds(0.3)
+	combat.request_rail.rpc_id(1, me.global_position, aim, &"pistol", 16)
+	await seconds(1.5)
 
 ## Client, events part (see _host_events): walk into the blackjack room, play,
 ## get sent out; then see Tutankhamun wake and drop his staff.

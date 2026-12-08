@@ -40,6 +40,8 @@ class_name SoundBank
 @export var card_use: AudioStream
 ## A decoy popping.
 @export var decoy_pop: AudioStream
+## A Railshot beam.
+@export var rail: AudioStream
 
 @export_group("Match")
 ## An event starting.

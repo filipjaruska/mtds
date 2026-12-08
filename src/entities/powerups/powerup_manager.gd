@@ -124,6 +124,15 @@ func try_consume_burst() -> Dictionary:
 
 # --- Cards given and taken by the host (events) -------------------------------------
 
+## Returns its stacks, or 0.
+func try_consume_rail() -> int:
+	var entry := PowerupRules.entry_with_ability(active, &"railshot")
+	if entry.is_empty() or entry.uses_left == 0:
+		return 0
+	active = PowerupRules.consume_use(active, entry.def)
+	active_changed.emit(active)
+	return entry.stacks
+
 ## Host only.
 func host_has_free_slot() -> bool:
 	return hand_slots_used < MAX_INVENTORY_SLOTS
