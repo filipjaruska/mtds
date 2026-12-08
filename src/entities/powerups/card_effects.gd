@@ -8,7 +8,6 @@ class_name CardEffects
 ##   riot_shield      every peer shows the shield; the host owns its HP
 ##   shoulder_charge  the dashing owner reports a body hit; the host validates,
 ##                    damages and knocks the target back
-##   last_stand       host side, see HealthComponent.apply_damage
 ##   kill_reload      host side: notify_kill() refills the killer's magazines
 ## Burst Fire, Dual Wield and Piercing Rounds live in WeaponHolder / CombatServer.
 
@@ -24,19 +23,59 @@ const CHARGE_REPEAT_MSEC := 400
 ## Each decoy has `owner_id`.
 const DECOYS := &"decoy"
 const SENSE_RING_SCENE := preload("res://src/entities/powerups/sense_ring.tscn")
+## Not preloaded: decoy.gd uses an autoload, which would break tests that mention CardEffects.
+const DECOY_SCENE_PATH := "res://src/entities/powerups/decoy.tscn"
 
 var _shield: RiotShield = null
 var _sense_ring: SenseRing = null
-var _shield_key := -1 # expires_at of the activation that made the shield
+var _decoys_made := 0 # host, for unique names
+var _shield_key := -1 # expires_at of the shield's activation
 var _charge_hits := {} # host: target id -> msec of the last charge hit
 
 func _ready() -> void:
 	if powerup_manager:
 		powerup_manager.active_changed.connect(_on_powerups_changed)
+		powerup_manager.card_played.connect(_on_card_played)
 
 func _on_powerups_changed(active: Array) -> void:
 	_update_shield(active)
 	_update_sense_ring(active)
+
+## The host decides from its own view of the player.
+func _on_card_played(def_id: StringName, stacks: int) -> void:
+	var def := PowerupDefs.get_def(def_id)
+	if def == null or not multiplayer.is_server():
+		return
+	var health: HealthComponent = player.get_health_component()
+	if health == null or health.is_dead:
+		return
+	match def.ability_kind():
+		&"decoy":
+			_host_spawn_decoys(def.ability as DecoyAbility, stacks)
+
+# --- Decoy -----------------------------------------------------------------------
+
+func _host_spawn_decoys(a: DecoyAbility, stacks: int) -> void:
+	var speed := a.speed if a.speed > 0.0 else PlayerController.RULES.walk_speed
+	var mimic := stacks >= a.mimic_from_stacks
+	for angle in PowerupRules.decoy_directions(controller.global_rotation, stacks, a.fan_degrees):
+		_decoys_made += 1
+		var node_name := "Decoy_%d_%d" % [player.get_multiplayer_authority(), _decoys_made]
+		_spawn_decoy.rpc(node_name, player.global_position, angle, speed, a.lifetime, mimic)
+
+## Host -> everyone.
+@rpc("any_peer", "call_local", "reliable")
+func _spawn_decoy(node_name: String, at: Vector2, angle: float, speed: float, lifetime: float, mimic: bool) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	var decoy: Node2D = load(DECOY_SCENE_PATH).instantiate()
+	decoy.name = node_name
+	decoy.setup(player, player.get_multiplayer_authority(), at, angle, speed, lifetime, mimic)
+	player.get_parent().add_child(decoy)
+	decoy.add_collision_exception_with(player) # starts inside its owner
+
+static func decoys_of(tree: SceneTree, owner_id: int) -> Array:
+	return tree.get_nodes_in_group(DECOYS).filter(func(d): return d.owner_id == owner_id and d.is_hittable())
 
 # --- Sixth Sense -----------------------------------------------------------------
 
@@ -145,19 +184,3 @@ func notify_kill() -> void:
 	var holder: WeaponHolder = player.get_weapon_holder()
 	if holder:
 		holder.refill_magazines.rpc_id(player.get_multiplayer_authority())
-
-# --- Last Stand ------------------------------------------------------------------
-
-## Host -> everyone: the player survived a lethal hit.
-@rpc("any_peer", "call_local", "reliable")
-func play_last_stand() -> void:
-	if multiplayer.get_remote_sender_id() != 1:
-		return
-	AudioManager.play_at(AudioManager.BANK.last_stand, player.global_position)
-	var sprite := player.get_node_or_null("PlayerSprite") as CanvasItem
-	if sprite == null:
-		return
-	var tween := create_tween()
-	for i in range(3):
-		tween.tween_property(sprite, "self_modulate", Color(2.0, 1.7, 0.6), 0.08)
-		tween.tween_property(sprite, "self_modulate", Color.WHITE, 0.12)

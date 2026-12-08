@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PowerupDef" format=3]
+
+[ext_resource type="Script" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://cfjymnxrwys2q" path="res://src/assets/cards/decoy (tmp).png" id="2_card"]
+[ext_resource type="Script" path="res://src/entities/powerups/abilities/decoy_ability.gd" id="4_ability"]
+
+[sub_resource type="Resource" id="Resource_ability"]
+script = ExtResource("4_ability")
+lifetime = 5.0
+speed = 0.0
+fan_degrees = 20.0
+mimic_from_stacks = 3
+
+[resource]
+script = ExtResource("1_def")
+id = &"decoy"
+display_name = "Decoy"
+card_texture = ExtResource("2_card")
+description = "A fake you runs off where you aim and pops at the first hit. One decoy per card played; from 3 they copy your shots."
+rarity_color = Color(0.62, 0.35, 0.95, 1)
+duration = 5.0
+max_uses = 0
+uses_per_stack = 0
+consume_use_on_fire = false
+max_stack_count = 4
+stack_multiplier = 1.0
+stack_bonus_per_card = 0.0
+ability = SubResource("Resource_ability")

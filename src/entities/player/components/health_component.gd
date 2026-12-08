@@ -21,8 +21,6 @@ var current_health: float
 var is_dead: bool = false
 
 var max_health_bonus: float = 0.0
-## Host: no damage is taken before this time (msec), set by Last Stand.
-var invulnerable_until: int = 0
 
 ## Burn damage ignores armor. Each tick counts as a hit, which delays regen.
 const BURN_TICK_MSEC := 500
@@ -73,7 +71,7 @@ func _recompute_max_health() -> void:
 # --- Host only ----------------------------------------------------------------
 
 func apply_damage(amount: float, penetration: float, attacker_id: int) -> void:
-	if not _is_host() or is_dead or Time.get_ticks_msec() < invulnerable_until:
+	if not _is_host() or is_dead:
 		return
 	if PeaceZone.covers(get_parent()):
 		return # calm zone
@@ -81,9 +79,6 @@ func apply_damage(amount: float, penetration: float, attacker_id: int) -> void:
 	if final_damage <= 0.0:
 		return
 	var result := DamageRules.apply(current_health, final_damage)
-	if result.died and _try_last_stand():
-		final_damage = current_health - 1.0
-		result = {"health": 1.0, "died": false}
 	current_health = result.health
 	if attacker_id > 0:
 		GameManager.record_damage(attacker_id, final_damage)
@@ -92,21 +87,6 @@ func apply_damage(amount: float, penetration: float, attacker_id: int) -> void:
 		_die(attacker_id)
 	else:
 		_start_regen_delay()
-
-## Warmog's Last Stand: a lethal hit leaves 1 HP and a moment of invulnerability.
-func _try_last_stand() -> bool:
-	if powerup_manager == null:
-		return false
-	var entry := PowerupRules.last_stand_entry(powerup_manager.active)
-	if entry.is_empty():
-		return false
-	var def := PowerupDefs.get_def(entry.def)
-	invulnerable_until = Time.get_ticks_msec() + int((def.ability as LastStandAbility).invulnerable_seconds * 1000.0)
-	powerup_manager.host_consume_use(entry.def)
-	var effects := get_parent().get_node_or_null("CardEffects")
-	if effects:
-		effects.play_last_stand.rpc()
-	return true
 
 ## Host: a new burn replaces the old one.
 func apply_burn(damage_per_second: float, seconds: float, attacker_id: int) -> void:

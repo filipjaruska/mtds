@@ -14,7 +14,7 @@
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/armor.tres" id="12_8rp4r"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/damage_boost.tres" id="13_8gqd2"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/faster_dash.tres" id="14_rq6xg"]
-[ext_resource type="Resource" path="res://src/entities/powerups/defs/health_boost.tres" id="15_bqqoq"]
+[ext_resource type="Resource" path="res://src/entities/powerups/defs/decoy.tres" id="15_bqqoq"]
 [ext_resource type="Script" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/sixth_sense.tres" id="sixth_sense"]
 [ext_resource type="Resource" path="res://src/entities/events/shady_fella/shady_fella_spec.tres" id="shady_spec"]
@@ -224,7 +224,7 @@ spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
 
-[node name="Card_health_boost" parent="CardDrops" unique_id=1206762048 instance=ExtResource("11_vsbs7")]
+[node name="Card_decoy" parent="CardDrops" unique_id=1206762048 instance=ExtResource("11_vsbs7")]
 position = Vector2(5088, 544)
 powerup_def = ExtResource("15_bqqoq")
 spawn_frequency = 1.5

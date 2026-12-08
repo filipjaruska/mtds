@@ -90,7 +90,6 @@ static func remaining_fraction(entry: Dictionary, now: int) -> float:
 		return 0.0
 	return clampf((entry.expires_at - now) / float(length), 0.0, 1.0)
 
-## Sum of every active stat modifier, scaled by stacks.
 static func modifiers(active: Array) -> Dictionary:
 	var out := {}
 	for entry in active:
@@ -153,13 +152,6 @@ static func pierce(active: Array) -> int:
 	var a := PowerupDefs.get_def(entry.def).ability as PiercingAbility
 	return a.pierce + a.pierce_per_stack * maxi(entry.stacks - 1, 0)
 
-## The Last Stand entry that can still save its owner, or {}.
-static func last_stand_entry(active: Array) -> Dictionary:
-	var entry := entry_with_ability(active, &"last_stand")
-	if entry.is_empty() or entry.uses_left == 0:
-		return {}
-	return entry
-
 ## Sixth Sense: ring radius at each angle. Closer targets make bigger bumps.
 static func sense_radii(angles: PackedFloat32Array, from: Vector2, targets: Array, a: SixthSenseAbility) -> PackedFloat32Array:
 	var bumps: Array[Vector2] = [] # (direction angle, height)
@@ -176,6 +168,13 @@ static func sense_radii(angles: PackedFloat32Array, from: Vector2, targets: Arra
 			var off := angle_difference(angles[i], bump.x)
 			extra += bump.y * exp(-(off * off) / (2.0 * width * width))
 		out[i] = a.base_radius + minf(extra, a.bulge * a.max_bulge_factor)
+	return out
+
+## Decoy run directions, fanned around `aim`.
+static func decoy_directions(aim: float, count: int, fan_degrees: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for i in range(maxi(count, 0)):
+		out.append(aim + deg_to_rad(fan_degrees) * (i - (count - 1) * 0.5))
 	return out
 
 # --- Inventory ----------------------------------------------------------------

@@ -28,8 +28,6 @@ class_name SoundBank
 @export var dash: AudioStream
 ## A player catching fire.
 @export var burning: AudioStream
-## A player surviving a lethal hit (Last Stand).
-@export var last_stand: AudioStream
 ## A riot shield breaking.
 @export var shield_break: AudioStream
 
@@ -40,6 +38,8 @@ class_name SoundBank
 @export var card_pickup: AudioStream
 ## You used a card.
 @export var card_use: AudioStream
+## A decoy popping.
+@export var decoy_pop: AudioStream
 
 @export_group("Match")
 ## An event starting.

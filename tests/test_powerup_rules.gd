@@ -152,21 +152,27 @@ func test_sense_ring_bulges_towards_enemies() -> void:
 	var crowd := PowerupRules.sense_radii(angles, Vector2.ZERO, [Vector2(1, 0), Vector2(1, 0), Vector2(1, 0)], a)
 	check(crowd[0] <= 48.0 + 70.0 * 1.6 + 0.01, "a crowd's bump is capped")
 
+func test_decoys_fan_out_around_the_aim() -> void:
+	check_eq(PowerupRules.decoy_directions(1.0, 1, 20.0), PackedFloat32Array([1.0]), "one decoy: straight ahead")
+	var three := PowerupRules.decoy_directions(0.0, 3, 20.0)
+	check_eq(three.size(), 3)
+	check_eq(three[1], 0.0, "the middle one goes where you aim")
+	check_eq(three[0], -three[2], "symmetric")
+	check_eq(rad_to_deg(three[2] - three[1]), 20.0, "fan_degrees apart")
+	var four := PowerupRules.decoy_directions(0.0, 4, 20.0)
+	check_eq(rad_to_deg(four[1]), -10.0, "an even count straddles the aim")
+
+func test_decoy_card() -> void:
+	var def := PowerupDefs.get_def(&"decoy")
+	check_eq(def.ability_kind(), &"decoy")
+	check_eq((def.ability as DecoyAbility).mimic_from_stacks, 3)
+
 func test_pierce_counts_stacks() -> void:
 	var def := PowerupDefs.get_def(&"damage_boost")
 	check_eq(PowerupRules.pierce([]), 0, "no card, no pierce")
 	check_eq(PowerupRules.pierce(PowerupRules.activate([], def, 1, 0)), 1)
 	check_eq(PowerupRules.pierce(PowerupRules.activate([], def, 3, 0)), 3)
 
-func test_last_stand_charges_run_out() -> void:
-	var def := PowerupDefs.get_def(&"health_boost")
-	var active := PowerupRules.activate([], def, 2, 0)
-	check_eq(PowerupRules.last_stand_entry(active).uses_left, 2, "one charge per stack")
-	active = PowerupRules.consume_use(active, def.id)
-	check(not PowerupRules.last_stand_entry(active).is_empty(), "one charge left")
-	active = PowerupRules.consume_use(active, def.id)
-	check(PowerupRules.last_stand_entry(active).is_empty(), "spent")
-	check(PowerupRules.expired_ids(active, 0).has(def.id), "Warmog fades once spent")
 
 func test_charge_damage_scales() -> void:
 	var def := PowerupDefs.get_def(&"faster_dash")

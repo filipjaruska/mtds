@@ -10,7 +10,7 @@
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/respawn.tres" id="snd_7"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/dash.tres" id="snd_8"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/burning.tres" id="snd_9"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/last_stand.tres" id="snd_10"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/decoy_pop.tres" id="snd_10"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/shield_break.tres" id="snd_11"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/weapon_pickup.tres" id="snd_12"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_13"]
@@ -34,11 +34,11 @@ player_death = ExtResource("snd_6")
 player_respawn = ExtResource("snd_7")
 dash = ExtResource("snd_8")
 burning = ExtResource("snd_9")
-last_stand = ExtResource("snd_10")
 shield_break = ExtResource("snd_11")
 weapon_pickup = ExtResource("snd_12")
 card_pickup = ExtResource("snd_13")
 card_use = ExtResource("snd_14")
+decoy_pop = ExtResource("snd_10")
 event_started = ExtResource("snd_15")
 match_over = ExtResource("snd_16")
 countdown_tick = ExtResource("snd_17")

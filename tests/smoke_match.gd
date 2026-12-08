@@ -155,12 +155,24 @@ func _powerups(map: Node, player: Node2D, holder) -> void:
 	pm.expire(&"damage_boost")
 	check(is_equal_approx(holder.stats_for(&"pistol").damage, 10.0), "damage back to base")
 	
-	var health = player.get_health_component()
-	pm._sync_activate.rpc(&"health_boost", 1)
-	check(is_equal_approx(health.max_health, 125.0), "health boost raises max health, got %s" % health.max_health)
-	pm.expire(&"health_boost")
-	check(is_equal_approx(health.max_health, 100.0), "max health back to base")
-	print("powerup scenarios done, dual/burst/boosts checked")
+	# Decoy: one fake per card played, fanned out, running off; any hit pops it.
+	var start: Vector2 = player.global_position
+	pm._sync_activate.rpc(&"decoy", 3)
+	await frames(3)
+	# (By group: naming CardEffects here would compile it before the autoloads exist.)
+	var decoys := get_nodes_in_group(&"decoy")
+	check(decoys.size() == 3, "three decoys for three cards, got %d" % decoys.size())
+	check(decoys.all(func(d): return d.mimic), "three cards: the decoys copy shots")
+	var combat = map.get_node("Combat")
+	var exclude: Array[RID] = combat._exclude_for(player)
+	check(decoys.all(func(d): return exclude.has(d.get_rid())), "your own shots pass through your decoys")
+	await create_timer(0.5).timeout
+	check(decoys.all(func(d): return is_instance_valid(d) and d.global_position.distance_to(start) > 30.0), "the decoys run off")
+	decoys[0].take_hit(5.0, 0)
+	await frames(3)
+	check(not is_instance_valid(decoys[0]), "a hit pops a decoy")
+	check(await wait_until(func(): return get_nodes_in_group(&"decoy").is_empty(), 6.0), "the rest pop when their time is up")
+	print("powerup scenarios done, dual/burst/boosts/decoy checked")
 
 ## What events are built from: cards the host gives and takes, cards dropped
 ## on the map, and no-fighting zones.

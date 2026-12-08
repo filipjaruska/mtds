@@ -98,6 +98,19 @@ func _resolve(item: Dictionary) -> void:
 		_resolve_swing(shooter, shooter_id, def.id, holder.is_dual_wield_active(), item.rotations[0], stats, space, exclude)
 		return
 	_shoot(origin, item.rotations, def, stats, exclude, space, shooter_id)
+	_copy_to_decoys(shooter, shooter_id, def.id, item.rotations)
+
+## Host: the shooter's decoys that copy shots fire harmless copies (Decoy card).
+func _copy_to_decoys(shooter: Node2D, shooter_id: int, def_id: StringName, rotations: PackedFloat32Array) -> void:
+	var decoys := CardEffects.decoys_of(get_tree(), shooter_id)
+	if decoys.is_empty():
+		return
+	var aim: float = shooter.get_player_controller().global_rotation
+	var offsets := PackedFloat32Array()
+	for rot in rotations:
+		offsets.append(angle_difference(aim, rot))
+	for decoy in decoys:
+		decoy.copy_shot(def_id, offsets)
 
 ## Host: hits land when the bullets arrive. shooter_id 0 = an NPC.
 func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stats: Dictionary,
@@ -203,7 +216,7 @@ func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: 
 	# Practice targets and NPCs can be cut too (ids below zero never clash with peers).
 	var targets := get_tree().get_nodes_in_group(SHOOTABLE)
 	for i in range(targets.size()):
-		if targets[i].is_hittable():
+		if targets[i].is_hittable() and not _is_friendly_decoy(targets[i], shooter_id):
 			candidates.append({"id": -1000 - i, "position": targets[i].global_position, "health": null})
 	var target_id := WeaponRules.melee_target(origin, aim, stats.max_range, stats.arc_degrees, candidates)
 	if target_id < 0:
@@ -285,11 +298,17 @@ static func cast_piercing(space: PhysicsDirectSpaceState2D, origin: Vector2, rot
 			"impact": BulletFx.Impact.SHIELD if shield else BulletFx.Impact.WALL}
 	return {} # unreachable
 
-## Shots pass through the shooter and their own riot shield and, in team
-## matches, through teammates and their shields.
+## A decoy of `shooter_id` or of a teammate: their shots and blades pass it.
+static func _is_friendly_decoy(node: Node, shooter_id: int) -> bool:
+	return node.is_in_group(CardEffects.DECOYS) and (node.owner_id == shooter_id or GameManager.are_teammates(shooter_id, node.owner_id))
+
+## Shots pass the shooter's own body, shield and decoys, and teammates' in team matches.
 func _exclude_for(shooter: Node) -> Array[RID]:
 	var exclude: Array[RID] = []
 	var shooter_id := shooter.get_multiplayer_authority()
+	for decoy in get_tree().get_nodes_in_group(CardEffects.DECOYS):
+		if _is_friendly_decoy(decoy, shooter_id):
+			exclude.append(decoy.get_rid())
 	for player in get_tree().get_nodes_in_group("Player"):
 		var player_id: int = player.get_multiplayer_authority()
 		if player != shooter and not GameManager.are_teammates(shooter_id, player_id):
