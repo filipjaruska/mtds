@@ -89,7 +89,7 @@ func _handle_fire_input(now: int) -> void:
 	if primary.is_empty() or LoadoutRules.any_bursting(loadout):
 		return
 	# Calm zone: reloading is fine, shooting isn't.
-	if InputManager.is_shoot_pressed() and not PeaceZone.covers(player):
+	if InputManager.is_shoot_pressed() and not PeaceZone.covers(player) and not player_controller.is_dazed():
 		if not _can_pay(_stats_for(primary)):
 			return
 		if _try_fire_rail(now):
@@ -127,7 +127,7 @@ func _can_pay(stats: Dictionary) -> bool:
 		return true
 	return health != null and health.current_health > cost
 
-## Dual blades strike together (one swing each), so a double kill is possible.
+## Dual blades swing together, so a double kill is possible.
 func _swing_both_blades(now: int) -> void:
 	for hand in _hands():
 		var state := LoadoutRules.hand_state(loadout, hand)
@@ -283,7 +283,6 @@ func _emit_hud() -> void:
 	else:
 		var primary_def := WeaponDefs.get_def(primary.def)
 		if primary_def.melee or primary_def.health_cost > 0.0:
-			# Breakable blades show the hits they have left; others show nothing.
 			var most: int = primary_def.durability if primary_def.durability > 0 else -1
 			var left: int = int(primary.ammo) if most > 0 else -1
 			var off_left: int = int(loadout.offhand.ammo) if most > 0 and LoadoutRules.is_dual(loadout) else -1

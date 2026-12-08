@@ -175,7 +175,14 @@ func _powerups(map: Node, player: Node2D, holder) -> void:
 	await frames(3)
 	check(not is_instance_valid(decoys[0]), "a hit pops a decoy")
 	check(await wait_until(func(): return get_nodes_in_group(&"decoy").is_empty(), 6.0), "the rest pop when their time is up")
-	print("powerup scenarios done, dual/burst/boosts/decoy checked")
+	# Switcheroo with nobody to swap with: the card stays in the hand.
+	pm.inventory = PowerupRules.empty_inventory(4)
+	pm.add_to_inventory(&"switcheroo")
+	await tap("powerup_slot_1")
+	check(pm.inventory[0].def == &"switcheroo", "no target: Switcheroo stays in the hand, inventory=%s" % [pm.inventory])
+	check(PowerupRules.find(pm.active, &"switcheroo").is_empty(), "no target: Switcheroo not played")
+	pm.inventory = PowerupRules.empty_inventory(4)
+	print("powerup scenarios done, dual/burst/railshot/decoy/switcheroo checked")
 
 ## What events are built from: cards the host gives and takes, cards dropped
 ## on the map, and no-fighting zones.

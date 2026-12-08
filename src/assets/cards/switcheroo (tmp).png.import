@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc5wlexef0d8c"
-path="res://.godot/imported/faster_dash (tmp).png-e27741e23046d37ed56cf61da0d479ca.ctex"
+path="res://.godot/imported/switcheroo (tmp).png-fe0322e426f96a97d1a5643989241f4f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://src/assets/cards/faster_dash (tmp).png"
-dest_files=["res://.godot/imported/faster_dash (tmp).png-e27741e23046d37ed56cf61da0d479ca.ctex"]
+source_file="res://src/assets/cards/switcheroo (tmp).png"
+dest_files=["res://.godot/imported/switcheroo (tmp).png-fe0322e426f96a97d1a5643989241f4f.ctex"]
 
 [params]
 

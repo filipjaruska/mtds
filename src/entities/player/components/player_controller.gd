@@ -32,10 +32,9 @@ var _fire_slow_until: int = 0
 var last_dash_time: float = 0
 var dash_direction: Vector2 = Vector2.ZERO
 var dash_timer: SceneTreeTimer = null
-## Owner: velocity pushed onto the player (Shoulder Charge), fades out quickly.
-var _knockback := Vector2.ZERO
-const KNOCKBACK_DECAY := 2600.0 # px/s per second
-var _charged_this_dash := {} # target ids already hit during the current dash
+## Owner: dazed until this msec (slow, no dash, no firing).
+var _daze_until := 0
+var _daze_mult := 1.0
 
 func _ready():
 	last_dash_time = Time.get_ticks_msec() - dash_cooldown
@@ -97,7 +96,7 @@ func _check_state_transitions():
 		
 	match current_state:
 		PlayerState.NORMAL:
-			if InputManager.is_dash_pressed() and (Time.get_ticks_msec() - last_dash_time) >= dash_cooldown:
+			if InputManager.is_dash_pressed() and (Time.get_ticks_msec() - last_dash_time) >= dash_cooldown and not is_dazed():
 				_change_state(PlayerState.DASHING)
 			elif InputManager.is_crouch_pressed():
 				_change_state(PlayerState.CROUCHING)
@@ -117,11 +116,7 @@ func _process_current_state(delta):
 		PlayerState.CROUCHING:
 			_process_crouching_state()
 
-	player_root.velocity += _knockback
-	_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 	player_root.move_and_slide()
-	if current_state == PlayerState.DASHING:
-		_check_charge_hits()
 
 	if camera_component:
 		camera_component.update_zoom_for_state(current_state == PlayerState.CROUCHING, delta)
@@ -137,7 +132,6 @@ func _change_state(new_state: PlayerState):
 	
 	match new_state:
 		PlayerState.DASHING:
-			_charged_this_dash.clear()
 			dash_direction = InputManager.get_movement_vector()
 			dash_timer = get_tree().create_timer(dash_duration)
 			dash_timer.timeout.connect(_on_dash_timer_timeout)
@@ -154,27 +148,17 @@ func _process_dashing_state():
 func _process_crouching_state():
 	player_root.velocity = InputManager.get_movement_vector() * current_speed
 
-## Shoulder Charge: report every player this dash ran into; the host decides.
-func _check_charge_hits() -> void:
-	var effects := player_root.get_node_or_null("CardEffects") as CardEffects
-	if effects == null or not effects.can_charge():
-		return
-	for i in range(player_root.get_slide_collision_count()):
-		var other := player_root.get_slide_collision(i).get_collider() as Node
-		if other == null or not other.is_in_group("Player") or other == player_root:
-			continue
-		var target_id := other.get_multiplayer_authority()
-		if _charged_this_dash.has(target_id):
-			continue
-		_charged_this_dash[target_id] = true
-		effects.request_charge_hit.rpc_id(1, target_id)
-
-## Host -> owner: pushed by a Shoulder Charge.
+## Host -> owner.
 @rpc("any_peer", "call_local", "reliable")
-func apply_knockback(impulse: Vector2) -> void:
+func daze(seconds: float, speed_mult: float) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
-	_knockback = impulse
+	_daze_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+	_daze_mult = speed_mult
+	_update_fire_slow()
+
+func is_dazed() -> bool:
+	return Time.get_ticks_msec() < _daze_until
 
 ## Host -> owner: teleport (events). The owner's sync passes it on.
 @rpc("any_peer", "call_local", "reliable")
@@ -183,7 +167,6 @@ func teleport(to: Vector2) -> void:
 		return
 	player_root.global_position = to
 	player_root.velocity = Vector2.ZERO
-	_knockback = Vector2.ZERO
 	if current_state == PlayerState.DASHING:
 		_change_state(PlayerState.NORMAL)
 
@@ -207,6 +190,8 @@ func apply_fire_slow(speed_mult: float, duration_seconds: float) -> void:
 
 func _update_fire_slow() -> void:
 	var factor := _fire_slow_mult if Time.get_ticks_msec() < _fire_slow_until else 1.0
+	if is_dazed():
+		factor = minf(factor, _daze_mult)
 	if not is_equal_approx(factor, slowness_factor):
 		slowness_factor = factor
 		_recompute_current_speed()

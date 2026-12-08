@@ -114,7 +114,7 @@ static func dual_spread(def: PowerupDef, stacks: int) -> float:
 	var reduction := a.spread_reduction_per_stack * maxi(stacks - 1, 0)
 	return a.spread * maxf(1.0 - reduction, 0.0)
 
-## {spread_degrees, shots_per_second} for a burst; more stacks tighten it.
+## {spread_degrees, shots_per_second}
 static func burst_params(def: PowerupDef, stacks: int) -> Dictionary:
 	var a := def.ability as BurstAbility
 	var base := a.spread_degrees * a.spread_multiplier
@@ -133,14 +133,6 @@ static func shield_params(def: PowerupDef, stacks: int) -> Dictionary:
 		"hp": a.hp * stack_scale(def, stacks),
 		"width": a.width + a.width_per_stack * maxi(stacks - 1, 0),
 		"distance": a.distance,
-	}
-
-## Shoulder Charge: {damage, knockback}. Damage scales with stacks.
-static func charge_params(def: PowerupDef, stacks: int) -> Dictionary:
-	var a := def.ability as ShoulderChargeAbility
-	return {
-		"damage": a.damage * stack_scale(def, stacks),
-		"knockback": a.knockback,
 	}
 
 static func rail_damage(def: PowerupDef, stacks: int, rounds_left: int, shot_damage: float, pellets: int) -> float:
@@ -175,6 +167,27 @@ static func decoy_directions(aim: float, count: int, fan_degrees: float) -> Pack
 	for i in range(maxi(count, 0)):
 		out.append(aim + deg_to_rad(fan_degrees) * (i - (count - 1) * 0.5))
 	return out
+
+## Switcheroo: index of the candidate closest to the aim within reach and cone,
+## nearer one on a near-tie. -1 = nobody.
+static func swap_target(from: Vector2, aim: float, candidates: Array, reach: float, cone_degrees: float) -> int:
+	const TIE := 0.02 # radians, about a degree
+	var best := -1
+	var best_angle := INF
+	var best_distance := INF
+	for i in range(candidates.size()):
+		var to: Vector2 = candidates[i] - from
+		var distance := to.length()
+		if distance > reach or distance < 1.0:
+			continue
+		var off := absf(angle_difference(aim, to.angle()))
+		if off > deg_to_rad(cone_degrees):
+			continue
+		if off < best_angle - TIE or (off < best_angle + TIE and distance < best_distance):
+			best = i
+			best_angle = minf(off, best_angle)
+			best_distance = distance
+	return best
 
 # --- Inventory ----------------------------------------------------------------
 

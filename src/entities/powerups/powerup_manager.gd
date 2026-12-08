@@ -98,11 +98,21 @@ func use_powerup_at_slot(slot_index: int) -> void:
 	if def == null:
 		return
 	var stacks := PowerupRules.activation_stacks(def, slot.count)
+	if not _has_target(def, stacks):
+		FloatText.pop(player_node, "No target", player_node.global_position + Vector2(0, -60), UiPalette.WARN, 18)
+		return
 	inventory = PowerupRules.with_slot(inventory, slot_index, &"", 0)
 	_shuffle_selected_slot = -1
 	inventory_updated.emit(get_inventory_display_data())
 	_sync_activate.rpc(def.id, stacks)
 	EventManager.powerup_used.emit(player_node, def, slot_index)
+
+## Switcheroo needs a target to be played.
+func _has_target(def: PowerupDef, stacks: int) -> bool:
+	if def.ability_kind() != &"switcheroo":
+		return true
+	var effects = player_node.get_node_or_null("CardEffects")
+	return effects == null or effects.find_swap_target(def, stacks) != null
 
 func expire(def_id: StringName) -> void:
 	if is_multiplayer_authority() and not PowerupRules.find(active, def_id).is_empty():

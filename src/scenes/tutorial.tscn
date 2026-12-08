@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/powerups/powerup_spawner.tscn" id="11_vsbs7"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/armor.tres" id="12_8rp4r"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/railshot.tres" id="13_8gqd2"]
-[ext_resource type="Resource" path="res://src/entities/powerups/defs/faster_dash.tres" id="14_rq6xg"]
+[ext_resource type="Resource" path="res://src/entities/powerups/defs/switcheroo.tres" id="14_rq6xg"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/decoy.tres" id="15_bqqoq"]
 [ext_resource type="Script" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/sixth_sense.tres" id="sixth_sense"]
@@ -217,7 +217,7 @@ spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
 
-[node name="Card_faster_dash" parent="CardDrops" unique_id=647512032 instance=ExtResource("11_vsbs7")]
+[node name="Card_switcheroo" parent="CardDrops" unique_id=647512032 instance=ExtResource("11_vsbs7")]
 position = Vector2(4896, 544)
 powerup_def = ExtResource("14_rq6xg")
 spawn_frequency = 1.5

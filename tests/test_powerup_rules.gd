@@ -193,10 +193,24 @@ func test_railshot_is_one_beam() -> void:
 	for stacks in range(1, 5):
 		check_eq(PowerupRules.activate([], def, stacks, 0)[0].uses_left, 1, "%d stacks: still one beam" % stacks)
 
-func test_charge_damage_scales() -> void:
-	var def := PowerupDefs.get_def(&"faster_dash")
-	check_eq(PowerupRules.charge_params(def, 1).damage, 25.0)
-	check(PowerupRules.charge_params(def, 2).damage > 25.0)
+func test_swap_target_picks_closest_to_the_aim() -> void:
+	var from := Vector2.ZERO
+	var right := [Vector2(500, 0), Vector2(400, 150), Vector2(-300, 0)] # ahead, 20.6 deg off, behind
+	check_eq(PowerupRules.swap_target(from, 0.0, right, 700.0, 15.0), 0, "straight ahead wins")
+	check_eq(PowerupRules.swap_target(from, deg_to_rad(20.0), right, 700.0, 15.0), 1, "aim at the second")
+	check_eq(PowerupRules.swap_target(from, PI / 2, right, 700.0, 15.0), -1, "nobody in the cone")
+	check_eq(PowerupRules.swap_target(from, 0.0, [Vector2(900, 0)], 700.0, 15.0), -1, "out of reach")
+	check_eq(PowerupRules.swap_target(from, 0.0, [Vector2(900, 0)], 1000.0, 15.0), 0, "more stacks reach farther")
+	check_eq(PowerupRules.swap_target(from, 0.0, [Vector2(300, 100)], 700.0, 15.0), -1, "18 deg off: outside a 15 deg cone")
+	check_eq(PowerupRules.swap_target(from, 0.0, [Vector2(300, 100)], 700.0, 20.0), 0, "inside a 20 deg cone")
+	check_eq(PowerupRules.swap_target(from, 0.0, [Vector2(600, 2), Vector2(300, 1)], 700.0, 15.0), 1, "a near-tie: the nearer one")
+
+func test_switcheroo_grows_with_stacks() -> void:
+	var a := PowerupDefs.get_def(&"switcheroo").ability as SwitcherooAbility
+	check_eq(PowerupRules.per_stack(a.reach, 1), 700.0)
+	check_eq(PowerupRules.per_stack(a.reach, 4), 1600.0)
+	check_eq(PowerupRules.per_stack(a.cone_degrees, 3), 25.0)
+	check_eq(a.daze_from_stacks, 3)
 
 func test_emptied_slot_is_cleared() -> void:
 	var inv := PowerupRules.empty_inventory(3)

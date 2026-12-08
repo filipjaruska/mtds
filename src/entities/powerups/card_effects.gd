@@ -6,20 +6,15 @@ class_name CardEffects
 ## undone when a card ends.
 ##
 ##   riot_shield      every peer shows the shield; the host owns its HP
-##   shoulder_charge  the dashing owner reports a body hit; the host validates,
-##                    damages and knocks the target back
 ##   kill_reload      host side: notify_kill() refills the killer's magazines
 ## Burst Fire, Dual Wield and Piercing Rounds live in WeaponHolder / CombatServer.
-
-## How close (px) a charge target may be when the host checks the hit.
-const CHARGE_RANGE := 110.0
-## Each target can be charged once per dash.
-const CHARGE_REPEAT_MSEC := 400
 
 @onready var player: Node2D = get_parent()
 @onready var powerup_manager: PowerupManager = player.get_node_or_null("PowerupManager")
 @onready var controller: Node2D = player.get_node_or_null("PlayerController")
 
+## Swapped players pass through each other this long.
+const SWAP_GHOST_SECONDS := 0.6
 ## Each decoy has `owner_id`.
 const DECOYS := &"decoy"
 const SENSE_RING_SCENE := preload("res://src/entities/powerups/sense_ring.tscn")
@@ -30,7 +25,6 @@ var _shield: RiotShield = null
 var _sense_ring: SenseRing = null
 var _decoys_made := 0 # host, for unique names
 var _shield_key := -1 # expires_at of the shield's activation
-var _charge_hits := {} # host: target id -> msec of the last charge hit
 
 func _ready() -> void:
 	if powerup_manager:
@@ -52,6 +46,73 @@ func _on_card_played(def_id: StringName, stacks: int) -> void:
 	match def.ability_kind():
 		&"decoy":
 			_host_spawn_decoys(def.ability as DecoyAbility, stacks)
+		&"switcheroo":
+			_host_swap(def, stacks)
+
+# --- Switcheroo ------------------------------------------------------------------
+
+## Living enemies outside calm zones, and every decoy.
+func swap_candidates() -> Array:
+	var out: Array = []
+	var me := player.get_multiplayer_authority()
+	for other in get_tree().get_nodes_in_group("Player"):
+		if other == player or GameManager.are_teammates(me, other.get_multiplayer_authority()):
+			continue
+		var health = other.get_node_or_null("HealthComponent")
+		if health and not health.is_dead and not PeaceZone.covers(other):
+			out.append(other)
+	for decoy in get_tree().get_nodes_in_group(DECOYS):
+		if decoy.is_hittable():
+			out.append(decoy)
+	return out
+
+## Or null. Checked by the owner before playing and again by the host.
+func find_swap_target(def: PowerupDef, stacks: int) -> Node2D:
+	var a := def.ability as SwitcherooAbility
+	var candidates := swap_candidates()
+	var positions := candidates.map(func(c: Node2D) -> Vector2: return c.global_position)
+	var index := PowerupRules.swap_target(player.global_position, controller.global_rotation, positions,
+		PowerupRules.per_stack(a.reach, stacks), PowerupRules.per_stack(a.cone_degrees, stacks))
+	return candidates[index] if index >= 0 else null
+
+func _host_swap(def: PowerupDef, stacks: int) -> void:
+	var target := find_swap_target(def, stacks)
+	if target == null:
+		return
+	var a := def.ability as SwitcherooAbility
+	var from := player.global_position
+	var to := target.global_position
+	controller.teleport.rpc_id(player.get_multiplayer_authority(), to)
+	var dazed := false
+	var target_id := 0
+	if target.is_in_group(DECOYS):
+		target.pop()
+	else:
+		target_id = target.get_multiplayer_authority()
+		var target_controller = target.get_player_controller()
+		target_controller.teleport.rpc_id(target_id, from)
+		if stacks >= a.daze_from_stacks:
+			target_controller.daze.rpc_id(target_id, a.daze_seconds, a.daze_speed)
+			dazed = true
+	_show_swap.rpc(from, to, target_id, dazed)
+
+## Host -> everyone. target_id 0 = a decoy.
+@rpc("any_peer", "call_local", "reliable")
+func _show_swap(from: Vector2, to: Vector2, target_id: int, dazed: bool) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	# Until both positions sync, the two would shove each other apart.
+	var target := player.get_parent().get_node_or_null(str(target_id)) as PhysicsBody2D if target_id > 0 else null
+	if target:
+		player.add_collision_exception_with(target)
+		get_tree().create_timer(SWAP_GHOST_SECONDS).timeout.connect(func() -> void:
+			if is_instance_valid(player) and is_instance_valid(target):
+				player.remove_collision_exception_with(target))
+	for at in [from, to]:
+		ImpactFx.play(player.get_parent(), at, Vector2.UP, BulletFx.Impact.SHIELD)
+		AudioManager.play_at(AudioManager.BANK.swap, at)
+	if dazed:
+		FloatText.pop(player.get_parent(), "Dazed!", from + Vector2(0, -60), UiPalette.WARN, 18)
 
 # --- Decoy -----------------------------------------------------------------------
 
@@ -137,41 +198,6 @@ func _remove_shield() -> void:
 		_shield.name = "RiotShieldOld"
 		_shield.queue_free()
 	_shield = null
-
-# --- Shoulder Charge -------------------------------------------------------------
-
-## Owner: is a charge active? (checked while dashing)
-func can_charge() -> bool:
-	return powerup_manager != null and not PowerupRules.entry_with_ability(powerup_manager.active, &"shoulder_charge").is_empty()
-
-## Owner -> host: "my dash ran into this player".
-@rpc("any_peer", "call_local", "reliable")
-func request_charge_hit(target_id: int) -> void:
-	if not multiplayer.is_server():
-		return
-	var attacker_id := multiplayer.get_remote_sender_id()
-	if attacker_id != player.get_multiplayer_authority():
-		return
-	var entry := PowerupRules.entry_with_ability(powerup_manager.active, &"shoulder_charge")
-	var target := player.get_parent().get_node_or_null(str(target_id)) as Node2D
-	if entry.is_empty() or target == null or target == player or GameManager.are_teammates(attacker_id, target_id):
-		return
-	var target_health: HealthComponent = target.get_health_component()
-	var my_health: HealthComponent = player.get_health_component()
-	if target_health == null or target_health.is_dead or my_health.is_dead:
-		return
-	if PeaceZone.covers(player) or PeaceZone.covers(target):
-		return
-	if target.global_position.distance_to(player.global_position) > CHARGE_RANGE:
-		return
-	var now := Time.get_ticks_msec()
-	if now - int(_charge_hits.get(target_id, -CHARGE_REPEAT_MSEC)) < CHARGE_REPEAT_MSEC:
-		return
-	_charge_hits[target_id] = now
-	var params := PowerupRules.charge_params(PowerupDefs.get_def(entry.def), entry.stacks)
-	var direction := (target.global_position - player.global_position).normalized()
-	target_health.apply_damage(params.damage, 0.0, attacker_id)
-	target.get_player_controller().apply_knockback.rpc_id(target_id, direction * params.knockback)
 
 # --- Kill Reload -----------------------------------------------------------------
 

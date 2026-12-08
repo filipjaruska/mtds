@@ -164,6 +164,19 @@ func _run_host() -> void:
 	await seconds(1.0)
 	check(is_equal_approx(dealt.call(), 50.0), "one beam of 16 pistol rounds: 40 damage, the second refused (dealt %s)" % dealt.call())
 
+	# Switcheroo: the client stands in the host's aim; three cards swap them and daze it.
+	var host_player := _player(1)
+	var client_player := _player(client_id)
+	var swap_def := PowerupDefs.get_def(&"switcheroo")
+	var effects = host_player.get_node("CardEffects")
+	check(await wait_until(func(): return effects.find_swap_target(swap_def, 3) == client_player, 10.0), "the client stands in the host's aim")
+	var host_was: Vector2 = host_player.global_position
+	var client_was: Vector2 = client_player.global_position
+	host_player.get_node("PowerupManager")._sync_activate.rpc(&"switcheroo", 3)
+	check(await wait_until(func(): return host_player.global_position.distance_to(client_was) < 30.0 \
+		and client_player.global_position.distance_to(host_was) < 30.0, 3.0),
+		"host and client swapped places: host %s -> %s (client was %s), client %s -> %s" % [host_was, host_player.global_position, client_was, client_was, client_player.global_position])
+
 	await seconds(6.0) # let the client finish its checks
 	finish()
 
@@ -314,6 +327,14 @@ func _client_cards(me: Node2D, host: Node2D) -> void:
 	await seconds(0.3)
 	combat.request_rail.rpc_id(1, me.global_position, aim, &"pistol", 16)
 	await seconds(1.5)
+
+	# Switcheroo (see _run_host): stand in the host's aim, get swapped and dazed.
+	var host_aim: float = host.get_player_controller().global_rotation
+	var host_spot: Vector2 = host.global_position
+	me.global_position = host_spot + Vector2.RIGHT.rotated(host_aim) * 400.0
+	check(await wait_until(func(): return me.global_position.distance_to(host_spot) < 30.0, 15.0), "client swapped to where the host stood")
+	check(me.get_player_controller().is_dazed(), "three cards: the client is dazed")
+	await seconds(3.0) # stay connected while the host checks the swap
 
 ## Client, events part (see _host_events): walk into the blackjack room, play,
 ## get sent out; then see Tutankhamun wake and drop his staff.

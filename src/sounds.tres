@@ -12,6 +12,7 @@
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/burning.tres" id="snd_9"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/decoy_pop.tres" id="snd_10"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/rail.tres" id="snd_23"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/swap.tres" id="snd_24"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/shield_break.tres" id="snd_11"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/weapon_pickup.tres" id="snd_12"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_13"]
@@ -41,6 +42,7 @@ card_pickup = ExtResource("snd_13")
 card_use = ExtResource("snd_14")
 decoy_pop = ExtResource("snd_10")
 rail = ExtResource("snd_23")
+swap = ExtResource("snd_24")
 event_started = ExtResource("snd_15")
 match_over = ExtResource("snd_16")
 countdown_tick = ExtResource("snd_17")

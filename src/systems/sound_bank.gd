@@ -42,6 +42,8 @@ class_name SoundBank
 @export var decoy_pop: AudioStream
 ## A Railshot beam.
 @export var rail: AudioStream
+## A Switcheroo swap.
+@export var swap: AudioStream
 
 @export_group("Match")
 ## An event starting.
