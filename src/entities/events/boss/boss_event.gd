@@ -51,7 +51,7 @@ const FALLBACK_LAIR_SIZE := Vector2(640, 640)
 @export_group("")
 ## Empty = none.
 @export var drop_weapon: StringName = &"pharaoh_staff"
-@export var drop_cards: Array[StringName] = [&"swift_feet"]
+@export var drop_cards: Array[StringName] = [&"sixth_sense"]
 @export_group("Lines")
 @export var lines_wake: Array[String] = ["Who disturbs my sleep?"]
 @export var lines_free: Array[String] = ["No tomb can hold me!"]

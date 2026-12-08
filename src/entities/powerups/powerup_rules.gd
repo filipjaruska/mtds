@@ -2,11 +2,11 @@ extends RefCounted
 class_name PowerupRules
 ## Pure card logic. Time comes in as `now` (msec).
 ##
-## Active powerup entry: {def: StringName, stacks: int, expires_at: int, uses_left: int}
-##   uses_left is -1 when the powerup has no use limit.
-## Inventory: Array of slots {def: StringName, count: int}; an empty slot has
-## def &"". Matching cards merge into one slot (Shift + slot); using a merged
-## slot plays all of its cards at once as stacks.
+## Active powerup entry: {def: StringName, stacks: int, expires_at: int,
+##   duration_msec: int, uses_left: int}
+##   uses_left -1 = no limit.
+## Inventory: Array of {def, count}; empty slot = def &"". Merged slots play all
+## their cards at once as stacks.
 
 # --- Stacking -----------------------------------------------------------------
 
@@ -21,6 +21,15 @@ static func max_uses(def: PowerupDef, stacks: int) -> int:
 		return -1
 	return def.max_uses + maxi(stacks - 1, 0) * def.uses_per_stack
 
+static func duration_msec(def: PowerupDef, stacks: int) -> int:
+	return int((def.duration + maxi(stacks - 1, 0) * def.duration_per_stack) * 1000.0)
+
+## Index 0 = one stack; past the end the last value holds.
+static func per_stack(values: PackedFloat32Array, stacks: int) -> float:
+	if values.is_empty():
+		return 0.0
+	return values[clampi(stacks, 1, values.size()) - 1]
+
 static func activation_stacks(def: PowerupDef, inventory_count: int) -> int:
 	return clampi(inventory_count, 1, def.max_stack_count)
 
@@ -28,10 +37,12 @@ static func activation_stacks(def: PowerupDef, inventory_count: int) -> int:
 
 static func new_entry(def: PowerupDef, stacks: int, now: int) -> Dictionary:
 	var clamped := clampi(stacks, 1, def.max_stack_count)
+	var length := duration_msec(def, clamped)
 	return {
 		"def": def.id,
 		"stacks": clamped,
-		"expires_at": now + int(def.duration * 1000.0),
+		"expires_at": now + length,
+		"duration_msec": length,
 		"uses_left": max_uses(def, clamped),
 	}
 
@@ -61,8 +72,7 @@ static func expired_ids(active: Array, now: int) -> Array[StringName]:
 			out.append(entry.def)
 	return out
 
-## Spends one use. Returns the updated array; an entry reaching 0 uses is
-## reported by expired_ids().
+## Entries at 0 uses show up in expired_ids().
 static func consume_use(active: Array, def_id: StringName) -> Array:
 	var next: Array = []
 	for entry in active:
@@ -75,10 +85,10 @@ static func consume_use(active: Array, def_id: StringName) -> Array:
 	return next
 
 static func remaining_fraction(entry: Dictionary, now: int) -> float:
-	var def := PowerupDefs.get_def(entry.def)
-	if def == null or def.duration <= 0.0:
+	var length := int(entry.get("duration_msec", 0))
+	if length <= 0:
 		return 0.0
-	return clampf((entry.expires_at - now) / (def.duration * 1000.0), 0.0, 1.0)
+	return clampf((entry.expires_at - now) / float(length), 0.0, 1.0)
 
 ## Sum of every active stat modifier, scaled by stacks.
 static func modifiers(active: Array) -> Dictionary:
@@ -149,6 +159,24 @@ static func last_stand_entry(active: Array) -> Dictionary:
 	if entry.is_empty() or entry.uses_left == 0:
 		return {}
 	return entry
+
+## Sixth Sense: ring radius at each angle. Closer targets make bigger bumps.
+static func sense_radii(angles: PackedFloat32Array, from: Vector2, targets: Array, a: SixthSenseAbility) -> PackedFloat32Array:
+	var bumps: Array[Vector2] = [] # (direction angle, height)
+	for target: Vector2 in targets:
+		var closeness := 1.0 - from.distance_to(target) / maxf(a.sense_range, 1.0)
+		if closeness > 0.0:
+			bumps.append(Vector2((target - from).angle(), a.bulge * closeness))
+	var width := deg_to_rad(maxf(a.bulge_width_degrees, 1.0))
+	var out := PackedFloat32Array()
+	out.resize(angles.size())
+	for i in range(angles.size()):
+		var extra := 0.0
+		for bump in bumps:
+			var off := angle_difference(angles[i], bump.x)
+			extra += bump.y * exp(-(off * off) / (2.0 * width * width))
+		out[i] = a.base_radius + minf(extra, a.bulge * a.max_bulge_factor)
+	return out
 
 # --- Inventory ----------------------------------------------------------------
 

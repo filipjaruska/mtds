@@ -21,7 +21,12 @@ const CHARGE_REPEAT_MSEC := 400
 @onready var powerup_manager: PowerupManager = player.get_node_or_null("PowerupManager")
 @onready var controller: Node2D = player.get_node_or_null("PlayerController")
 
+## Each decoy has `owner_id`.
+const DECOYS := &"decoy"
+const SENSE_RING_SCENE := preload("res://src/entities/powerups/sense_ring.tscn")
+
 var _shield: RiotShield = null
+var _sense_ring: SenseRing = null
 var _shield_key := -1 # expires_at of the activation that made the shield
 var _charge_hits := {} # host: target id -> msec of the last charge hit
 
@@ -31,6 +36,40 @@ func _ready() -> void:
 
 func _on_powerups_changed(active: Array) -> void:
 	_update_shield(active)
+	_update_sense_ring(active)
+
+# --- Sixth Sense -----------------------------------------------------------------
+
+## Living enemy players and enemy decoys.
+static func sensed_positions(viewer: Node2D) -> Array:
+	var out: Array = []
+	var me := viewer.get_multiplayer_authority()
+	for other in viewer.get_tree().get_nodes_in_group("Player"):
+		if other == viewer or GameManager.are_teammates(me, other.get_multiplayer_authority()):
+			continue
+		var health = other.get_node_or_null("HealthComponent")
+		if health and not health.is_dead:
+			out.append(other.global_position)
+	for decoy in viewer.get_tree().get_nodes_in_group(DECOYS):
+		var owner_id: int = decoy.owner_id
+		if owner_id != me and not GameManager.are_teammates(me, owner_id):
+			out.append(decoy.global_position)
+	return out
+
+## Only the card's owner sees the ring.
+func _update_sense_ring(active: Array) -> void:
+	var entry := PowerupRules.entry_with_ability(active, &"sixth_sense")
+	if entry.is_empty() or not player.is_multiplayer_authority():
+		if is_instance_valid(_sense_ring):
+			_sense_ring.queue_free()
+		_sense_ring = null
+		return
+	if is_instance_valid(_sense_ring):
+		return
+	_sense_ring = SENSE_RING_SCENE.instantiate()
+	_sense_ring.player = player
+	_sense_ring.ability = PowerupDefs.get_def(entry.def).ability
+	player.add_child(_sense_ring)
 
 # --- Riot Shield ---------------------------------------------------------------
 

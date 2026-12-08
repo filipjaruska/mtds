@@ -49,6 +49,25 @@ func test_reactivation_adds_stacks_and_refreshes() -> void:
 	check_eq(active[0].stacks, 2)
 	check_eq(active[0].expires_at, 15000, "duration refreshed")
 
+func test_duration_grows_per_stack() -> void:
+	var def := _def(&"x", {"duration": 15.0, "duration_per_stack": 6.0})
+	for stacks in range(1, 5):
+		var entry: Dictionary = PowerupRules.activate([], def, stacks, 0)[0]
+		check_eq(entry.expires_at, [15000, 21000, 27000, 33000][stacks - 1], "%d stacks" % stacks)
+	# Re-activating adds a stack: the bar measures against the new, longer length.
+	var active := PowerupRules.activate([], def, 1, 0)
+	active = PowerupRules.activate(active, def, 1, 10000)
+	check_eq(active[0].expires_at, 31000)
+	check_eq(PowerupRules.remaining_fraction(active[0], 10000), 1.0, "full right after")
+	check_eq(PowerupRules.remaining_fraction(active[0], 20500), 0.5)
+
+func test_per_stack_values_clamp() -> void:
+	var values := PackedFloat32Array([1.0, 2.0, 3.0])
+	check_eq(PowerupRules.per_stack(values, 0), 1.0)
+	check_eq(PowerupRules.per_stack(values, 2), 2.0)
+	check_eq(PowerupRules.per_stack(values, 9), 3.0, "past the end: the last value")
+	check_eq(PowerupRules.per_stack(PackedFloat32Array(), 2), 0.0)
+
 func test_expiry_by_time_and_uses() -> void:
 	var timed := _def(&"timed")
 	var limited := _def(&"limited", {"max_uses": 1})
@@ -110,6 +129,28 @@ func test_shield_grows_with_stacks() -> void:
 	check_eq(one.hp, 150.0)
 	check(two.hp > one.hp, "more HP with 2 stacks")
 	check_eq(two.width, one.width + 16.0, "wider per extra stack")
+
+func test_sixth_sense_lasts_longer_and_walks_faster_with_stacks() -> void:
+	var def := PowerupDefs.get_def(&"sixth_sense")
+	for stacks in range(1, 5):
+		var active := PowerupRules.activate([], def, stacks, 0)
+		check_eq(active[0].expires_at, [15000, 21000, 27000, 33000][stacks - 1])
+		check_eq(PowerupRules.modifiers(active).move_speed_mult, [0.1, 0.15, 0.2, 0.25][stacks - 1], "%d stacks" % stacks)
+
+func test_sense_ring_bulges_towards_enemies() -> void:
+	var a := SixthSenseAbility.new() # radius 48, bulge 70, range 1600
+	var angles := PackedFloat32Array()
+	for i in range(8):
+		angles.append(TAU * i / 8) # 0 = right, 2 = down, 4 = left
+	var flat := PowerupRules.sense_radii(angles, Vector2.ZERO, [], a)
+	check_eq(flat[0], 48.0, "nobody near: a circle")
+	check_eq(PowerupRules.sense_radii(angles, Vector2.ZERO, [Vector2(5000, 0)], a)[0], 48.0, "out of range: no bump")
+	var near := PowerupRules.sense_radii(angles, Vector2.ZERO, [Vector2(400, 0)], a)
+	var far := PowerupRules.sense_radii(angles, Vector2.ZERO, [Vector2(1200, 0)], a)
+	check(near[0] > far[0] and far[0] > 48.0, "bigger the closer")
+	check(near[0] > near[2] and near[4] < 48.5, "points at the enemy only")
+	var crowd := PowerupRules.sense_radii(angles, Vector2.ZERO, [Vector2(1, 0), Vector2(1, 0), Vector2(1, 0)], a)
+	check(crowd[0] <= 48.0 + 70.0 * 1.6 + 0.01, "a crowd's bump is capped")
 
 func test_pierce_counts_stacks() -> void:
 	var def := PowerupDefs.get_def(&"damage_boost")

@@ -19,6 +19,8 @@ class_name PowerupDef
 @export_group("Timing")
 ## How long the card stays active once played.
 @export_range(0.5, 120.0, 0.5, "suffix:s") var duration: float = 30.0
+## Extra seconds for every stack after the first.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var duration_per_stack: float = 0.0
 ## 0 = unlimited uses while active.
 @export var max_uses: int = 0
 ## Extra uses for every stack after the first.
@@ -46,7 +48,6 @@ func get_display_name() -> String:
 func get_type_description() -> String:
 	return description
 
-## The stat bonuses by name, e.g. {"damage_resist": 0.15}.
 func modifier_values() -> Dictionary:
 	return modifiers.to_dict() if modifiers else {}
 

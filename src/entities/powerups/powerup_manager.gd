@@ -10,6 +10,8 @@ const MAX_INVENTORY_SLOTS = 4
 signal inventory_updated(inventory: Array)
 ## Every peer.
 signal active_changed(active: Array)
+## Every peer. `stacks` doesn't include stacks already active.
+signal card_played(def_id: StringName, stacks: int)
 
 ## Owner only: Array of {def: StringName, count: int}.
 var inventory: Array = PowerupRules.empty_inventory(MAX_INVENTORY_SLOTS)
@@ -111,7 +113,7 @@ func expire_ability(ability: StringName) -> void:
 	if not entry.is_empty():
 		expire(entry.def)
 
-## Spends a Burst use. Returns {spread_degrees, shots_per_second} or {}.
+## Returns {spread_degrees, shots_per_second} or {}.
 func try_consume_burst() -> Dictionary:
 	var entry := PowerupRules.entry_with_ability(active, &"burst")
 	if entry.is_empty() or entry.uses_left == 0:
@@ -252,6 +254,7 @@ func _sync_activate(def_id: StringName, stacks: int) -> void:
 		return
 	active = PowerupRules.activate(active, def, stacks, Time.get_ticks_msec())
 	active_changed.emit(active)
+	card_played.emit(def_id, stacks)
 
 @rpc("authority", "call_local", "reliable")
 func _sync_expired(def_id: StringName) -> void:

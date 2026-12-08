@@ -16,7 +16,7 @@
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/faster_dash.tres" id="14_rq6xg"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/health_boost.tres" id="15_bqqoq"]
 [ext_resource type="Script" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
-[ext_resource type="Resource" path="res://src/entities/powerups/defs/swift_feet.tres" id="swift_feet"]
+[ext_resource type="Resource" path="res://src/entities/powerups/defs/sixth_sense.tres" id="sixth_sense"]
 [ext_resource type="Resource" path="res://src/entities/events/shady_fella/shady_fella_spec.tres" id="shady_spec"]
 
 [node name="Tutorial" type="Node2D" unique_id=668816745]
@@ -247,14 +247,14 @@ use_spawn_area = false
 
 [node name="Shuffle_3" parent="CardDrops" instance=ExtResource("11_vsbs7")]
 position = Vector2(8096, 544)
-powerup_def = ExtResource("swift_feet")
+powerup_def = ExtResource("sixth_sense")
 spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
 
 [node name="Shuffle_4" parent="CardDrops" instance=ExtResource("11_vsbs7")]
 position = Vector2(8224, 544)
-powerup_def = ExtResource("swift_feet")
+powerup_def = ExtResource("sixth_sense")
 spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
