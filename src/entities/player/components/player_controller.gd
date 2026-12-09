@@ -76,7 +76,7 @@ func _setup_multiplayer_authority():
 		FogOfWar.attach(player_root)
 
 func _process(delta):
-	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id() and not health.is_dead:
+	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id() and health.in_play():
 		_update_fire_slow()
 		_check_state_transitions()
 		_process_current_state(delta)

@@ -97,6 +97,9 @@ func use_powerup_at_slot(slot_index: int) -> void:
 	var def := PowerupDefs.get_def(slot.def)
 	if def == null:
 		return
+	var health := player_node.get_node_or_null("HealthComponent") as HealthComponent
+	if health and not health.in_play():
+		return
 	var stacks := PowerupRules.activation_stacks(def, slot.count)
 	if not _has_target(def, stacks):
 		FloatText.pop(player_node, "No target", player_node.global_position + Vector2(0, -60), UiPalette.WARN, 18)

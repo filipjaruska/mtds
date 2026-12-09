@@ -193,7 +193,7 @@ func _find_target() -> int:
 	var candidates: Array = []
 	for player in get_tree().get_nodes_in_group("Player"):
 		var health = player.get_node_or_null("HealthComponent")
-		if health == null or health.is_dead or PeaceZone.covers(player):
+		if health == null or not health.in_play() or PeaceZone.covers(player):
 			continue
 		if only_intruders and state == State.BOUND and not held_area.has_point(player.global_position):
 			continue

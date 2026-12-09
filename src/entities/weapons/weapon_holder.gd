@@ -40,7 +40,7 @@ func _initialize() -> void:
 # --- Owner loop -------------------------------------------------------------
 
 func _process(_delta: float) -> void:
-	if not is_multiplayer_authority() or (health and health.is_dead):
+	if not is_multiplayer_authority() or (health and not health.in_play()):
 		return
 	var now := Time.get_ticks_msec()
 	_handle_inventory_input(now)
@@ -189,7 +189,7 @@ func _try_start_burst(now: int) -> bool:
 	for hand in ready_hands:
 		var result := WeaponRules.start_burst(LoadoutRules.hand_state(loadout, hand), now, burst.spread_degrees, burst.shots_per_second)
 		loadout = LoadoutRules.with_hand_state(loadout, hand, result.state)
-	_tick_hands(now) # fire the first burst shot this frame
+	_tick_hands(now) # first burst shot this frame
 	return true
 
 func _apply_result(hand: StringName, result: Dictionary, stats: Dictionary) -> void:
@@ -354,8 +354,7 @@ func _reset_view_transform(view: WeaponView) -> void:
 	view.scale = Vector2.ONE
 	view.z_index = 0
 
-## Stacks both guns vertically. Some art is offset inside its scene (the shotgun
-## sprite sits at (40, -10)); compensate so the pair stays centered.
+## Stacks both guns, compensating for art offset inside their scenes.
 func _apply_dual_offsets() -> void:
 	var half_spacing := DUAL_WIELD_VERTICAL_SPACING * 0.5
 	var primary_view := _view_for(&"primary")

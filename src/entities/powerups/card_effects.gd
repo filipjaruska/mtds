@@ -37,7 +37,7 @@ func _on_card_played(def_id: StringName, stacks: int) -> void:
 	if def == null or not multiplayer.is_server():
 		return
 	var health: HealthComponent = player.get_health_component()
-	if health == null or health.is_dead:
+	if health == null or not health.in_play():
 		return
 	match def.ability_kind():
 		&"decoy":
@@ -55,7 +55,7 @@ func swap_candidates() -> Array:
 		if other == player or GameManager.are_teammates(me, other.get_multiplayer_authority()):
 			continue
 		var health = other.get_node_or_null("HealthComponent")
-		if health and not health.is_dead and not PeaceZone.covers(other):
+		if health and health.in_play() and not PeaceZone.covers(other):
 			out.append(other)
 	for decoy in get_tree().get_nodes_in_group(DECOYS):
 		if decoy.is_hittable():
@@ -144,7 +144,7 @@ static func sensed_positions(viewer: Node2D) -> Array:
 		if other == viewer or GameManager.are_teammates(me, other.get_multiplayer_authority()):
 			continue
 		var health = other.get_node_or_null("HealthComponent")
-		if health and not health.is_dead:
+		if health and health.in_play():
 			out.append(other.global_position)
 	for decoy in viewer.get_tree().get_nodes_in_group(DECOYS):
 		var owner_id: int = decoy.owner_id

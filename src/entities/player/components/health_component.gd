@@ -19,6 +19,9 @@ var regen_tick_interval: float = RULES.regen_tick_seconds
 var max_health: float
 var current_health: float
 var is_dead: bool = false
+## Every peer: temporarily out of the match (maid fight). See pocket().
+var pocketed: bool = false
+var _pocket_layers := {}
 
 var max_health_bonus: float = 0.0
 
@@ -68,10 +71,14 @@ func _recompute_max_health() -> void:
 	else:
 		_broadcast_health_change()
 
+## Alive and not pocketed.
+func in_play() -> bool:
+	return not is_dead and not pocketed
+
 # --- Host only ----------------------------------------------------------------
 
 func apply_damage(amount: float, penetration: float, attacker_id: int) -> void:
-	if not _is_host() or is_dead:
+	if not _is_host() or not in_play():
 		return
 	if PeaceZone.covers(get_parent()):
 		return # calm zone
@@ -90,7 +97,7 @@ func apply_damage(amount: float, penetration: float, attacker_id: int) -> void:
 
 ## Host: a new burn replaces the old one.
 func apply_burn(damage_per_second: float, seconds: float, attacker_id: int) -> void:
-	if not _is_host() or is_dead or damage_per_second <= 0.0 or seconds <= 0.0:
+	if not _is_host() or not in_play() or damage_per_second <= 0.0 or seconds <= 0.0:
 		return
 	if PeaceZone.covers(get_parent()):
 		return
@@ -213,6 +220,31 @@ func _on_respawned(spawn_position: Vector2, hp: float, max_hp: float) -> void:
 	player.visible = true
 	_broadcast_health_change()
 	EventManager.player_respawned.emit(player)
+
+## Host -> everyone: hides the player and disables its collisions.
+@rpc("any_peer", "call_local", "reliable")
+func pocket(on: bool) -> void:
+	if not _from_host() or pocketed == on:
+		return
+	pocketed = on
+	var player := get_parent() as CharacterBody2D
+	if on:
+		if _is_host() and _burn_until > 0:
+			_stop_burning()
+		_pocket_layers.clear()
+		for node: CollisionObject2D in [player, get_node_or_null("PlayerHitbox"),
+				player.get_node_or_null("PlayerController/RiotShield")]:
+			if node:
+				_pocket_layers[node] = node.collision_layer
+				node.collision_layer = 0
+		player.velocity = Vector2.ZERO
+		player.visible = false
+	else:
+		for node in _pocket_layers:
+			if is_instance_valid(node):
+				node.collision_layer = _pocket_layers[node]
+		_pocket_layers.clear()
+		player.visible = not is_dead
 
 ## 0 puts them out.
 @rpc("any_peer", "call_local", "reliable")

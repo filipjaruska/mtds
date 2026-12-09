@@ -104,7 +104,7 @@ func _resolve(item: Dictionary) -> void:
 	var holder: WeaponHolder = shooter.get_weapon_holder()
 	var health: HealthComponent = shooter.get_health_component()
 	var def := WeaponDefs.get_def(item.def)
-	if holder == null or health == null or health.is_dead or def == null:
+	if holder == null or health == null or not health.in_play() or def == null:
 		return
 	if PeaceZone.covers(shooter):
 		return # no fighting here (the owner's game stops the trigger too)
@@ -166,7 +166,7 @@ func _resolve_rail(item: Dictionary) -> void:
 	var health: HealthComponent = shooter.get_health_component()
 	var weapon := WeaponDefs.get_def(item.def)
 	var entry: Dictionary = item.entry
-	if holder == null or health == null or health.is_dead or weapon == null or weapon.melee:
+	if holder == null or health == null or not health.in_play() or weapon == null or weapon.melee:
 		return
 	if PeaceZone.covers(shooter) or not holder.has_weapon(weapon.id):
 		return
@@ -289,7 +289,7 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 func npc_swing(attacker: Node2D, target: Node2D, def_id: StringName) -> void:
 	var def := WeaponDefs.get_def(def_id)
 	var health = target.get_node_or_null("HealthComponent") if target else null
-	if not multiplayer.is_server() or def == null or health == null or health.is_dead:
+	if not multiplayer.is_server() or def == null or health == null or not health.in_play():
 		return
 	var origin := attacker.global_position
 	if origin.distance_to(target.global_position) > def.max_range:
@@ -350,7 +350,7 @@ func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: 
 	for player in get_tree().get_nodes_in_group("Player"):
 		var id: int = player.get_multiplayer_authority()
 		var health = player.get_node_or_null("HealthComponent")
-		if player == shooter or health == null or health.is_dead or GameManager.are_teammates(shooter_id, id):
+		if player == shooter or health == null or not health.in_play() or GameManager.are_teammates(shooter_id, id):
 			continue
 		candidates.append({"id": id, "position": player.global_position, "health": health})
 	# Practice targets and NPCs can be cut too (ids below zero never clash with peers).
