@@ -84,6 +84,7 @@ func _run() -> void:
 	await _powerups(map, player, holder)
 	await _event_blocks(map, player, holder)
 	await _shady_fella(map, player)
+	await _maid(map, player)
 	map.free()
 	await frames(2)
 	await _blackjack(game_manager)
@@ -276,6 +277,95 @@ func _shady_fella(map: Node, player: Node2D) -> void:
 	check(dropped_after == dropped_before + 1, "one of his cards dropped")
 	check(await wait_freed(event, 6.0), "and he is gone")
 	check(director.active.is_empty(), "no event running")
+
+## The maid: win, lose, and shooting her.
+func _maid(map: Node, player: Node2D) -> void:
+	var pm = player.get_node("PowerupManager")
+	var health = player.get_node("HealthComponent")
+	var holder = player.get_node("PlayerController/WeaponHolder")
+	var director = map.get_node("Events")
+	pm.take_all_cards.rpc_id(1)
+	pm.grant_card.rpc_id(1, &"railshot")
+	await frames(2)
+
+	# Win: step in, click fast.
+	var event = await _start_maid(director)
+	if event == null:
+		return
+	check(event.spec.display_name == "Maid", "she is Shady Fella's alternative: %s" % event.spec.display_name)
+	check(event.is_hittable(), "she can be shot while she waits")
+	player.global_position = event.portal.global_position
+	check(await wait_until(func(): return event.state == MaidRules.State.FIGHT, 2.0), "stepping into the portal starts the fight")
+	check(health.pocketed and not player.visible, "the fighter vanishes from the match")
+	check(not event.is_hittable(), "she is in there too")
+	check(event.get_node_or_null("PocketOverlay") != null, "the pocket dimension shows on the fighter's screen")
+	var hp: float = health.current_health
+	health.apply_damage(40.0, 0.0, 0)
+	check(health.current_health == hp, "nobody hurts a pocketed player")
+	var ammo: int = LoadoutRules.active(holder.loadout).ammo
+	Input.action_press("shoot")
+	await frames(4)
+	Input.action_release("shoot")
+	check(LoadoutRules.active(holder.loadout).ammo == ammo, "and they can't shoot from there")
+	await _mash(event, 6.0)
+	check(event.state == MaidRules.State.LEAVING, "the fight is over")
+	check(_card_count(pm) == 3, "won: two more cards, hand %s" % [pm.inventory])
+	check(await wait_until(func(): return not health.pocketed and player.visible, 2.0), "back in the match")
+	check(player.global_position.distance_to(event.portal.global_position) < 200.0, "thrown out next to the portal")
+	check(await wait_freed(event, 6.0), "and she leaves")
+
+	# Lose: step in, don't click.
+	event = await _start_maid(director)
+	if event == null:
+		return
+	player.global_position = event.portal.global_position
+	check(await wait_until(func(): return event.state == MaidRules.State.FIGHT, 2.0), "in again")
+	check(await wait_until(func(): return event.state != MaidRules.State.FIGHT, 6.0), "no clicks: she wins")
+	check(_card_count(pm) == 0, "lost: every card is gone, hand %s" % [pm.inventory])
+	check(await wait_until(func(): return not health.pocketed and player.visible, 2.0), "back in the match")
+	check(map.spawn_points().any(func(spawn): return spawn.global_position.distance_to(player.global_position) < 5.0),
+		"sent to a spawn point")
+	check(await wait_freed(event, 6.0), "and she leaves")
+
+	# Shoot her: she runs and the portal closes.
+	event = await _start_maid(director)
+	if event == null:
+		return
+	var away: Vector2 = (event.body.global_position - event.portal.global_position).normalized()
+	player.global_position = event.body.global_position + away * 220.0
+	await frames(2)
+	var aim: float = (event.body.global_position - player.global_position).angle()
+	map.get_node("Combat").fire(player, player.global_position, PackedFloat32Array([aim]), &"pistol", 600.0)
+	check(await wait_until(func(): return event.state == MaidRules.State.FLEEING, 2.0), "shot: she runs")
+	check(not health.pocketed, "nobody was pulled in")
+	check(await wait_freed(event, 6.0), "and she is gone")
+	check(director.active.is_empty(), "no event running")
+
+## Starts the maid (Shady Fella's alternative, spec 0) and returns her event.
+func _start_maid(director) -> Node:
+	var before: int = director.active.size()
+	director.start_now(0, true)
+	await frames(3)
+	var event = director.active.back() if director.active.size() > before else null
+	check(event != null and "fighter" in event, "the maid appeared")
+	return event
+
+## Clicks (interact) as fast as the frames go, while the fight lasts.
+func _mash(event, timeout_sec: float) -> void:
+	var deadline := Time.get_ticks_msec() + int(timeout_sec * 1000.0)
+	while event.state == MaidRules.State.FIGHT and Time.get_ticks_msec() < deadline:
+		for pressed in [true, false]:
+			var click := InputEventAction.new()
+			click.action = &"interact"
+			click.pressed = pressed
+			Input.parse_input_event(click)
+			await process_frame
+
+func _card_count(pm) -> int:
+	var count := 0
+	for slot in pm.inventory:
+		count += int(slot.count)
+	return count
 
 ## Blackjack room: lock-in, deal, payout, send out, stays open.
 func _blackjack(game_manager) -> void:

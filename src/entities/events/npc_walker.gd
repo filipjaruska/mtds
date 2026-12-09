@@ -27,6 +27,26 @@ func _init(npc_body: CharacterBody2D, on_map: GameMap, random: RandomNumberGener
 	map = on_map
 	rng = random
 
+## The spot farthest from players, out of a few random ones.
+static func spot_away_from_players(on_map: GameMap, random: RandomNumberGenerator) -> Vector2:
+	var fallback := _fallback_spot(on_map)
+	var best := fallback
+	var best_gap := -1.0
+	for attempt in range(8):
+		var spot := on_map.random_walkable_point(random, fallback)
+		var gap := INF
+		for player in on_map.get_tree().get_nodes_in_group("Player"):
+			gap = minf(gap, spot.distance_to(player.global_position))
+		if gap > best_gap:
+			best_gap = gap
+			best = spot
+	return best
+
+## No walk grid: next to the first spawn point.
+static func _fallback_spot(on_map: GameMap) -> Vector2:
+	var spawns := on_map.spawn_points()
+	return (on_map._map_point(spawns[0]) + Vector2(200, 0)) if not spawns.is_empty() else Vector2.ZERO
+
 func stop() -> void:
 	_path = PackedVector2Array()
 	body.velocity = Vector2.ZERO

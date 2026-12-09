@@ -177,6 +177,23 @@ func _run_host() -> void:
 		and client_player.global_position.distance_to(host_was) < 30.0, 3.0),
 		"host and client swapped places: host %s -> %s (client was %s), client %s -> %s" % [host_was, host_player.global_position, client_was, client_was, client_player.global_position])
 
+	# The maid: the client steps into her portal and clicks her off (see _client_maid).
+	await seconds(3.5) # the client finishes its Switcheroo checks
+	var hand_before: int = client_pm.hand_ids.size()
+	director.start_now(0, true)
+	check(await wait_until(func(): return director.has_node("Event_2"), 2.0), "the maid started on the host")
+	var maid = director.get_node_or_null("Event_2")
+	if maid:
+		var pocket_health = client_player.get_health_component()
+		check(await wait_until(func(): return maid.state == MaidRules.State.FIGHT and maid.fighter == client_id, 15.0), "the client stepped into her portal")
+		check(pocket_health.pocketed and not client_player.visible, "the host sees the client vanish")
+		check(await wait_until(func(): return maid.state != MaidRules.State.FIGHT, 10.0), "the fight ended")
+		# A card the client walks over may come on top of the two.
+		check(await wait_until(func(): return client_pm.hand_ids.size() >= hand_before + 2, 4.0),
+			"the client won two cards: %d -> %s" % [hand_before, client_pm.hand_ids])
+		check(await wait_until(func(): return not pocket_health.pocketed and client_player.visible, 3.0), "the host sees the client back")
+		check(await wait_freed(maid, 6.0), "she left")
+
 	await seconds(6.0) # let the client finish its checks
 	finish()
 
@@ -335,6 +352,45 @@ func _client_cards(me: Node2D, host: Node2D) -> void:
 	check(await wait_until(func(): return me.global_position.distance_to(host_spot) < 30.0, 15.0), "client swapped to where the host stood")
 	check(me.get_player_controller().is_dazed(), "three cards: the client is dazed")
 	await seconds(3.0) # stay connected while the host checks the swap
+	await _client_maid(me)
+
+## Client: the maid (see _run_host): step into her portal, click as fast as the
+## frames go, win.
+func _client_maid(me: Node2D) -> void:
+	var director = _map().get_node("Events")
+	check(await wait_until(func(): return director.has_node("Event_2"), 15.0), "client sees the maid")
+	var maid = director.get_node_or_null("Event_2")
+	if maid == null:
+		return
+	check(await wait_until(func(): return maid.portal.position != Vector2.ZERO, 3.0), "her portal reached the client")
+	var hand = me.get_node("PowerupManager")
+	var cards_before := _card_count(hand)
+	me.global_position = maid.portal.global_position
+	check(await wait_until(func(): return maid.has_node("PocketOverlay"), 5.0), "the pocket dimension opened on the client")
+	var overlay = maid.get_node_or_null("PocketOverlay")
+	var health = me.get_health_component()
+	check(health.pocketed and not me.visible, "the client is pocketed")
+	var deadline := Time.get_ticks_msec() + 8000
+	while maid.state == MaidRules.State.FIGHT and Time.get_ticks_msec() < deadline:
+		for pressed in [true, false]:
+			var click := InputEventAction.new()
+			click.action = &"interact"
+			click.pressed = pressed
+			Input.parse_input_event(click)
+			await process_frame
+	# A card lying where the client lands may come on top of the two.
+	check(await wait_until(func(): return _card_count(hand) >= cards_before + 2, 3.0),
+		"the client won two cards: %d -> %d" % [cards_before, _card_count(hand)])
+	check(await wait_until(func(): return not health.pocketed and me.visible, 3.0), "the client is back in the match")
+	if overlay:
+		check(await wait_freed(overlay, 3.0), "the pocket dimension closed")
+	await seconds(4.0) # stay connected while the host checks
+
+func _card_count(hand) -> int:
+	var count := 0
+	for slot in hand.inventory:
+		count += int(slot.count)
+	return count
 
 ## Client, events part (see _host_events): walk into the blackjack room, play,
 ## get sent out; then see Tutankhamun wake and drop his staff.

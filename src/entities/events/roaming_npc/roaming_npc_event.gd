@@ -8,7 +8,8 @@ class_name RoamingNpcEvent
 ##   - Shoot him: one of his cards drops where he stands and he runs off.
 ##   - He leaves when his cards are gone or after a while.
 ## A new one is a new scene (look, name, lines, numbers) with this script; see
-## shady_fella/shady_fella.tscn. The scene needs: Body (NpcBody) with Look,
+## shady_fella/shady_fella.tscn. (The maid, who sometimes comes in his turn, is
+## an event of her own: MaidEvent.) The scene needs: Body (NpcBody) with Look,
 ## Name, Prompt and Reach (Area2D), and a MultiplayerSynchronizer on Body:position.
 ## The host runs him (RoamingNpcRules decide); everything but his position is
 ## synced by the RPCs below.
@@ -82,7 +83,7 @@ func _ready() -> void:
 # --- Host: running him -------------------------------------------------------------
 
 func begin() -> void:
-	var start := _spot_away_from_players()
+	var start := NpcWalker.spot_away_from_players(map, rng)
 	var cards := RoamingNpcRules.roll_offer(PowerupDefs.ids(), offer_size, rng)
 	_leave_at = Time.get_ticks_msec() + int(stay_seconds * 1000.0)
 	_appear.rpc(start, cards, lines_hello[rng.randi_range(0, lines_hello.size() - 1)])
@@ -90,26 +91,6 @@ func begin() -> void:
 ## Host only.
 func is_hittable() -> bool:
 	return state == State.ROAMING or state == State.BUSY
-
-## He turns up out of the way: of a few random spots, the one farthest from
-## the nearest player.
-func _spot_away_from_players() -> Vector2:
-	var best := _fallback_spot()
-	var best_gap := -1.0
-	for attempt in range(8):
-		var spot := map.random_walkable_point(rng, _fallback_spot())
-		var gap := INF
-		for player in get_tree().get_nodes_in_group("Player"):
-			gap = minf(gap, spot.distance_to(player.global_position))
-		if gap > best_gap:
-			best_gap = gap
-			best = spot
-	return best
-
-## Maps without a walk grid (test arenas): next to the first spawn point.
-func _fallback_spot() -> Vector2:
-	var spawns := map.spawn_points()
-	return (map._map_point(spawns[0]) + Vector2(200, 0)) if not spawns.is_empty() else Vector2.ZERO
 
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server() or map == null:
