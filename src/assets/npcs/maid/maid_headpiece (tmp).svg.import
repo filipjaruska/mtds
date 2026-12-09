@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dn3stmjw2yban"
-path="res://.godot/imported/maid_headpiece (tmp).svg-07b6860a23a99f006d3907a5f0bc37a3.ctex"
+path="res://.godot/imported/maid_headpiece (tmp).svg-1e8a973b6d7fc24fe0d0668acab5f87d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://src/assets/npcs/pachinko/maid_headpiece (tmp).svg"
-dest_files=["res://.godot/imported/maid_headpiece (tmp).svg-07b6860a23a99f006d3907a5f0bc37a3.ctex"]
+source_file="res://src/assets/npcs/maid/maid_headpiece (tmp).svg"
+dest_files=["res://.godot/imported/maid_headpiece (tmp).svg-1e8a973b6d7fc24fe0d0668acab5f87d.ctex"]
 
 [params]
 

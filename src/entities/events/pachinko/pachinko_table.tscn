@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://src/entities/events/room_game/room_game_table.gd" id="1_table"]
 [ext_resource type="Texture2D" path="res://src/assets/npcs/pachinko/machine (tmp).svg" id="2_machine"]
-[ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/npcs/pachinko/maid_headpiece (tmp).svg" id="4_headpiece"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_machine"]
 size = Vector2(84, 110)
@@ -49,27 +47,6 @@ texture = ExtResource("2_machine")
 [node name="Shape4" type="CollisionShape2D" parent="Body"]
 position = Vector2(192, -50)
 shape = SubResource("RectangleShape2D_machine")
-
-[node name="Host" type="Node2D" parent="."]
-position = Vector2(0, 190)
-
-[node name="Dress" type="Sprite2D" parent="Host"]
-modulate = Color(0.14, 0.14, 0.2, 1)
-scale = Vector2(0.42, 0.42)
-texture = ExtResource("3_icon")
-
-[node name="Apron" type="Sprite2D" parent="Host"]
-modulate = Color(2.6, 2.6, 2.6, 1)
-rotation = 0.785398
-scale = Vector2(0.24, 0.24)
-texture = ExtResource("3_icon")
-
-[node name="Headpiece" type="Sprite2D" parent="Host"]
-position = Vector2(0, -20)
-texture = ExtResource("4_headpiece")
-
-[node name="HostSpot" type="Marker2D" parent="."]
-position = Vector2(0, 150)
 
 [node name="Seats" type="Node2D" parent="."]
 

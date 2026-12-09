@@ -1,13 +1,8 @@
 extends RoomGameEvent
 class_name PachinkoEvent
-## The pachinko parlor (a room game, see RoomGameEvent), played differently
-## from blackjack: nobody is locked in. While the parlor is open there are a
-## few machines (the table's seats); walk up to a free one and press interact
-## to play it, first come first served. A play is one ball dropping through
-## the pins (PachinkoRules); in the middle pocket it wins a random card. Each
-## player has three tries. Nobody loses cards. When the time is up the machines
-## switch off (balls already dropping land first), everyone in the parlor is
-## sent back out to spawn points and the room stays open, its card area on.
+## Pachinko parlor room game. Nobody is locked in: walk up to a free machine
+## and interact. Each player gets a few balls; the middle pocket wins a card.
+## Nobody loses cards. No host NPC.
 
 @export_group("Pachinko")
 ## Balls per player.
@@ -18,8 +13,6 @@ class_name PachinkoEvent
 @export_range(0.3, 5.0, 0.1, "suffix:s") var ball_seconds: float = 1.4
 ## How close to a machine a player must stand to play it.
 @export_range(30.0, 200.0, 5.0, "suffix:px") var reach: float = 90.0
-@export var line_win: String = "Lucky~!"
-@export var line_close: String = "Thank you for playing, master!"
 @export_group("Sounds")
 @export var launch_sound: AudioStream
 ## One per row, the last one repeats.
@@ -61,7 +54,6 @@ func _ready() -> void:
 func _open_time_up() -> void:
 	# Let dropping balls land, then send everyone out.
 	if _sessions.is_empty():
-		_say_all.rpc(line_close)
 		_inside = players_inside()
 		_send_out()
 
@@ -94,7 +86,6 @@ func _pay_out() -> void:
 			var player := _player(session.peer)
 			if ball.win and player:
 				player.get_node("PowerupManager").grant_card.rpc_id(session.peer, PowerupDefs.random_id())
-				_say_all.rpc(line_win)
 		if landed >= session.balls.size() and now - session.started >= int((session.balls.size() + 0.6) * ball_seconds * 1000.0):
 			_sessions.erase(seat)
 			_free_machine.rpc(seat)

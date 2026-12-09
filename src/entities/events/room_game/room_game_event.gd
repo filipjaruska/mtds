@@ -84,11 +84,12 @@ func _ready() -> void:
 		_zone.add_child(shape)
 		add_child(_zone)
 		_zone.global_position = area.get_center()
-		_bubble = ChatBubbleView.create(14, 220.0, ChatBubbleView.Align.CENTER, true)
-		var anchor := Node2D.new()
-		anchor.position = Vector2(0, -40)
-		table.host().add_child(anchor)
-		anchor.add_child(_bubble)
+		if table.host():
+			_bubble = ChatBubbleView.create(14, 220.0, ChatBubbleView.Align.CENTER, true)
+			var anchor := Node2D.new()
+			anchor.position = Vector2(0, -40)
+			table.host().add_child(anchor)
+			anchor.add_child(_bubble)
 	super._ready()
 
 func _find_room() -> MapRoom:

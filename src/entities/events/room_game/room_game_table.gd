@@ -1,15 +1,9 @@
 @tool
 extends Node2D
 class_name RoomGameTable
-## The table of a room game (the blackjack table...) and the NPC who runs it.
-## Put it in the game's room: a semi-permanent MapRoom whose gate the event
-## opens (RoomGameEvent.gate). The event seats the players at the Seats
-## markers, lays each player's things (cards...) at the seat's Spot marker and
-## the host's at HostSpot, and talks through the Host. When the game is over
-## the table is taken away and the room stays open as a normal room.
-##
-## Needs: Seats (a Marker2D per seat, each with a Spot child), Host (the NPC's
-## look) and HostSpot.
+## A room game's table. Goes in the game's gated room; removed after the game.
+## Needs Seats (a Marker2D per seat, each with a Spot child). Optional: Host
+## (the dealer NPC) and HostSpot.
 
 func seats() -> Array[Node2D]:
 	var out: Array[Node2D] = []
@@ -24,17 +18,19 @@ func seat_spot(index: int) -> Vector2:
 	return spot.global_position if spot else seat.global_position.lerp(global_position, 0.5)
 
 func host_spot() -> Vector2:
-	return ($HostSpot as Node2D).global_position
+	var spot := get_node_or_null("HostSpot") as Node2D
+	return spot.global_position if spot else global_position
 
+## Or null.
 func host() -> Node2D:
-	return $Host
+	return get_node_or_null("Host") as Node2D
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if not has_node("Seats") or get_node("Seats").get_child_count() == 0:
 		warnings.append("Needs a Seats node with a Marker2D per seat (each with a Spot child).")
-	if not has_node("HostSpot") or not has_node("Host"):
-		warnings.append("Needs the Host and HostSpot nodes.")
+	if has_node("Host") != has_node("HostSpot"):
+		warnings.append("A host needs both the Host and HostSpot nodes.")
 	var room := get_parent()
 	while room and not room is MapRoom:
 		room = room.get_parent()
