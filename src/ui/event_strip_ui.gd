@@ -38,7 +38,7 @@ func _process(_delta: float) -> void:
 	for event in running:
 		_show_running(_rows[used], event)
 		used += 1
-	var coming := director.next_index >= 0 and director.next_index < director.specs.size() \
+	var coming := director.next_spec() != null \
 		and (director.next_at_msec - Time.get_ticks_msec()) / 1000.0 <= RULES.event_announce_seconds
 	if coming:
 		_show_next(_rows[used], director)
@@ -62,7 +62,7 @@ func _show_running(row: Dictionary, event: GameEvent) -> void:
 	row.bar.anchor_right = fraction
 
 func _show_next(row: Dictionary, director: EventDirector) -> void:
-	_fill(row, director.specs[director.next_index], false)
+	_fill(row, director.next_spec(), false)
 	row.event = null
 	var wait := maxf((director.next_at_msec - Time.get_ticks_msec()) / 1000.0, 0.0)
 	row.status.text = "in " + _clock(wait)

@@ -44,3 +44,22 @@ func test_stays_inside_the_match() -> void:
 	var rng := RandomNumberGenerator.new()
 	for at in EventSchedule.big_starts(2, [0.0, 1.0], 60.0, 30.0, rng):
 		check(at >= 0.0 and at <= 60.0, "inside the match: %s" % at)
+
+func test_alternative_comes_by_its_chance() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var main := EventSpec.new()
+	check(not EventSchedule.pick_alternative(main, rng), "no alternative: always the event itself")
+	main.alternative = EventSpec.new()
+	main.alternative_chance = 1.0
+	check(not EventSchedule.pick_alternative(main, rng), "an alternative without a scene never comes")
+	main.alternative.scene = PackedScene.new()
+	check(EventSchedule.pick_alternative(main, rng), "chance 1: always the alternative")
+	main.alternative_chance = 0.0
+	check(not EventSchedule.pick_alternative(main, rng), "chance 0: never")
+	main.alternative_chance = 0.5
+	var alt := 0
+	for i in range(400):
+		if EventSchedule.pick_alternative(main, rng):
+			alt += 1
+	check(alt > 150 and alt < 250, "half and half: %d of 400" % alt)

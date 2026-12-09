@@ -4,6 +4,10 @@ class_name EventSchedule
 ## Big events (bosses, room games) start around fixed points of the match
 ## (GameRules.big_event_marks) in random order. Small events use their own timing.
 
+## Should this turn use the spec's alternative event?
+static func pick_alternative(spec: EventSpec, rng: RandomNumberGenerator) -> bool:
+	return spec.alternative != null and spec.alternative.scene != null and rng.randf() < spec.alternative_chance
+
 ## Start times for `count` big events. One that gets no slot gets INF and is skipped.
 static func big_starts(count: int, marks: Array, duration: float, jitter: float, rng: RandomNumberGenerator) -> Array[float]:
 	var order: Array = range(marks.size())

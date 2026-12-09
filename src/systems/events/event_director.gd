@@ -1,33 +1,25 @@
 extends Node2D
 class_name EventDirector
-## Runs a map's in-game events (GameMap.events). The map adds it as "Events"
-## on every peer. The host decides when each event starts and starts it on
-## every peer as Events/Event_<n>; every peer knows what comes next (for the
-## strip under the clock).
-##   - Big events (EventSpec.size: a boss, a room game) happen at the
-##     big-event marks: about a third and two thirds of the way through the
-##     match, in random order. A map with more big events than marks gets a
-##     random pick of them each match (EventSchedule).
-##   - Small events (a roaming NPC) go by their spec's timing and chance, any
-##     time in between or after, but not during a big event's main part (a
-##     boss in his lair, a room game): they wait for it to end.
-##
-## Debug builds: F9 on the host starts the next event right away.
+## Runs a map's events. The host picks when each starts and spawns it on every peer.
+## Big events take the big-event slots, small ones follow their own timing but
+## wait while a big event is going.
+## Debug builds: F9 on the host starts the next event.
 
 var specs: Array[EventSpec] = []
 var active: Array[GameEvent] = []
-## Every peer: the next event to come (index into specs, -1: none), when it
-## starts on this machine's clock, and how long the wait was when announced.
+## The next event, shown under the clock. -1 = none.
 var next_index := -1
+var next_is_alternative := false
 var next_at_msec := 0
 var next_wait := 0.0
 
 # Host only.
 var _next_start: Array[float] = [] # match seconds
 var _runs: Array[int] = []
+var _use_alt: Array[bool] = []
 var _count := 0
 var _rng := RandomNumberGenerator.new()
-var _announced := [-1, -1.0]
+var _announced := [-1, -1.0, false]
 const RULES: GameRules = preload("res://src/game_rules.tres")
 
 func _ready() -> void:
@@ -43,6 +35,7 @@ func _ready() -> void:
 	for spec in specs:
 		_next_start.append(_rng.randf_range(spec.first_after_min, maxf(spec.first_after_min, spec.first_after_max)))
 		_runs.append(0)
+		_use_alt.append(EventSchedule.pick_alternative(spec, _rng))
 	for k in range(big.size()):
 		_next_start[big[k]] = big_at[k]
 	if OS.is_debug_build() and not specs.is_empty():
@@ -50,7 +43,7 @@ func _ready() -> void:
 		for i in range(specs.size()):
 			var at := _next_start[i]
 			@warning_ignore("integer_division")
-			plan.append("%s %s" % [specs[i].display_name, "not this match" if at == INF else "%d:%02d" % [int(at) / 60, int(at) % 60]])
+			plan.append("%s %s" % [_spec_for(i, _use_alt[i]).display_name, "not this match" if at == INF else "%d:%02d" % [int(at) / 60, int(at) % 60]])
 		print("[events] %s" % ", ".join(plan))
 
 func _elapsed() -> float:
@@ -68,15 +61,25 @@ func _process(_delta: float) -> void:
 			continue
 		if now >= _next_start[i] and _can_run(i):
 			if _rng.randf() < specs[i].chance:
-				start_now(i)
+				start_now(i, _use_alt[i])
 			_next_start[i] = now + _wait(specs[i])
+			_use_alt[i] = EventSchedule.pick_alternative(specs[i], _rng)
 	_announce_next(now)
 
 func _can_run(index: int) -> bool:
 	var spec := specs[index]
 	if _runs_out(index):
 		return false
-	return active.filter(func(e): return e.spec == spec).size() < spec.max_active
+	return active.filter(func(e): return e.spec == spec or (spec.alternative and e.spec == spec.alternative)).size() < spec.max_active
+
+func _spec_for(index: int, alternative: bool) -> EventSpec:
+	var spec := specs[index]
+	return spec.alternative if alternative and spec.alternative else spec
+
+func next_spec() -> EventSpec:
+	if next_index < 0 or next_index >= specs.size():
+		return null
+	return _spec_for(next_index, next_is_alternative)
 
 func _runs_out(index: int) -> bool:
 	var spec := specs[index]
@@ -99,31 +102,36 @@ func _announce_next(now: float) -> void:
 			best_at = _next_start[i]
 			best = i
 	var seconds := maxf(best_at - now, 0.0) if best >= 0 else 0.0
-	if best != _announced[0] or absf((now + seconds) - _announced[1]) > 0.5:
-		_announced = [best, now + seconds]
-		_sync_next.rpc(best, seconds)
+	var alt := best >= 0 and _use_alt[best]
+	if best != _announced[0] or alt != _announced[2] or absf((now + seconds) - _announced[1]) > 0.5:
+		_announced = [best, now + seconds, alt]
+		_sync_next.rpc(best, seconds, alt)
 
 @rpc("authority", "call_local", "reliable")
-func _sync_next(index: int, seconds: float) -> void:
+func _sync_next(index: int, seconds: float, alternative: bool) -> void:
 	next_index = index
+	next_is_alternative = alternative
 	next_wait = seconds
 	next_at_msec = Time.get_ticks_msec() + int(seconds * 1000.0)
 
-## Host: start event `index` now (also for tests and the debug key).
-func start_now(index: int) -> void:
+## Host: starts an event right away.
+func start_now(index: int, alternative: bool = false) -> void:
 	if not multiplayer.is_server() or index < 0 or index >= specs.size():
 		return
 	_count += 1
 	_runs[index] += 1
-	_start.rpc(index, _count)
+	_start.rpc(index, _count, alternative)
 
 @rpc("authority", "call_local", "reliable")
-func _start(index: int, number: int) -> void:
-	if index < 0 or index >= specs.size() or specs[index].scene == null:
+func _start(index: int, number: int, alternative: bool) -> void:
+	if index < 0 or index >= specs.size():
 		return
-	var event: GameEvent = specs[index].scene.instantiate()
+	var spec := _spec_for(index, alternative)
+	if spec.scene == null:
+		return
+	var event: GameEvent = spec.scene.instantiate()
 	event.name = "Event_%d" % number
-	event.spec = specs[index]
+	event.spec = spec
 	event.map = get_parent() as GameMap
 	active.append(event)
 	add_child(event)
@@ -147,4 +155,5 @@ func _unhandled_input(event: InputEvent) -> void:
 			and event.pressed and not event.echo and event.keycode == KEY_F9:
 		var index := next_index if next_index >= 0 else 0
 		if _can_run(index):
-			start_now(index)
+			start_now(index, _use_alt[index])
+			_use_alt[index] = EventSchedule.pick_alternative(specs[index], _rng)

@@ -1,9 +1,9 @@
 @tool
 extends Resource
 class_name EventSpec
-## One kind of in-game event on a map (set in the map root's Events list):
-## what it is, when it may happen and how it shows in the strip under the
-## clock. The event itself is a scene whose root extends GameEvent.
+## An event a map can have (the map root's Events list): which scene, when, and
+## how it shows under the clock. Alternative = another event that sometimes
+## comes instead.
 
 enum Size {
 	## Uses its own timing (When).
@@ -34,6 +34,11 @@ enum Size {
 @export_range(1, 8) var max_active: int = 1
 ## Per match. 0 = no limit.
 @export_range(0, 50) var max_runs: int = 0
+@export_group("Alternative")
+## Sometimes comes instead of this event, using this spec's timing.
+@export var alternative: EventSpec
+## Chance per turn that the alternative comes instead.
+@export_range(0.0, 1.0, 0.05) var alternative_chance: float = 0.5
 @export_group("Strip")
 ## Length of the bar under the clock. 0 = show the event's status text instead.
 @export_range(0.0, 600.0, 1.0, "suffix:s") var lasts_seconds: float = 0.0
