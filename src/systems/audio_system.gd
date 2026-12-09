@@ -7,8 +7,9 @@ extends Node
 ##   AudioManager.play_ui(stream)             menus (UI bus)
 ## Music follows what is on by itself (SoundRules.music_for): the menu's out of
 ## a match, the map's in one, and an event's own while it runs (a boss theme).
-## A match starts quiet: no effects for its first QUIET_START seconds (spawning,
-## the starting weapon and cards).
+## Being handed the starting weapon and cards makes no sound: pickups in a
+## match's first QUIET_START seconds are silent. Everything else (shots, hits,
+## dashes) sounds from the first frame.
 ##
 ## Which sound plays when is data: res://src/sounds.tres, each WeaponDef's
 ## Sounds, Music on maps and events. This script listens to EventManager for
@@ -26,6 +27,7 @@ const NEAR := 1100.0 # impacts, deaths, reloads
 const MUSIC_FADE := 1.5
 const SILENT_DB := -60.0
 const COUNTDOWN_SECONDS := 10
+## Pickups this soon after a map loads are the starting loadout, so they stay silent.
 const QUIET_START := 2.0
 
 var _world: Array[AudioStreamPlayer2D] = []
@@ -106,7 +108,7 @@ func _process(_delta: float) -> void:
 
 ## Not played at all past max_distance from the camera.
 func play_at(stream: AudioStream, at: Vector2, max_distance: float = NEAR, volume_db: float = 0.0) -> void:
-	if stream == null or _silent() or _quiet():
+	if stream == null or _silent():
 		return
 	var camera := get_viewport().get_camera_2d()
 	if camera and not SoundRules.audible(camera.get_screen_center_position().distance_to(at), max_distance):
@@ -123,7 +125,7 @@ func play_at(stream: AudioStream, at: Vector2, max_distance: float = NEAR, volum
 	_world_started[i] = Time.get_ticks_msec()
 
 func play_flat(stream: AudioStream, bus: StringName = &"SFX", volume_db: float = 0.0) -> void:
-	if stream == null or _silent() or (bus != &"UI" and _quiet()):
+	if stream == null or _silent():
 		return
 	var volume := volume_db + _volume_of(stream)
 	stream = _playable(stream)
@@ -278,11 +280,11 @@ func _on_player_respawned(player: Node) -> void:
 		play_flat(BANK.player_respawn)
 
 func _on_weapon_picked_up(player: Node, _weapon: WeaponDef) -> void:
-	if _is_local(player):
+	if _is_local(player) and not _quiet():
 		play_flat(BANK.weapon_pickup)
 
 func _on_powerup_collected(player: Node, _card: PowerupDef, _slot: int) -> void:
-	if _is_local(player):
+	if _is_local(player) and not _quiet():
 		play_flat(BANK.card_pickup)
 
 func _on_powerup_used(player: Node, _card: PowerupDef, _slot: int) -> void:
