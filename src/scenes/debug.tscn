@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
 [ext_resource type="Script" path="res://src/systems/events/event_spec.gd" id="event_spec"]
 [ext_resource type="PackedScene" path="res://src/entities/events/shady_fella/shady_fella.tscn" id="shady_fella"]
+[ext_resource type="PackedScene" path="res://src/entities/events/maid/maid.tscn" id="maid"]
 
 [sub_resource type="Resource" id="Resource_shady_always"]
 script = ExtResource("event_spec")
@@ -18,12 +19,22 @@ every_min = 1.0
 every_max = 1.0
 lasts_seconds = 90.0
 
+[sub_resource type="Resource" id="Resource_maid_always"]
+script = ExtResource("event_spec")
+scene = ExtResource("maid")
+display_name = "Maid"
+first_after_min = 1.0
+first_after_max = 1.0
+every_min = 1.0
+every_max = 1.0
+lasts_seconds = 60.0
+
 [node name="Debug" type="Node2D" unique_id=1144231477]
 script = ExtResource("1_eglss")
 armory_center = Vector2(960, 160)
 cards_center = Vector2(960, 992)
 playerScene = ExtResource("2_828io")
-events = Array[Resource]([SubResource("Resource_shady_always")])
+events = Array[Resource]([SubResource("Resource_shady_always"), SubResource("Resource_maid_always")])
 match_seconds = 3600.0
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=773794559]
