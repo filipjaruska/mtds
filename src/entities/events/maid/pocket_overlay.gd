@@ -54,6 +54,7 @@ func show_result(win: bool, cards: int) -> void:
 	_title.add_theme_color_override("font_color", UiPalette.GOOD if win else UiPalette.BAD)
 	_click.text = ("+%d cards" % cards) if win else "Your cards are gone"
 	_time.text = ""
+	$Center/Column/Hint.visible = false
 	var fade := create_tween()
 	fade.tween_interval(0.7)
 	fade.tween_property($Backdrop, "modulate:a", 0.0, 0.35)

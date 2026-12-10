@@ -4,11 +4,11 @@ extends "res://tests/test_case.gd"
 
 const State := MaidRules.State
 # MaidEvent's default fight numbers.
-const PUSH := 0.07
-const GRACE := 0.8
-const PULL := 0.28
-const RAMP := 0.03
-const SECONDS := 8.0
+const PUSH := 0.035
+const GRACE := 0.4
+const PULL := 0.18
+const RAMP := 0.005
+const SECONDS := 8.0 # MaidEvent.fight_seconds
 
 ## Plays a whole fight at `clicks_per_second`; returns [result, seconds].
 func _fight(clicks_per_second: float) -> Array:
@@ -45,11 +45,13 @@ func test_how_a_fight_ends() -> void:
 
 func test_fast_clicking_wins_slow_clicking_loses() -> void:
 	check_eq(_fight(0.0)[0], MaidRules.LOSE, "no clicks: lost")
-	check(_fight(0.0)[1] < 3.0, "and quickly: %s s" % _fight(0.0)[1])
-	check_eq(_fight(5.0)[0], MaidRules.LOSE, "5 clicks a second is not enough")
-	check_eq(_fight(7.5)[0], MaidRules.WIN, "7.5 clicks a second breaks free")
-	check(_fight(7.5)[1] < 4.0, "in a few seconds: %s s" % _fight(7.5)[1])
-	check(_fight(12.0)[1] < _fight(7.5)[1], "faster clicking, sooner out")
+	check(_fight(0.0)[1] < 4.0, "and quickly: %s s" % _fight(0.0)[1])
+	check_eq(_fight(7.0)[0], MaidRules.LOSE, "7 clicks a second is not enough")
+	check_eq(_fight(8.0)[0], MaidRules.WIN, "8 clicks a second just breaks free")
+	check(_fight(8.0)[1] > 4.0, "but it takes a while: %s s" % _fight(8.0)[1])
+	check_eq(_fight(10.0)[0], MaidRules.WIN, "10 a second wins")
+	check(_fight(10.0)[1] > 2.0 and _fight(10.0)[1] < 4.0, "in about 3 s: %s s" % _fight(10.0)[1])
+	check(_fight(15.0)[1] > 1.0, "even the click cap takes over a second: %s s" % _fight(15.0)[1])
 
 func test_clicks_are_capped() -> void:
 	check_eq(MaidRules.allowed_clicks(5, 0, 0.0, 15.0), 2, "a couple at once at the very start")

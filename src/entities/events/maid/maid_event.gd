@@ -36,16 +36,18 @@ const SEND_MSEC := 100
 ## How often she calls out while waiting.
 @export_range(2.0, 60.0, 1.0, "suffix:s") var call_every_seconds: float = 10.0
 @export_group("Fight")
+## With these numbers: about 10 clicks a second wins in 3 s, 8 a second in 5 s,
+## 7 or fewer and she wins (tests/test_maid_rules.gd checks this).
 ## How long the fight may last; time up and she wins.
 @export_range(2.0, 30.0, 0.5, "suffix:s") var fight_seconds: float = 8.0
 ## Seconds before she starts pulling.
-@export_range(0.0, 3.0, 0.1, "suffix:s") var grace_seconds: float = 0.8
+@export_range(0.0, 3.0, 0.1, "suffix:s") var grace_seconds: float = 0.4
 ## The meter starts half full.
-@export_range(0.01, 0.3, 0.005) var push_per_click: float = 0.07
+@export_range(0.01, 0.3, 0.005) var push_per_click: float = 0.035
 ## Her starting pull,
-@export_range(0.0, 2.0, 0.01, "suffix:/s") var pull_per_second: float = 0.28
+@export_range(0.0, 2.0, 0.01, "suffix:/s") var pull_per_second: float = 0.18
 ## plus this much per second.
-@export_range(0.0, 1.0, 0.005, "suffix:/s²") var pull_ramp: float = 0.03
+@export_range(0.0, 1.0, 0.005, "suffix:/s²") var pull_ramp: float = 0.005
 ## Click cap per second (anti-autoclicker).
 @export_range(5.0, 40.0, 1.0) var max_clicks_per_second: float = 15.0
 ## Cards the winner gets.
