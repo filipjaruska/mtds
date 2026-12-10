@@ -3,15 +3,15 @@ class_name MaidEvent
 ## The maid: a small event that sometimes comes in Shady Fella's turn (his
 ## EventSpec's Alternative). She turns up out of the way, opens a portal to her
 ## pocket dimension and walks round it, inviting players in.
-##   - Shoot her: she runs off and the portal closes.
+##   - Shoot her: she runs into her portal and it closes behind her.
 ##   - Walk into the portal: you are pulled into her pocket dimension (the
 ##     first player only). You vanish from the match (HealthComponent.pocket)
 ##     and fight her on your screen (PocketOverlay): click as fast as you can
 ##     to fill the meter while she pulls it back (MaidRules).
 ##       win:  thrown back out of the portal with `cards_won` cards;
 ##       lose: every card is gone and you are sent to a spawn point.
-##     Then she leaves.
-##   - Nobody comes in `stay_seconds`: she leaves.
+##     She stays in there and the portal closes.
+##   - Nobody comes in `stay_seconds`: she goes into the portal and it closes.
 ## The scene (maid.tscn) needs: Body (NpcBody) with Look and Name, Portal with
 ## Look and Area (Area2D, players' layer), and a MultiplayerSynchronizer on
 ## Body:position. The host runs her; everything but her position is synced by
@@ -22,6 +22,10 @@ const OVERLAY := preload("res://src/entities/events/maid/pocket_overlay.tscn")
 ## Delay before the fighter reappears, so the old position isn't seen.
 const UNPOCKET_DELAY_MSEC := 250
 const SEND_MSEC := 100
+const VANISH_SECONDS := 0.3
+const CLOSE_SECONDS := 0.6
+## Max time running for the portal (in case she's stuck).
+const RUN_MAX_MSEC := 2500
 
 @export var npc_name: String = "Maid"
 @export_group("Numbers")
@@ -31,21 +35,20 @@ const SEND_MSEC := 100
 @export_range(40.0, 300.0, 5.0, "suffix:px") var orbit_radius: float = 90.0
 ## How long she stays when nobody shoots her or steps in.
 @export_range(10.0, 600.0, 5.0, "suffix:s") var stay_seconds: float = 60.0
-## How long she runs (or walks off) before she is gone.
-@export_range(0.5, 15.0, 0.5, "suffix:s") var flee_seconds: float = 3.0
+## How fast she runs back into the portal when she leaves.
+@export_range(40.0, 800.0, 10.0, "suffix:px/s") var run_speed: float = 260.0
 ## How often she calls out while waiting.
 @export_range(2.0, 60.0, 1.0, "suffix:s") var call_every_seconds: float = 10.0
 @export_group("Fight")
-## With these numbers: about 10 clicks a second wins in 3 s, 8 a second in 5 s,
-## 7 or fewer and she wins (tests/test_maid_rules.gd checks this).
-## How long the fight may last; time up and she wins.
-@export_range(2.0, 30.0, 0.5, "suffix:s") var fight_seconds: float = 8.0
+## Defaults: ~6 clicks/s wins in 4 s, 4 or fewer loses (test_maid_rules.gd checks).
+## Time up = she wins.
+@export_range(2.0, 30.0, 0.5, "suffix:s") var fight_seconds: float = 10.0
 ## Seconds before she starts pulling.
 @export_range(0.0, 3.0, 0.1, "suffix:s") var grace_seconds: float = 0.4
 ## The meter starts half full.
-@export_range(0.01, 0.3, 0.005) var push_per_click: float = 0.035
+@export_range(0.01, 0.3, 0.005) var push_per_click: float = 0.04
 ## Her starting pull,
-@export_range(0.0, 2.0, 0.01, "suffix:/s") var pull_per_second: float = 0.18
+@export_range(0.0, 2.0, 0.01, "suffix:/s") var pull_per_second: float = 0.12
 ## plus this much per second.
 @export_range(0.0, 1.0, 0.005, "suffix:/s²") var pull_ramp: float = 0.005
 ## Click cap per second (anti-autoclicker).
@@ -64,7 +67,6 @@ const SEND_MSEC := 100
 @export var line_lost: String = "Your cards are mine now~"
 @export_group("Sounds")
 @export var appear_sound: AudioStream
-## Running off or walking away.
 @export var leave_sound: AudioStream
 @export var portal_sound: AudioStream
 ## Only the fighter hears it.
@@ -86,12 +88,12 @@ var fighter := 0
 @onready var _name: Label = $Body/Name
 
 # Host only.
-var _walker: NpcWalker
 var _angle := 0.0
 var _leave_at := 0
 var _next_call_at := 0
-var _flee_from := Vector2.ZERO
-var _flee_until := 0
+var _inside := false
+var _run_until := 0
+var _finish_at := 0
 var _meter := MaidRules.START
 var _fight_started := 0
 var _accepted := 0
@@ -107,7 +109,6 @@ var _next_send_at := 0
 var _bubble: ChatBubbleView
 
 func _ready() -> void:
-	_walker = NpcWalker.new(body, map, rng)
 	_name.text = npc_name
 	_bubble = ChatBubbleView.create(14, 200.0, ChatBubbleView.Align.CENTER, true)
 	var anchor := Node2D.new()
@@ -133,14 +134,11 @@ func begin() -> void:
 func is_hittable() -> bool:
 	return state == State.CIRCLING
 
-## Host: a shot or a blade hit her. She runs, the portal closes.
-func on_hit(_amount: float, shooter_id: int) -> void:
+## Host only.
+func on_hit(_amount: float, _shooter_id: int) -> void:
 	if not multiplayer.is_server() or state != State.CIRCLING:
 		return
-	var shooter := _player(shooter_id)
-	_flee_from = shooter.global_position if shooter else body.position
-	_flee_until = Time.get_ticks_msec() + int(flee_seconds * 1000.0)
-	_walker.stop()
+	_run_until = Time.get_ticks_msec() + RUN_MAX_MSEC
 	_set_state.rpc(State.FLEEING, 0, _pick(lines_hit))
 
 func _physics_process(delta: float) -> void:
@@ -162,10 +160,22 @@ func _physics_process(delta: float) -> void:
 		State.FIGHT:
 			_fight(now, delta)
 		State.FLEEING, State.LEAVING:
-			if now >= _flee_until and _unpocket_peer == 0:
-				finish()
-				return
-			_walker.flee(_flee_from, delta, speed * (1.8 if state == State.FLEEING else 1.0))
+			_go_home(now, delta)
+
+## Host only.
+func _go_home(now: int, delta: float) -> void:
+	if _finish_at > 0:
+		if now >= _finish_at and _unpocket_peer == 0:
+			finish()
+		return
+	var to := portal.position - body.position
+	if _inside or to.length() < 8.0 or now >= _run_until:
+		_inside = true
+		_finish_at = now + int((VANISH_SECONDS + CLOSE_SECONDS) * 1000.0) + 100
+		_enter_portal.rpc()
+		return
+	body.velocity = to.normalized() * minf(run_speed, to.length() / delta)
+	body.move_and_slide()
 
 func _circle(delta: float) -> void:
 	_angle = wrapf(_angle + speed / orbit_radius * delta, 0.0, TAU)
@@ -189,7 +199,8 @@ func _start_fight(peer: int) -> void:
 	_accepted = 0
 	_pending = 0
 	_next_meter_at = 0
-	_walker.stop()
+	_inside = true
+	body.velocity = Vector2.ZERO
 	player.get_health_component().pocket.rpc(true)
 	_set_state.rpc(State.FIGHT, peer, line_pulled)
 	_open_fight.rpc_id(peer)
@@ -260,9 +271,7 @@ func _unpocket() -> void:
 		player.get_health_component().pocket.rpc(false)
 
 func _leave(line: String) -> void:
-	_flee_from = portal.position
-	_flee_until = Time.get_ticks_msec() + int(flee_seconds * 1000.0)
-	_walker.stop()
+	_run_until = Time.get_ticks_msec() + RUN_MAX_MSEC
 	_set_state.rpc(State.LEAVING, fighter, line)
 
 func _player(peer: int) -> Node2D:
@@ -307,14 +316,21 @@ func _set_state(new_state: State, who: int, line: String) -> void:
 			body.collision_layer = 0
 			create_tween().tween_property(body, "modulate:a", 0.0, 0.2)
 		State.FLEEING, State.LEAVING:
-			if was == State.FIGHT:
-				body.position = portal.position # out of the portal again
-				body.modulate.a = 1.0
-			body.collision_layer = CombatServer.NPC_LAYER
-			AudioManager.play_at(leave_sound, body.global_position)
-			create_tween().tween_property(body, "modulate:a", 0.0, flee_seconds).set_ease(Tween.EASE_IN)
 			_portal_hint.visible = false
-			create_tween().tween_property(_portal_look, "scale", Vector2.ZERO, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			if was != State.FIGHT:
+				body.collision_layer = 0
+
+## Host -> everyone.
+@rpc("authority", "call_local", "reliable")
+func _enter_portal() -> void:
+	AudioManager.play_at(leave_sound, portal.global_position)
+	var tween := create_tween()
+	if body.modulate.a > 0.0:
+		var look: Node2D = body.get_node("Look")
+		tween.tween_property(body, "position", portal.position, VANISH_SECONDS)
+		tween.parallel().tween_property(look, "scale", Vector2(0.2, 0.2), VANISH_SECONDS).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(body, "modulate:a", 0.0, VANISH_SECONDS)
+	tween.tween_property(_portal_look, "scale", Vector2.ZERO, CLOSE_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 
 @rpc("authority", "call_local", "reliable")
 func _fight_over(win: bool) -> void:
