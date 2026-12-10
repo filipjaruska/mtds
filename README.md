@@ -104,14 +104,16 @@ missing; `git test` tries 30 layouts of every map.
 
 A map's events are listed in **Events** on its root (`EventSpec`: scene, name,
 size). Big ones (boss, room game) come at about ⅓ and ⅔ of the match, two
-picked at random; small ones keep their own timing. F9 in debug builds starts
-the next one.
+picked at random; small ones keep their own timing. A spec's **Alternative**
+sometimes comes in its turn instead (the maid instead of Shady Fella, half the
+time). F9 in debug builds starts the next one.
 
-| Kind                                                       | Folder         | Themes                |
-| ---------------------------------------------------------- | -------------- | --------------------- |
-| Roaming NPC: wanders, trades cards                         | `roaming_npc/` | Shady Fella           |
-| Boss: wakes in his lair (`BossLair`), fights, drops loot   | `boss/`        | Tutankhamun, the Weeb |
-| Room game: a gated room opens for a game (`RoomGameTable`) | `room_game/`   | Blackjack, Pachinko   |
+| Kind                                                         | Folder         | Themes                |
+| ------------------------------------------------------------ | -------------- | --------------------- |
+| Roaming NPC: wanders, trades cards                           | `roaming_npc/` | Shady Fella           |
+| The maid: a portal to her pocket dimension, a clicking fight | `maid/`        | The maid              |
+| Boss: wakes in his lair (`BossLair`), fights, drops loot     | `boss/`        | Tutankhamun, the Weeb |
+| Room game: a gated room opens for a game (`RoomGameTable`)   | `room_game/`   | Blackjack, Pachinko   |
 
 A new event of a kind is a new scene with that kind's script, set up in the
 inspector, plus its spec in the map's Events.
