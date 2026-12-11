@@ -33,6 +33,8 @@ const REBINDABLE_ACTIONS: Array[String] = [
 const MOVEMENT_ACTIONS: Array[String] = ["ui_up", "ui_down", "ui_left", "ui_right"]
 
 var skip_splash: bool = true
+## The tutorial auto-plays only on first launch. Old settings files count as seen.
+var tutorial_seen: bool = false
 var player_color: Color = Color.WHITE
 var player_name: String = "Player"
 
@@ -78,6 +80,7 @@ func load_settings() -> void:
 		return
 
 	skip_splash = bool(config.get_value(SECTION, "skip_splash", false))
+	tutorial_seen = bool(config.get_value(SECTION, "tutorial_seen", true))
 	var saved_color: Variant = config.get_value(SECTION, "player_color", Color.WHITE)
 	if saved_color is Color:
 		player_color = saved_color
@@ -93,6 +96,7 @@ func save_settings() -> void:
 	var config := ConfigFile.new()
 	config.load(_settings_path)
 	config.set_value(SECTION, "skip_splash", skip_splash)
+	config.set_value(SECTION, "tutorial_seen", tutorial_seen)
 	config.set_value(SECTION, "player_color", player_color)
 	config.set_value(SECTION, "player_name", player_name)
 	_save_keybinds(config)
@@ -130,6 +134,12 @@ func _load_volumes(config: ConfigFile) -> void:
 	for bus_name: String in VOLUME_BUSES:
 		if config.has_section_key(AUDIO_SECTION, bus_name):
 			_apply_bus_volume(bus_name, float(config.get_value(AUDIO_SECTION, bus_name)))
+
+
+func mark_tutorial_seen() -> void:
+	if not tutorial_seen:
+		tutorial_seen = true
+		save_settings()
 
 
 func set_skip_splash(enabled: bool) -> void:

@@ -1,7 +1,8 @@
 class_name MenuNavBar
 extends Control
 
-enum NavItem { CUSTOMIZE, TUTORIAL, PLAY, OPTIONS, PROFILE }
+## (The tutorial is a button in Options -> Game, and plays by itself on the first launch.)
+enum NavItem { CUSTOMIZE, PLAY, OPTIONS, PROFILE }
 
 const SCENES: Dictionary = {
 	NavItem.CUSTOMIZE: "res://src/ui/menus/main.tscn",
@@ -13,7 +14,6 @@ const SCENES: Dictionary = {
 @export var active_item: NavItem = NavItem.CUSTOMIZE
 
 @onready var _customize: Button = $HBoxContainer/Customize
-@onready var _tutorial: Button = $HBoxContainer/Tutorial
 @onready var _play: Button = $HBoxContainer/Play
 @onready var _profile: Button = $HBoxContainer/Profile
 @onready var _options: Button = $HBoxContainer/Options
@@ -22,7 +22,6 @@ const SCENES: Dictionary = {
 
 func _ready() -> void:
 	_customize.pressed.connect(func() -> void: _navigate(NavItem.CUSTOMIZE))
-	_tutorial.pressed.connect(func() -> void: _navigate(NavItem.TUTORIAL))
 	_play.pressed.connect(func() -> void: _navigate(NavItem.PLAY))
 	_profile.pressed.connect(func() -> void: _navigate(NavItem.PROFILE))
 	_options.pressed.connect(func() -> void: _navigate(NavItem.OPTIONS))
@@ -32,7 +31,7 @@ func _ready() -> void:
 
 func set_navigation_enabled(enabled: bool) -> void:
 	if not enabled:
-		for button: BaseButton in [_customize, _tutorial, _play, _profile, _options, _exit]:
+		for button: BaseButton in [_customize, _play, _profile, _options, _exit]:
 			button.disabled = true
 		return
 
@@ -43,19 +42,14 @@ func set_navigation_enabled(enabled: bool) -> void:
 func _navigate(item: NavItem) -> void:
 	if item == active_item:
 		return
-	# While hosting/joined, the lobby must stay alive (it receives the host's
-	# RPCs), so other tabs open on top of it and PLAY ("LOBBY") returns to it.
+	# The lobby must stay alive while connected (it receives RPCs), so other
+	# tabs open on top of it.
 	var lobby := _active_lobby()
 	if lobby:
-		if item == NavItem.TUTORIAL:
-			return # the tutorial is its own game session
 		if item == NavItem.PLAY:
 			lobby.close_menu_overlay()
 		elif SCENES.has(item):
 			lobby.open_menu_overlay(SCENES[item])
-		return
-	if item == NavItem.TUTORIAL:
-		TutorialLauncher.launch(get_tree()) # straight into the tutorial map, no hosting
 		return
 	if not SCENES.has(item):
 		return
@@ -73,7 +67,6 @@ func _on_exit_pressed() -> void:
 func _apply_active_item() -> void:
 	var items: Dictionary = {
 		NavItem.CUSTOMIZE: _customize,
-		NavItem.TUTORIAL: _tutorial,
 		NavItem.PLAY: _play,
 		NavItem.PROFILE: _profile,
 		NavItem.OPTIONS: _options,
@@ -86,5 +79,3 @@ func _apply_active_item() -> void:
 			button.theme_type_variation = &"NavTabActive" if item == active_item else &"NavTab"
 	var in_lobby := _active_lobby() != null
 	_play.text = "LOBBY" if in_lobby else "PLAY"
-	if in_lobby:
-		_tutorial.disabled = true

@@ -24,10 +24,19 @@ func frames(n: int) -> void:
 
 func _run() -> void:
 	var gm: Node = root.get_node("GameManager")
-	change_scene_to_file("res://src/ui/menus/main.tscn")
-	await frames(5)
-	current_scene.get_node("MenuNavBar/HBoxContainer/Tutorial").pressed.emit()
+	var settings: Node = root.get_node("GameSettings")
+	var launcher: GDScript = load("res://src/systems/tutorial_launcher.gd")
+	var was_seen: bool = settings.tutorial_seen
+	# Seen it before: the game opens on the menu as usual.
+	settings.tutorial_seen = true
+	check(not launcher.launch_if_first_time(self), "not the first launch: no tutorial")
+	# The very first launch plays it by itself (the splash asks).
+	settings.tutorial_seen = false
+	check(launcher.launch_if_first_time(self), "the first launch plays the tutorial")
 	await frames(15)
+	check(settings.tutorial_seen, "and it counts as seen from then on")
+	settings.tutorial_seen = was_seen
+	settings.save_settings() # the real settings file as it was
 
 	var map: Node = root.get_node_or_null("Tutorial")
 	check(map != null, "the tutorial map is running")
@@ -83,6 +92,19 @@ func _run() -> void:
 	await frames(10)
 	check(current_scene != null and current_scene.scene_file_path.ends_with("main.tscn"), "back in the main menu")
 	check(not gm.tutorial_mode and is_equal_approx(gm.get_match_duration(), gm.RULES.match_seconds), "normal match settings restored")
+
+	# Options -> Game has it any time.
+	change_scene_to_file("res://src/ui/menus/options.tscn")
+	await frames(5)
+	var button: Button = current_scene.get_node("%PlayTutorial")
+	check(not button.disabled, "Options -> Play tutorial is there outside a lobby")
+	button.pressed.emit()
+	await frames(15)
+	check(root.get_node_or_null("Tutorial") != null and gm.tutorial_mode, "Options -> Play tutorial starts it")
+	var menu2 = current_scene.get_children().filter(func(c): return c is CanvasLayer and c.has_method("is_open"))[0]
+	menu2._on_leave()
+	menu2._on_leave()
+	await frames(10)
 
 	print("TUTORIAL CHECK: %d failures" % _fails)
 	quit(1 if _fails else 0)

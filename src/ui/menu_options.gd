@@ -14,7 +14,7 @@ const RESOLUTION: Dictionary = {
 	"3840 x 2160": Vector2i(3840, 2160),
 }
 
-## Options Keybinds row node name -> InputMap action
+## Row node name -> InputMap action
 const KEYBIND_ROWS: Dictionary = {
 	"MoveUp": "ui_up",
 	"MoveDown": "ui_down",
@@ -38,6 +38,7 @@ const KEYBIND_ROWS: Dictionary = {
 
 @onready var _tab_container: TabContainer = %TabContainer
 @onready var skip_splash: CheckButton = %SkipSplash
+@onready var _play_tutorial: Button = %PlayTutorial
 @onready var resolution: OptionButton = %Resolution
 @onready var fullscreen: CheckButton = %Fullscreen
 @onready var _keybinds_list: VBoxContainer = %KeybindsList
@@ -62,6 +63,12 @@ func show_in_match(on_back: Callable) -> void:
 func _ready() -> void:
 	set_process_input(false)
 	skip_splash.set_pressed_no_signal(GameSettings.skip_splash)
+	# The tutorial is its own session, so not from a lobby or match.
+	var in_session := get_tree().get_first_node_in_group("Lobby") != null
+	_play_tutorial.disabled = in_session
+	if in_session:
+		_play_tutorial.tooltip_text = "Leave the lobby to play the tutorial."
+	_play_tutorial.pressed.connect(func() -> void: TutorialLauncher.launch(get_tree()))
 	_tab_container.set_tab_title(0, "Game")
 	resolution.item_selected.connect(on_resolution_selected)
 	var screen := DisplayServer.screen_get_size()

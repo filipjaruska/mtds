@@ -15,7 +15,7 @@ func _ready() -> void:
 		DevQuickStart.launch(get_tree())
 		return
 	if GameSettings.skip_splash:
-		get_tree().call_deferred("change_scene_to_file", MAIN_MENU_SCENE)
+		_leave.call_deferred()
 		return
 
 	await get_tree().create_timer(DISPLAY_DURATION).timeout
@@ -24,4 +24,9 @@ func _ready() -> void:
 	tween.tween_property(self, "modulate:a", 0.0, FADE_DURATION)
 	await tween.finished
 
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	_leave()
+
+## The first launch plays the tutorial instead of the menu.
+func _leave() -> void:
+	if not TutorialLauncher.launch_if_first_time(get_tree()):
+		get_tree().change_scene_to_file(MAIN_MENU_SCENE)

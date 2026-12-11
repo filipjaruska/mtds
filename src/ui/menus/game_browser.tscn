@@ -28,7 +28,7 @@ grow_vertical = 2
 
 [node name="MenuNavBar" parent="." instance=ExtResource("2_navbar")]
 layout_mode = 1
-active_item = 2
+active_item = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1

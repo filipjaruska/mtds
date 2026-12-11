@@ -32,7 +32,7 @@ grow_vertical = 2
 [node name="MenuNavBar" parent="." instance=ExtResource("3_navbar")]
 unique_name_in_owner = true
 layout_mode = 1
-active_item = 3
+active_item = 2
 
 [node name="MatchHeader" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -106,6 +106,14 @@ layout_mode = 2
 size_flags_horizontal = 0
 button_pressed = true
 text = "Skip startup splash"
+
+[node name="PlayTutorial" type="Button" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+tooltip_text = "Learn the controls, cards and events on your own."
+text = "Play tutorial"
 
 [node name="Graphics" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
 layout_mode = 2

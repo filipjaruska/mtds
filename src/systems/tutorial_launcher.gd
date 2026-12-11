@@ -1,9 +1,7 @@
 extends Node
 class_name TutorialLauncher
-## Starts the tutorial straight from the menu: no hosting or joining. It runs
-## as a one-player session on an offline peer (the local game is its own host,
-## so everything works exactly as in a real match) through the normal lobby,
-## which stays hidden. No time limit; Esc -> Leave tutorial goes back to the menu.
+## Starts the tutorial: an offline one-player session through the hidden lobby.
+## Plays on the first launch, then from Options -> Game.
 
 const TUTORIAL_MAP := "res://src/scenes/tutorial.tscn"
 const LOBBY_SCENE := "res://src/ui/menus/lobby.tscn"
@@ -13,7 +11,15 @@ static func launch(tree: SceneTree) -> void:
 	launcher.name = "TutorialLauncher"
 	tree.root.add_child.call_deferred(launcher)
 
+## Returns true if it started the tutorial.
+static func launch_if_first_time(tree: SceneTree) -> bool:
+	if GameSettings.tutorial_seen:
+		return false
+	launch(tree)
+	return true
+
 func _ready() -> void:
+	GameSettings.mark_tutorial_seen() # counts even if skipped
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	GameManager.tutorial_mode = true
 	GameManager.set_game_type(GameManager.GAME_TYPE_DEATHMATCH)

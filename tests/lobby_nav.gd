@@ -47,7 +47,8 @@ func _run() -> void:
 	var lobby_play := _nav_button(lobby, "Play")
 	check(lobby_play.text == "LOBBY", "play reads LOBBY in a session, got %s" % lobby_play.text)
 	check(lobby_play.disabled, "lobby tab is the active one")
-	check(_nav_button(lobby, "Tutorial").disabled, "tutorial greyed out in the lobby")
+	check(not lobby.has_node("MenuNavBar/HBoxContainer/Tutorial"), "no tutorial tab (it is in Options -> Game)")
+	check(lobby.leave_button.visible and lobby.leave_button.text == "Close lobby", "the host can close the lobby")
 
 	_nav_button(lobby, "Options").pressed.emit()
 	await frames(2)
@@ -57,7 +58,7 @@ func _run() -> void:
 	check(not lobby.visible, "lobby hidden behind options")
 	var overlay_play := _nav_button(options, "Play")
 	check(overlay_play.text == "LOBBY" and not overlay_play.disabled, "LOBBY tab available from options")
-	check(_nav_button(options, "Tutorial").disabled, "tutorial greyed out while in a session")
+	check(options.get_node("%PlayTutorial").disabled, "Options -> Play tutorial greyed out while in a session")
 
 	_nav_button(options, "Profile").pressed.emit()
 	await frames(2)
@@ -70,6 +71,15 @@ func _run() -> void:
 	check(_overlay() == null, "overlay closed")
 	check(lobby.visible, "back in the lobby")
 	check(current_scene == lobby, "same lobby instance")
+
+	# Close lobby: the first click only asks; the second closes it.
+	lobby.leave_button.pressed.emit()
+	await frames(2)
+	check(current_scene == lobby and lobby.leave_button.text.contains("again"), "the first Close click only asks to confirm")
+	lobby.leave_button.pressed.emit()
+	await frames(5)
+	check(current_scene != null and current_scene.scene_file_path.ends_with("game_browser.tscn"), "closed: back to the server list")
+	check(root.multiplayer.multiplayer_peer == null or root.multiplayer.multiplayer_peer is OfflineMultiplayerPeer, "the session is gone")
 
 	print("LOBBY NAV: %d failures" % _failures.size())
 	quit(1 if not _failures.is_empty() else 0)
