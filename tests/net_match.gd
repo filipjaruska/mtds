@@ -195,6 +195,20 @@ func _run_host() -> void:
 		check(await wait_freed(maid, 6.0), "she left")
 
 	await seconds(6.0) # let the client finish its checks
+
+	# Results: Continue takes only the host back to the lobby; its new match
+	# takes the client, still looking at its results, straight in.
+	gm.finish_match_now()
+	var host_lobby = current_scene
+	check(await wait_until(func(): return is_instance_valid(host_lobby._match_results_overlay), 3.0), "the host sees the results")
+	await seconds(1.0)
+	if is_instance_valid(host_lobby._match_results_overlay):
+		host_lobby._match_results_overlay.continue_button.pressed.emit()
+	check(await wait_until(func(): return _map() == null and host_lobby.visible, 3.0), "Continue takes the host back to the lobby")
+	await seconds(3.0) # the client checks its results stayed
+	host_lobby.start_game.rpc(MAP_PATH, 5)
+	check(await wait_until(func(): return _player(client_id) != null, 8.0), "the new match has the client in it")
+	await seconds(3.0) # let the client finish its checks
 	finish()
 
 ## Host, events part: a match on the events test map; blackjack, then Tutankhamun.
@@ -353,6 +367,19 @@ func _client_cards(me: Node2D, host: Node2D) -> void:
 	check(me.get_player_controller().is_dazed(), "three cards: the client is dazed")
 	await seconds(3.0) # stay connected while the host checks the swap
 	await _client_maid(me)
+	await _client_results()
+
+## Client: the host ends the match and goes back to the lobby; my results stay
+## until its new match takes me in (see _run_host).
+func _client_results() -> void:
+	var lobby = current_scene
+	var my_id := root.multiplayer.get_unique_id()
+	check(await wait_until(func(): return is_instance_valid(lobby._match_results_overlay), 15.0), "client sees the results")
+	var old_map_id := _map().get_instance_id() if _map() else 0
+	await seconds(3.0) # the host has pressed Continue by now
+	check(is_instance_valid(lobby._match_results_overlay), "the host's Continue left the client's results alone")
+	check(await wait_until(func(): return not is_instance_valid(lobby._match_results_overlay) \
+		and _map() != null and _map().get_instance_id() != old_map_id and _player(my_id) != null, 10.0), "the host's new match took the client straight in")
 
 ## Client: the maid (see _run_host): step into her portal, click as fast as the
 ## frames go, win.

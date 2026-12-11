@@ -72,7 +72,12 @@ func _run() -> void:
 		check(not map.has_node("1"), "no player for the server in the match")
 	# The server's console says "end": results, then back to the lobby.
 	check(await wait_until(func(): return lobby and (is_instance_valid(lobby._match_results_overlay) or root.get_node_or_null("TestArena") == null), 30.0), "the server ended the match: results")
-	check(await wait_until(func(): return root.get_node_or_null("TestArena") == null, 20.0), "back in the lobby after the results")
+	# The results stay until I press Continue: nobody else (the server) moves me.
+	await create_timer(1.0).timeout
+	check(lobby and is_instance_valid(lobby._match_results_overlay), "the results wait for me")
+	if lobby and is_instance_valid(lobby._match_results_overlay):
+		lobby._match_results_overlay.continue_button.pressed.emit()
+	check(await wait_until(func(): return root.get_node_or_null("TestArena") == null, 5.0), "back in the lobby after Continue")
 	# The server's console says "quit".
 	check(await wait_until(func(): return current_scene != null and current_scene.scene_file_path.ends_with("main.tscn"), 30.0), "the server quit: back to the main menu")
 	_finish()

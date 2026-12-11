@@ -185,8 +185,7 @@ func _on_server_disconnected() -> void:
 	GameManager.return_to_menu()
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
-## Client -> host: register the sender in the lobby. The id always comes from the
-## transport, so a client cannot register (or rename) someone else.
+## Client -> host. The id comes from the transport, so nobody can register someone else.
 @rpc("any_peer", "reliable")
 func request_register(player_name: String, color: Color = Color.WHITE) -> void:
 	if not multiplayer.is_server():
@@ -371,6 +370,7 @@ func close_menu_overlay() -> void:
 @rpc("authority", "call_local", "reliable")
 func start_game(map_path: String, layout_seed: int = 0) -> void:
 	_running_until_msec = 0
+	_clear_match_results_overlay()
 	close_menu_overlay()
 	_free_active_map()
 	GameManager.map_seed = layout_seed
@@ -382,15 +382,32 @@ func start_game(map_path: String, layout_seed: int = 0) -> void:
 	hide()
 	GameManager.start_match()
 
+## Host -> everyone. Each player leaves the results on their own; a new match
+## started meanwhile pulls them straight in.
 @rpc("authority", "call_local", "reliable")
 func show_match_results(results: Array) -> void:
+	_running_until_msec = 0
 	_clear_match_results_overlay()
 	_halt_map_replication(_active_map)
-	
+	# Unready everyone now so early returners can ready up.
+	_reset_lobby_for_new_match()
+	if GameManager.dedicated_server or not is_instance_valid(_active_map):
+		leave_results() # a server has no screen; a late joiner didn't play
+		return
 	_match_results_overlay = MATCH_RESULTS_SCENE.instantiate()
 	get_tree().root.add_child(_match_results_overlay)
 	_match_results_overlay.setup(results)
-	_match_results_overlay.continue_pressed.connect(_on_match_results_continue)
+	_match_results_overlay.continue_pressed.connect(leave_results)
+
+## Local only.
+func leave_results() -> void:
+	_running_until_msec = 0
+	_clear_match_results_overlay()
+	_free_active_map()
+	show()
+	_update_player_list()
+	_check_ready_state()
+	GameManager.return_to_lobby()
 
 @rpc("authority", "call_local", "reliable")
 func return_to_lobby() -> void:
@@ -429,11 +446,6 @@ func _clear_match_results_overlay() -> void:
 	if _match_results_overlay and is_instance_valid(_match_results_overlay):
 		_match_results_overlay.queue_free()
 		_match_results_overlay = null
-
-func _on_match_results_continue() -> void:
-	# Only the host moves everyone back; clients wait for its (identical) auto-continue.
-	if multiplayer.is_server():
-		return_to_lobby.rpc()
 
 func _reset_lobby_for_new_match() -> void:
 	for player_id in GameManager.players:
