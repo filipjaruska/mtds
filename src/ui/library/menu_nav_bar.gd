@@ -1,7 +1,7 @@
 class_name MenuNavBar
 extends Control
 
-## (The tutorial is a button in Options -> Game, and plays by itself on the first launch.)
+## HOME is a disabled placeholder that keeps PLAY centred.
 enum NavItem { CUSTOMIZE, PLAY, OPTIONS, PROFILE }
 
 const SCENES: Dictionary = {
@@ -74,7 +74,6 @@ func _apply_active_item() -> void:
 	for item: NavItem in items:
 		var button: Button = items[item]
 		button.disabled = item == active_item
-		# The open tab is underlined in the accent colour (PLAY keeps its accent fill).
 		if button != _play:
 			button.theme_type_variation = &"NavTabActive" if item == active_item else &"NavTab"
 	var in_lobby := _active_lobby() != null

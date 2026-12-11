@@ -50,6 +50,22 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 
+[node name="Home" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.5
+disabled = true
+text = "HOME"
+theme_type_variation = &"NavTab"
+
+[node name="Sep1" type="Panel" parent="HBoxContainer"]
+theme_type_variation = &"Divider"
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
 [node name="Customize" type="Button" parent="HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -58,7 +74,7 @@ size_flags_stretch_ratio = 1.5
 text = "CUSTOMIZE"
 theme_type_variation = &"NavTab"
 
-[node name="Sep1" type="Panel" parent="HBoxContainer"]
+[node name="Sep2" type="Panel" parent="HBoxContainer"]
 theme_type_variation = &"Divider"
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
