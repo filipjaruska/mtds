@@ -27,7 +27,7 @@ grow_vertical = 2
 
 [node name="MenuNavBar" parent="." instance=ExtResource("2_navbar")]
 layout_mode = 1
-active_item = 2
+active_item = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -191,6 +191,12 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Switch Team"
 
+[node name="LeaveButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Leave lobby"
+
 [node name="ServerLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
 unique_name_in_owner = true
 visible = false
@@ -259,4 +265,5 @@ theme_override_constants/separation = 4
 [connection signal="pressed" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer/ReadyButton" to="." method="_on_ready_pressed"]
 [connection signal="item_selected" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer/GametypeDropdown" to="." method="_on_gametype_dropdown_item_selected"]
 [connection signal="pressed" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer/SwitchTeamButton" to="." method="_on_switch_team_pressed"]
+[connection signal="pressed" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer/LeaveButton" to="." method="_on_leave_pressed"]
 [connection signal="item_selected" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/MapSelectionContainer/MapDropdown" to="." method="_on_map_dropdown_item_selected"]

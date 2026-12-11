@@ -17,6 +17,9 @@ const MATCH_RESULTS_SCENE := preload("res://src/ui/menus/match_results.tscn")
 const PAUSE_MENU_SCENE := preload("res://src/ui/menus/pause_menu.tscn")
 const PLAYER_ROW_SCENE := preload("res://src/ui/library/lobby_player_row.tscn")
 const MAIN_MENU_SCENE := "res://src/ui/menus/main.tscn"
+const GAME_BROWSER_SCENE := "res://src/ui/menus/game_browser.tscn"
+## Confirm window for the host's Close lobby.
+const CLOSE_CONFIRM_SECONDS := 3.0
 const DEBUG_MAP := "res://src/scenes/debug.tscn"
 ## [value, label, tooltip]
 const GAME_TYPES := [
@@ -34,6 +37,8 @@ const GAME_TYPES := [
 @onready var game_type_dropdown: OptionButton = %GametypeDropdown
 @onready var game_type_description: Label = %GametypeDescription
 @onready var switch_team_button: Button = %SwitchTeamButton
+@onready var leave_button: Button = %LeaveButton
+var _close_armed_until := 0
 
 func _enter_tree() -> void:
 	# Before children are ready, so the nav bar sees an active lobby.
@@ -85,6 +90,7 @@ func _on_profile_changed() -> void:
 		request_register.rpc_id(1, player_name, GameSettings.player_color)
 
 func _setup_ui_for_role() -> void:
+	leave_button.text = _leave_label()
 	if multiplayer.is_server():
 		start_button.visible = true
 		start_button.disabled = false
@@ -262,7 +268,7 @@ func _store_player(id: int, player_name: String, color: Color, team: int) -> voi
 	else:
 		GameManager.add_player(id, {"id": id, "name": player_name, "color": tint, "team": team})
 
-## Any player -> host: move the sender to the other team.
+## Client -> host.
 @rpc("any_peer", "call_local", "reliable")
 func request_switch_team() -> void:
 	if not multiplayer.is_server():
@@ -347,9 +353,24 @@ func has_menu_overlay() -> bool:
 func is_in_match() -> bool:
 	return is_instance_valid(_active_map)
 
-## Leave the session from inside a match (Esc menu). A client simply
-## disconnects; the host closing the server sends every client to the menu.
-func leave_session() -> void:
+func _leave_label() -> String:
+	return "Close lobby" if multiplayer.is_server() else "Leave lobby"
+
+## The host's first click only asks to confirm.
+func _on_leave_pressed() -> void:
+	if multiplayer.is_server() and Time.get_ticks_msec() > _close_armed_until:
+		_close_armed_until = Time.get_ticks_msec() + int(CLOSE_CONFIRM_SECONDS * 1000.0)
+		leave_button.text = "Click again to close it for everyone"
+		get_tree().create_timer(CLOSE_CONFIRM_SECONDS).timeout.connect(_disarm_close)
+		return
+	leave_session(GAME_BROWSER_SCENE)
+
+func _disarm_close() -> void:
+	if is_instance_valid(leave_button) and Time.get_ticks_msec() >= _close_armed_until:
+		leave_button.text = _leave_label()
+
+## The host leaving sends every client to the menu.
+func leave_session(to_scene: String = MAIN_MENU_SCENE) -> void:
 	_clear_match_results_overlay()
 	close_menu_overlay()
 	_free_active_map()
@@ -357,7 +378,7 @@ func leave_session() -> void:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
 	GameManager.return_to_menu()
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	get_tree().change_scene_to_file(to_scene)
 
 func close_menu_overlay() -> void:
 	if is_instance_valid(_menu_overlay):
