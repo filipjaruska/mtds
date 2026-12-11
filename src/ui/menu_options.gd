@@ -39,6 +39,7 @@ const KEYBIND_ROWS: Dictionary = {
 @onready var _tab_container: TabContainer = %TabContainer
 @onready var skip_splash: CheckButton = %SkipSplash
 @onready var _play_tutorial: Button = %PlayTutorial
+@onready var _version_label: Label = %VersionLabel
 @onready var resolution: OptionButton = %Resolution
 @onready var fullscreen: CheckButton = %Fullscreen
 @onready var _keybinds_list: VBoxContainer = %KeybindsList
@@ -52,8 +53,7 @@ var _listening_label: Label = null
 var _rebind_armed: bool = false
 
 
-## Opened from the Esc menu during a match: only the options, with a Back
-## button (Esc works too) instead of the menu tab bar.
+## From the Esc menu: Back button instead of the tab bar.
 func show_in_match(on_back: Callable) -> void:
 	_nav_bar.visible = false
 	_match_header.visible = true
@@ -69,6 +69,7 @@ func _ready() -> void:
 	if in_session:
 		_play_tutorial.tooltip_text = "Leave the lobby to play the tutorial."
 	_play_tutorial.pressed.connect(func() -> void: TutorialLauncher.launch(get_tree()))
+	_version_label.text = "Installed version %s" % ProjectSettings.get_setting("application/config/version", "?")
 	_tab_container.set_tab_title(0, "Game")
 	resolution.item_selected.connect(on_resolution_selected)
 	var screen := DisplayServer.screen_get_size()
