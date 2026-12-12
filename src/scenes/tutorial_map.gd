@@ -4,7 +4,7 @@ extends "res://src/scenes/scene_manager.gd"
 ## Shady Fella only appears in the events room and keeps coming back.
 
 ## The events room, in tiles.
-@export var events_room := Rect2i(135, 1, 26, 10):
+@export var events_room := Rect2i(85, 1, 26, 10):
 	set(value):
 		events_room = value
 		queue_redraw()

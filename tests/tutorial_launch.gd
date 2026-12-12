@@ -59,15 +59,18 @@ func _run() -> void:
 	await create_timer(0.4).timeout # the bullet has to fly there first
 	check(target.hp < target.MAX_HP, "a shot damages the target (hp %.0f)" % target.hp)
 
-	# The shuffle room: two of a kind merge into one stack.
-	var pm = player.get_node("PowerupManager")
-	check(map.has_node("CardDrops/Shuffle_1") and map.has_node("CardDrops/Shuffle_2"), "the shuffle room has pairs of cards")
-	check(map.get_node("Signs/Sign7").text.contains("merge"), "the shuffle room's sign explains merging")
+	# The cards room: cards that work on your own, and a pair to stack.
+	check(map.has_node("CardDrops/Stack_1") and map.has_node("CardDrops/Stack_2"), "the cards room has a pair to stack")
+	check(map.get_node("Signs/Sign3").text.contains("stack"), "the cards room's sign says how to stack")
+	check(not map.has_node("WeaponDrops/Weapon_katana"), "no katana in the tutorial")
+	for drop in map.get_node("CardDrops").get_children():
+		check(not [&"switcheroo", &"sixth_sense"].has(drop.powerup_def.id), "only cards that work alone: %s" % drop.powerup_def.id)
+	check(map.get_node("Signs").get_child_count() == 5, "five rooms, five signs")
 
 	# The events room: Shady Fella turns up while you are in it, and stays in it.
 	var director = map.get_node("Events")
 	check(director.active.is_empty(), "no event before the events room")
-	player.global_position = Vector2(140 * 64, 6 * 64)
+	player.global_position = Vector2(90 * 64, 6 * 64)
 	var deadline := Time.get_ticks_msec() + 3000
 	while director.active.is_empty() and Time.get_ticks_msec() < deadline:
 		await process_frame
