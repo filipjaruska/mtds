@@ -499,14 +499,20 @@ func _weeb(game_manager) -> void:
 	if event == null or event.home == null:
 		map.free()
 		return
-	check(event.body.visible and event.state == BossRules.State.BOUND, "he wakes and guards his room")
+	check(event.body.visible and event.state == BossRules.State.ROAMING, "he wakes and comes out after you: no hiding outside his room")
+	check(is_equal_approx(event.hp, 300.0), "300 HP: %s" % event.hp)
 	player.global_position = event.body.global_position + Vector2(-200, 60)
-	check(await wait_until(func(): return health.current_health < 100.0, 5.0), "he dashed in and hit the intruder (hp %s)" % health.current_health)
-	check(event.held_area.has_point(event.body.global_position), "and stayed in his room")
-	check(not event.holds_small_events(), "a guard holds no small events up")
-	event.body.take_hit(10000.0, 1)
-	await frames(3)
-	check(event.state == BossRules.State.DEAD, "killed")
+	check(await wait_until(func(): return health.current_health < 100.0, 5.0), "he dashed in and hit (hp %s)" % health.current_health)
+	check(not event.holds_small_events(), "he holds no small events up")
+	# One katana cut kills him, whatever his health.
+	var holder = player.get_weapon_holder()
+	holder._commit(LoadoutRules.with_weapon(load("res://src/entities/weapons/defs/katana.tres")), true)
+	await frames(2)
+	player.global_position = event.body.global_position + Vector2(-60, 0)
+	await physics_frame
+	var aim: float = (event.body.global_position - player.global_position).angle()
+	map.get_node("Combat").fire(player, player.global_position, PackedFloat32Array([aim]), &"katana", 100.0)
+	check(await wait_until(func(): return event.state == BossRules.State.DEAD, 2.0), "one katana cut kills him (hp %s)" % event.hp)
 	var dual := false
 	var weapon := false
 	for child in map.get_children():
