@@ -19,6 +19,8 @@ const MAX_ORIGIN_DISTANCE := 150.0
 const MAX_SHOTS_PER_SECOND := 50
 ## A slow frame can fire several burst shots in one request.
 const MAX_SHOTS_PER_REQUEST := 4
+## One-cut weapons against NPCs and targets.
+const ONE_CUT_DAMAGE := 1000000.0
 
 var _pending: Array[Dictionary] = []
 var _recent_shots: Dictionary = {} # peer id -> Array of msec timestamps
@@ -359,20 +361,24 @@ func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: 
 		if targets[i].is_hittable() and not _is_friendly_decoy(targets[i], shooter_id):
 			candidates.append({"id": -1000 - i, "position": targets[i].global_position, "health": null})
 	var target_id := WeaponRules.melee_target(origin, aim, stats.max_range, stats.arc_degrees, candidates)
-	if target_id < 0:
-		return
+	if target_id == -1:
+		return # nobody in reach (NPC ids are -1000 and below, never -1)
 	var target: Dictionary = candidates.filter(func(c): return c.id == target_id)[0]
 	var query := PhysicsRayQueryParameters2D.create(origin, target.position, WALL_LAYER | SHIELD_LAYER | NPC_LAYER, exclude)
 	query.collide_with_bodies = true
 	var blocked := space.intersect_ray(query)
 	var dir: Vector2 = (target.position - origin).normalized()
 	var landed := false
+	var one_cut := WeaponDefs.get_def(def_id) != null and WeaponDefs.get_def(def_id).kills_in_one_hit
 	if blocked.is_empty() and target.health:
-		target.health.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
+		if one_cut: # all they have left, through any armour (the scoreboard counts what it took)
+			target.health.apply_damage(target.health.current_health, 1.0, shooter_id)
+		else:
+			target.health.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
 		_show_slash_hit.rpc(target.position - dir * 18.0, dir, BulletFx.Impact.PLAYER)
 		landed = true
 	elif not blocked.is_empty() and blocked.collider.is_in_group(SHOOTABLE):
-		blocked.collider.take_hit(stats.damage, shooter_id)
+		blocked.collider.take_hit(ONE_CUT_DAMAGE if one_cut else stats.damage, shooter_id)
 		_show_slash_hit.rpc(blocked.position, dir, BulletFx.Impact.WALL)
 		landed = true
 	elif not blocked.is_empty() and blocked.collider is RiotShield:

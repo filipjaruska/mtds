@@ -56,9 +56,10 @@ class_name WeaponDef
 @export var melee: bool = false
 ## Width of the swing in front of the player.
 @export_range(10.0, 360.0, 5.0, "suffix:°") var arc_degrees: float = 100.0
-## Landed hits before the blade breaks and is gone (0 = never breaks). Misses
-## don't count. The HUD shows the hits left. With Dual Wield each blade has its own.
+## Hits before the blade breaks (0 = never). Misses don't count.
 @export_range(0, 50) var durability: int = 0
+## One hit kills anything, bosses included. Shields take normal damage.
+@export var kills_in_one_hit: bool = false
 
 @export_group("Sounds")
 ## Every shot or swing. Use an AudioStreamRandomizer for pitch variety.
