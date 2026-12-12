@@ -8,7 +8,7 @@ class_name SixthSenseAbility
 ## How far a bump reaches out for an enemy standing right next to you.
 @export var bulge: float = 70.0
 ## Enemies farther than this make no bump.
-@export var sense_range: float = 1600.0
+@export var sense_range: float = 1840.0
 ## How wide a bump is (degrees, the spread of its curve).
 @export var bulge_width_degrees: float = 16.0
 ## Max bulge from enemies in the same direction, times bulge.
