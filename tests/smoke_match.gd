@@ -83,6 +83,7 @@ func _run() -> void:
 	check(map.has_node("DroppedWeapon_2"), "death dropped the shotgun")
 	await _powerups(map, player, holder)
 	await _event_blocks(map, player, holder)
+	await _point_blank(map, player)
 	await _shady_fella(map, player)
 	await _maid(map, player)
 	map.free()
@@ -236,6 +237,40 @@ func _event_blocks(map: Node, player: Node2D, holder) -> void:
 	await tap("shoot")
 	check(LoadoutRules.active(holder.loadout).ammo == 15, "shooting again once the zone is off")
 	zone.queue_free()
+
+## Hits are traced from the player, not the muzzle: point-blank targets are
+## hit, and a wall the muzzle pokes through still blocks.
+func _point_blank(map: Node, player: Node2D) -> void:
+	var combat = map.get_node("Combat")
+	var target: Node2D = load("res://src/entities/training_target.tscn").instantiate()
+	map.add_child(target)
+	target.global_position = player.global_position + Vector2(40, 0)
+	await physics_frame
+	await physics_frame
+	var muzzle: Vector2 = player.global_position + Vector2(50, 0)
+	combat.fire(player, muzzle, PackedFloat32Array([0.0]), &"pistol", 650.0)
+	check(await wait_until(func(): return target.hp < target.MAX_HP, 2.0), "a target 40 px away is hit (the muzzle is past it)")
+	# A thin wall between the player and the muzzle stops the shot.
+	var wall := StaticBody2D.new()
+	wall.collision_layer = 4
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(8, 200)
+	shape.shape = box
+	wall.add_child(shape)
+	map.add_child(wall)
+	wall.global_position = player.global_position + Vector2(30, 0)
+	target.global_position = player.global_position + Vector2(120, 0)
+	target.hp = target.MAX_HP
+	await physics_frame
+	await physics_frame
+	await create_timer(0.6).timeout
+	combat.fire(player, muzzle, PackedFloat32Array([0.0]), &"pistol", 650.0)
+	await create_timer(0.6).timeout
+	check(is_equal_approx(target.hp, target.MAX_HP), "no shooting through a wall the muzzle pokes past (hp %s)" % target.hp)
+	wall.queue_free()
+	target.queue_free()
+	await frames(2)
 
 ## Shady Fella: trade with him, one card each, shoot him and he drops a card and runs.
 func _shady_fella(map: Node, player: Node2D) -> void:

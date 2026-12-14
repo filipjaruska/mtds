@@ -95,7 +95,7 @@ func _predict(item: Dictionary) -> void:
 	var speed: float = WeaponDefs.get_def(item.def).bullet_speed if WeaponDefs.has(item.def) else BulletFx.DEFAULT_SPEED
 	var look: PackedScene = WeaponDefs.get_def(item.def).bullet_scene if WeaponDefs.has(item.def) else null
 	for rot in item.rotations:
-		var hit := cast_piercing(space, item.origin, rot, item.range, exclude, pierce)
+		var hit := cast_piercing(space, item.origin, rot, item.range, exclude, pierce, shooter.global_position)
 		BulletFx.spawn(get_parent(), item.origin, hit.end, hit.impact, speed, look)
 
 func _resolve(item: Dictionary) -> void:
@@ -130,7 +130,7 @@ func _resolve(item: Dictionary) -> void:
 	if stats.melee:
 		_resolve_swing(shooter, shooter_id, def.id, holder.is_dual_wield_active(), item.rotations[0], stats, space, exclude)
 		return
-	_shoot(origin, item.rotations, def, stats, exclude, space, shooter_id)
+	_shoot(origin, item.rotations, def, stats, exclude, space, shooter_id, shooter.global_position)
 	_copy_to_decoys(shooter, shooter_id, def.id, item.rotations)
 
 ## Host: the shooter's decoys that copy shots fire harmless copies (Decoy card).
@@ -255,12 +255,13 @@ static func cast_rail(space: PhysicsDirectSpaceState2D, origin: Vector2, rotatio
 	return out
 
 ## Host: hits land when the bullets arrive. shooter_id 0 = an NPC.
+## `from`: where the shooter stands (see cast_piercing).
 func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stats: Dictionary,
-		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int) -> void:
+		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF) -> void:
 	var ends := PackedVector2Array()
 	var impacts := PackedByteArray()
 	for rot in rotations:
-		var hit := cast_piercing(space, origin, rot, stats.max_range, exclude, stats.pierce)
+		var hit := cast_piercing(space, origin, rot, stats.max_range, exclude, stats.pierce, from)
 		ends.append(hit.end)
 		impacts.append(hit.impact)
 		for victim in hit.healths:
@@ -307,15 +308,14 @@ func npc_swing(attacker: Node2D, target: Node2D, def_id: StringName) -> void:
 		blocked.collider.take_hit(def.damage)
 		_show_slash_hit.rpc(blocked.position, dir, BulletFx.Impact.SHIELD)
 
-## Host: an NPC (Tutankhamun) fires `def_id` from `origin`. `exclude`: what the
-## shots pass through (the NPC's own body).
-func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, exclude: Array[RID]) -> void:
+## Host: NPC gunfire. `exclude`: the NPC's own body.
+func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, exclude: Array[RID], from: Vector2 = Vector2.INF) -> void:
 	var def := WeaponDefs.get_def(def_id)
 	if not multiplayer.is_server() or def == null:
 		return
 	var space := get_viewport().world_2d.direct_space_state
 	_play_npc_shot.rpc(origin, def_id)
-	_shoot(origin, rotations, def, WeaponRules.effective_stats(def), exclude, space, 0)
+	_shoot(origin, rotations, def, WeaponRules.effective_stats(def), exclude, space, 0, from)
 
 ## Every peer: NPC shot sound (player shots play theirs in WeaponHolder).
 @rpc("authority", "call_local", "unreliable")
@@ -413,16 +413,19 @@ static func cast_shot(space: PhysicsDirectSpaceState2D, origin: Vector2, rotatio
 	var hit := cast_piercing(space, origin, rotation, max_range, exclude, 0)
 	return {"end": hit.end, "health": hit.healths[0] if not hit.healths.is_empty() else null, "shield": hit.shield}
 
-## One shot that passes through up to `pierce` players and stops at the next
-## player, a wall or a riot shield.
-## Returns {end: Vector2, healths: Array (players hit, nearest first),
-## shield: RiotShield or null, impact: BulletFx.Impact (what stopped the shot)}.
-static func cast_piercing(space: PhysicsDirectSpaceState2D, origin: Vector2, rotation: float, max_range: float, exclude: Array[RID], pierce: int) -> Dictionary:
-	var to := origin + Vector2.RIGHT.rotated(rotation) * max_range
+## Passes through `pierce` players, stops at the next one, a wall or a shield.
+## Traced from `from` (the shooter's body), not the muzzle, so point-blank
+## targets and walls the muzzle pokes through still count.
+## Returns {end, healths (nearest first), shield, impact}.
+static func cast_piercing(space: PhysicsDirectSpaceState2D, origin: Vector2, rotation: float, max_range: float,
+		exclude: Array[RID], pierce: int, from: Vector2 = Vector2.INF) -> Dictionary:
+	var dir := Vector2.RIGHT.rotated(rotation)
+	var to := origin + dir * max_range
+	var start := from if from.is_finite() else origin
 	var skip: Array[RID] = exclude.duplicate()
 	var healths: Array = []
 	while true:
-		var query := PhysicsRayQueryParameters2D.create(origin, to, HITBOX_LAYER | WALL_LAYER | SHIELD_LAYER | NPC_LAYER, skip)
+		var query := PhysicsRayQueryParameters2D.create(start, to, HITBOX_LAYER | WALL_LAYER | SHIELD_LAYER | NPC_LAYER, skip)
 		query.collide_with_areas = true
 		# Player bodies are on layer 1, which isn't in the mask.
 		query.collide_with_bodies = true
@@ -435,14 +438,18 @@ static func cast_piercing(space: PhysicsDirectSpaceState2D, origin: Vector2, rot
 			if health and not healths.has(health):
 				healths.append(health)
 				if healths.size() > pierce:
-					return {"end": hit.position, "healths": healths, "shield": null, "target": null, "impact": BulletFx.Impact.PLAYER}
+					return {"end": _ahead_of(origin, dir, hit.position), "healths": healths, "shield": null, "target": null, "impact": BulletFx.Impact.PLAYER}
 			skip.append(hit.rid)
 			continue
 		var shield := collider as RiotShield
 		var target: Node = collider if collider.is_in_group(SHOOTABLE) else null
-		return {"end": hit.position, "healths": healths, "shield": shield, "target": target,
+		return {"end": _ahead_of(origin, dir, hit.position), "healths": healths, "shield": shield, "target": target,
 			"impact": BulletFx.Impact.SHIELD if shield else BulletFx.Impact.WALL}
 	return {} # unreachable
+
+## Point-blank hits behind the muzzle are drawn at the muzzle.
+static func _ahead_of(muzzle: Vector2, dir: Vector2, point: Vector2) -> Vector2:
+	return point if (point - muzzle).dot(dir) > 0.0 else muzzle
 
 ## A decoy of `shooter_id` or of a teammate: their shots and blades pass it.
 static func _is_friendly_decoy(node: Node, shooter_id: int) -> bool:
