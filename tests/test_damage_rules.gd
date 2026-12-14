@@ -13,6 +13,7 @@ func test_resistance_is_capped() -> void:
 func test_apply_reports_death_once() -> void:
 	var first := DamageRules.apply(10.0, 15.0)
 	check(first.died)
+	check_eq(first.health, 0.0, "health stops at 0 (the HUD never shows -5)")
 	check(not DamageRules.apply(first.health, 5.0).died, "already dead")
 
 func test_fire_budget_allows_dual_bursts() -> void:
