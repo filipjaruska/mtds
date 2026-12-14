@@ -1,10 +1,11 @@
 extends CanvasLayer
-## The end-of-match screen: who won (from your point of view), the top three on
-## a podium, the full score table, and a countdown back to the lobby.
+## End-of-match screen: outcome, podium, score table, XP.
 
 signal continue_pressed
 
 const AUTO_CONTINUE_SECONDS: float = 12.0
+## Continue is locked this long so a late shot click doesn't skip the screen.
+const CONTINUE_GRACE_SECONDS: float = 1.0
 const PODIUM_CARD := preload("res://src/ui/library/podium_card.tscn")
 
 @onready var continue_button: Button = %ContinueButton
@@ -35,6 +36,10 @@ func setup(results: Array) -> void:
 
 	_time_remaining = AUTO_CONTINUE_SECONDS
 	_continued = false
+	continue_button.disabled = true
+	get_tree().create_timer(CONTINUE_GRACE_SECONDS).timeout.connect(func() -> void:
+		if is_instance_valid(continue_button):
+			continue_button.disabled = false)
 	_update_timer_label()
 	set_process(true)
 
