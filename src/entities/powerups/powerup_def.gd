@@ -1,14 +1,11 @@
+@tool
 extends Resource
 class_name PowerupDef
-## A powerup card as plain data.
-##
-## A card's effect is stat bonuses (Effect > Modifiers, see CardModifiers)
-## and/or an ability (Effect > Ability: pick one of the CardAbility types, e.g.
-## RiotShieldAbility, and set its fields).
-##
-## To add a powerup: duplicate a file in res://src/entities/powerups/defs/ and
-## give it a new `id`. It is registered automatically (see PowerupDefs).
+## A card: stat bonuses (Modifiers) and/or an ability.
+## New card: duplicate defs/_template.tres.
 
+## Only templates have these notes.
+@export_multiline var template_notes: String = ""
 @export var id: StringName
 @export var display_name: String = ""
 @export_multiline var description: String = ""
@@ -51,6 +48,10 @@ func get_type_description() -> String:
 func modifier_values() -> Dictionary:
 	return modifiers.to_dict() if modifiers else {}
 
-## The ability's name (&"riot_shield", ...), or &"" for none.
+## &"" when none.
 func ability_kind() -> StringName:
 	return ability.get_kind() if ability else &""
+
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "template_notes" and template_notes.is_empty():
+		property.usage = PROPERTY_USAGE_NO_EDITOR

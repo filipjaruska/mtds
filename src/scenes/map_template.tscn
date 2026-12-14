@@ -20,10 +20,20 @@ tile_set = ExtResource("4_vhf6y")
 
 [node name="MapTemplate" type="Node2D" unique_id=1632001643]
 script = ExtResource("1_j6vsv")
+editor_description = "A new map:
+1. Duplicate this scene into src/scenes/maps/ (every scene there is in the lobby).
+2. Rooms: a MapRoom per room under Rooms, each with its own Floor and Walls tile layers (walls on physics layer 3).
+3. Doorways: a RoomDoor at each gap in a room's wall, arrow pointing out.
+4. Corridors: a RoomLink under Links for each pair of rooms to connect (Chance below 1: only sometimes).
+5. Spawns, weapons, cards: SpawnPoint, WeaponSpawner, PowerupSpawner next to Rooms; each moves with the room it stands in.
+6. Optional: Swap Group (rooms trade places), RoomSpot (more places to trade), Gated (closed until an event opens it), EventGate (a door inside a room), RoomVariants (one child kept per match), FishingSpot (by water), Outdoors under Layout Rules.
+7. Events: add their specs to Events on the root (see src/entities/events/_templates/).
+8. \"Reroll layout preview\" on the root shows a layout; yellow warnings say what is missing. Then clear these notes."
 playerScene = ExtResource("2_l3vd8")
 layout_rules = SubResource("Resource_jmx84")
 
 [node name="Rooms" type="Node2D" parent="." unique_id=37206710]
+editor_description = "One MapRoom per room: Floor, Walls (tile layers) and Doors (RoomDoor markers at the gaps, arrow out)."
 
 [node name="RoomA" type="Node2D" parent="Rooms" unique_id=334305082]
 script = ExtResource("5_pmpw7")
@@ -203,6 +213,7 @@ position = Vector2(448, 1312)
 spawn_area_size = Vector2(320, 192)
 
 [node name="Links" type="Node2D" parent="." unique_id=1905343321]
+editor_description = "One RoomLink per corridor: From and To rooms; Chance below 1 for one that is only there sometimes."
 
 [node name="RoomA_RoomB" type="Node2D" parent="Links" unique_id=674632171]
 script = ExtResource("15_cunhl")

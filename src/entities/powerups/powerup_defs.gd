@@ -29,6 +29,8 @@ static func _ensure_loaded() -> void:
 	for file in ResourceLoader.list_directory(DEFS_DIR):
 		if not file.ends_with(".tres") and not file.ends_with(".res"):
 			continue
+		if file.begins_with("_"):
+			continue
 		var def := load(DEFS_DIR + file) as PowerupDef
 		if def == null:
 			push_warning("PowerupDefs: %s is not a PowerupDef" % file)

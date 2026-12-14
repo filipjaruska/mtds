@@ -4,9 +4,9 @@ class_name GameMap
 ## Root of a playable map: puts its rooms together, spawns the players and
 ## owns map-level network objects such as dropped weapon pickups.
 ##
-## Making a map: duplicate res://src/scenes/map_template.tscn into
-## res://src/scenes/maps/ (every scene there is listed in the lobby). A map is
-## one scene with its rooms painted in place:
+## Making a map: duplicate res://src/scenes/map_template.tscn and follow the
+## notes on its root (Editor Description). A map is one scene with its rooms
+## painted in place:
 ##   - MapRoom nodes, each with its own Floor and Walls tile layers (any size
 ##     and shape) and RoomDoor nodes at the gaps in its walls
 ##   - RoomLink nodes: which rooms get a corridor between them (with a chance)

@@ -12,6 +12,8 @@ enum Size {
 	BIG,
 }
 
+## Only templates have notes. Hidden when empty.
+@export_multiline var template_notes: String = ""
 ## The event's scene (root extends GameEvent).
 @export var scene: PackedScene
 @export var size: Size = Size.SMALL:
@@ -45,5 +47,7 @@ enum Size {
 
 # big events are timed by the match, so their timing fields are hidden
 func _validate_property(property: Dictionary) -> void:
+	if property.name == "template_notes" and template_notes.is_empty():
+		property.usage = PROPERTY_USAGE_NO_EDITOR
 	if size == Size.BIG and property.name in ["first_after_min", "first_after_max", "every_min", "every_max", "max_active", "max_runs"]:
 		property.usage = PROPERTY_USAGE_NO_EDITOR

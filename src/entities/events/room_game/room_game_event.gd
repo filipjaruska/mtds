@@ -1,27 +1,11 @@
 extends GameEvent
 class_name RoomGameEvent
-## A room game (PvE): once a match a semi-permanent room opens for a while and
-## is a no-fighting zone. Whoever is inside when the doors shut plays a quick
-## game at the table, with no choices to make:
-##   - anyone without cards is given some first: the stake;
-##   - the game decides, per player: lose all cards, keep them, or win more;
-##   - then the players are sent back out to spawn points, the table is taken
-##     away and the room stays open as a normal room. A card area in the room
-##     that starts switched off (PowerupSpawner.enabled) switches on then:
-##     something to come back for.
-## The room is the map's MapRoom with the gate `gate`; the table (RoomGameTable)
-## stands in it. Maps without one never run the event.
-##
-## This script does the room; a game extends it (BlackjackEvent) and fills in:
-##   play_game(players)        host: plays the whole game; returns what every
-##                             peer needs to show it, with "results" (one per
-##                             player: LOSE_ALL, KEEP or cards won) and
-##                             "seconds" (how long it takes to watch)
-##   _game_started(game)       every peer: set up the table's show
-##   _game_tick()              every peer, every frame while it plays
-##   _game_over()              every peer: show the results on the table
-##   hud_line(seat)            the line under the title on a player's screen
-##   _game_cleared()           every peer: the table is taken away
+## Base for room games. A gated room opens as a calm zone; whoever is inside
+## when the doors shut plays at the table (players with no cards get a stake),
+## then everyone is sent out and the room stays open. A disabled card area in
+## the room turns on afterwards.
+## New game: duplicate events/_templates/room_game.gd and .tscn. Override
+## play_game, _game_started, _game_tick, _game_over, hud_line, _game_cleared.
 
 enum Phase {OPEN, PLAYING, RESULT, DONE}
 ## Result: lose every card. 0 = keep them, above 0 = cards won.

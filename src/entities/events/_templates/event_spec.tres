@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EventSpec" format=3]
+
+[ext_resource type="Script" path="res://src/systems/events/event_spec.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+template_notes = "Every event needs one (with its scene):
+1. Duplicate this file next to the event's scene and set Scene to it.
+2. Size: Small keeps its own timing (When); Big comes once, at about 1/3 or 2/3 of the match.
+3. Display Name: what the strip under the clock says.
+4. Alternative (optional): another event that sometimes comes in this one's turn instead.
+5. Add the spec to Events on each map's root that should have it. Clear these notes."
+display_name = "New event"

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/entities/weapons/weapon_def.gd" id="1_def"]
+[ext_resource type="PackedScene" uid="uid://cslbakgrwn56g" path="res://src/entities/weapons/pistol.tscn" id="2_view"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/pistol_fire.tres" id="snd_1"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/pistol_reload.tres" id="snd_2"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/pistol_equip.tres" id="snd_3"]
+
+[resource]
+script = ExtResource("1_def")
+template_notes = "A new weapon:
+1. Duplicate this file in this folder and name it after the weapon (no _ in front).
+2. Set Id (unique, no spaces) and Display Name.
+3. Set the numbers: every field has a tooltip.
+4. Its look: duplicate src/entities/weapons/pistol.tscn, swap in its art, and set it as View Scene.
+5. Sounds: point Fire / Reload / Equip at sounds (see src/assets/sounds/_template.tres).
+6. Clear these notes. It is in the game from now on (spawners, the debug map)."
+id = &"template"
+display_name = "New weapon"
+fire_rate = 2.0
+spread_degrees = 1.4
+pellets = 1
+fire_pattern = "random"
+damage = 10.0
+armor_penetration = 0.0
+max_range = 650.0
+range_class = "standard"
+bullet_speed = 2400.0
+mag_size = 16
+reload_time = 2.0
+move_speed_mult = 0.85
+slow_duration = 0.3
+view_scene = ExtResource("2_view")
+fire_sound = ExtResource("snd_1")
+reload_sound = ExtResource("snd_2")
+equip_sound = ExtResource("snd_3")

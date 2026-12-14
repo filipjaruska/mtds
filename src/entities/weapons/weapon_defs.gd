@@ -1,7 +1,6 @@
 extends RefCounted
 class_name WeaponDefs
-## Registry of every WeaponDef in DEFS_DIR, keyed by id. Ids are what goes over
-## the network, so peers never send resource paths or scenes to each other.
+## Every WeaponDef in DEFS_DIR by id. Only ids are sent over the network.
 
 const DEFS_DIR := "res://src/entities/weapons/defs/"
 const DEFAULT_ID := &"pistol"
@@ -28,6 +27,8 @@ static func _ensure_loaded() -> void:
 		return
 	for file in ResourceLoader.list_directory(DEFS_DIR):
 		if not file.ends_with(".tres") and not file.ends_with(".res"):
+			continue
+		if file.begins_with("_"):
 			continue
 		var def := load(DEFS_DIR + file) as WeaponDef
 		if def == null:

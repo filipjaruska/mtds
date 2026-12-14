@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PowerupDef" format=3]
+
+[ext_resource type="Script" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://bf0oblurg8mlo" path="res://src/assets/cards/dual_wield (tmp).png" id="2_card"]
+
+[resource]
+script = ExtResource("1_def")
+template_notes = "A new card:
+1. Duplicate this file in this folder and name it after the card (no _ in front).
+2. Set Id (unique) and Display Name. Description: one short line.
+3. Card Texture: a copy of an existing card image, renamed \"<id> (tmp).png\".
+4. What it does: stat bonuses under Effect > Modifiers, and/or an ability under Effect > Ability
+   (pick one, or write a new one from abilities/_template_ability.gd).
+5. Stacking: every card needs its own reason to stack (per-stack numbers, or something new from N stacks).
+6. Clear these notes. It is in the game from now on."
+id = &"template"
+display_name = "New card"
+card_texture = ExtResource("2_card")
+description = "Does something good."
+rarity_color = Color(0, 1, 1, 1)
+duration = 20.0
+max_uses = 0
+uses_per_stack = 0
+consume_use_on_fire = false
+max_stack_count = 4
+stack_multiplier = 1.0
+stack_bonus_per_card = 0.0

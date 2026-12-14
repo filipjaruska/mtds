@@ -1,21 +1,8 @@
 extends GameEvent
 class_name MaidEvent
-## The maid: a small event that sometimes comes in Shady Fella's turn (his
-## EventSpec's Alternative). She turns up out of the way, opens a portal to her
-## pocket dimension and walks round it, inviting players in.
-##   - Shoot her: she runs into her portal and it closes behind her.
-##   - Walk into the portal: you are pulled into her pocket dimension (the
-##     first player only). You vanish from the match (HealthComponent.pocket)
-##     and fight her on your screen (PocketOverlay): click as fast as you can
-##     to fill the meter while she pulls it back (MaidRules).
-##       win:  thrown back out of the portal with `cards_won` cards;
-##       lose: every card is gone and you are sent to a spawn point.
-##     She stays in there and the portal closes.
-##   - Nobody comes in `stay_seconds`: she goes into the portal and it closes.
-## The scene (maid.tscn) needs: Body (NpcBody) with Look and Name, Portal with
-## Look and Area (Area2D, players' layer), and a MultiplayerSynchronizer on
-## Body:position. The host runs her; everything but her position is synced by
-## the RPCs below.
+## The maid circles a portal. Shoot her and she leaves; step in and you fight
+## her alone in a click battle (win cards or lose your hand). She leaves when
+## nobody comes. New one: duplicate events/_templates/portal_npc.tscn.
 
 const State := MaidRules.State
 const OVERLAY := preload("res://src/entities/events/maid/pocket_overlay.tscn")

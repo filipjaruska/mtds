@@ -1,18 +1,7 @@
 extends GameEvent
 class_name RoamingNpcEvent
-## A roaming NPC: someone who wanders the map with a few cards (Shady Fella).
-##   - Walk up to him and press interact: pick one of his cards. While you
-##     choose he waits; you can still be shot. Walking away, getting hurt or
-##     taking too long closes the choice. The next player may take one of the
-##     cards left; each player gets one.
-##   - Shoot him: one of his cards drops where he stands and he runs off.
-##   - He leaves when his cards are gone or after a while.
-## A new one is a new scene (look, name, lines, numbers) with this script; see
-## shady_fella/shady_fella.tscn. (The maid, who sometimes comes in his turn, is
-## an event of her own: MaidEvent.) The scene needs: Body (NpcBody) with Look,
-## Name, Prompt and Reach (Area2D), and a MultiplayerSynchronizer on Body:position.
-## The host runs him (RoamingNpcRules decide); everything but his position is
-## synced by the RPCs below.
+## Wanders the map offering cards, one per player. Shoot him and he drops one
+## and runs. New one: duplicate events/_templates/roaming_npc.tscn.
 
 const State := RoamingNpcRules.State
 const DIALOG := preload("res://src/entities/events/roaming_npc/trade_dialog.tscn")

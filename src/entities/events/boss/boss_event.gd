@@ -10,8 +10,8 @@ class_name BossEvent
 ##   - he fights with a weapon (a WeaponDef: its damage, fire, burn...); with a
 ##     melee weapon he closes in, dashes the last stretch and swings;
 ##   - killed, he drops a weapon and cards.
-## A new boss is a new scene (look, name, lines, numbers) with this script; see
-## tutankhamun/tutankhamun.tscn. The scene needs: Body (NpcBody) with Look
+## A new boss: duplicate events/_templates/boss.tscn (and boss_lair.tscn) and
+## follow its notes. The scene needs: Body (NpcBody) with Look
 ## (Look/Weapon turns to aim), Name, HealthBar/Fill, and a MultiplayerSynchronizer
 ## on Body:position and Body/Look/Weapon:rotation.
 ## The host runs him (BossRules decide); everything else goes by the RPCs below.

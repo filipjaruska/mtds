@@ -1,12 +1,10 @@
+@tool
 extends Resource
 class_name WeaponDef
-## Everything that makes a weapon *that* weapon, as plain data.
-##
-## To add a weapon: duplicate a file in res://src/entities/weapons/defs/, give it
-## a new `id`, tweak the numbers and point `view_scene` at its art. It is picked
-## up automatically (see WeaponDefs). No code needed unless you want a new
-## `fire_pattern` (see WeaponRules.shot_offsets).
+## Weapon stats. New weapon: duplicate defs/_template.tres.
 
+## Only templates have these notes.
+@export_multiline var template_notes: String = ""
 @export var id: StringName
 @export var display_name: String = ""
 
@@ -81,3 +79,7 @@ class_name WeaponDef
 
 func get_display_name() -> String:
 	return display_name if not display_name.is_empty() else String(id).capitalize()
+
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "template_notes" and template_notes.is_empty():
+		property.usage = PROPERTY_USAGE_NO_EDITOR
