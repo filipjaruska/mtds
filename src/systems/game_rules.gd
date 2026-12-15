@@ -30,6 +30,15 @@ class_name GameRules
 @export_range(0.05, 1.0, 0.05, "suffix:s") var dash_seconds: float = 0.3
 ## Dash + Ctrl slides; this is how long the slide takes to stop.
 @export_range(0.1, 3.0, 0.05, "suffix:s") var slide_seconds: float = 0.8
+## Standing still builds a heat haze around a player (everyone's Superhot):
+## bullets crossing it slow down, more the deeper they get, so a player who
+## stood still can see a shot coming and slide off its line. Starts after...
+@export_range(0.0, 5.0, 0.05, "suffix:s") var haze_after_seconds: float = 0.3
+## ...and is at full strength after this much more stillness.
+@export_range(0.1, 10.0, 0.1, "suffix:s") var haze_build_seconds: float = 1.5
+@export_range(40.0, 600.0, 5.0, "suffix:px") var haze_radius: float = 150.0
+## Slowest bullet speed in a full haze (0.05 = 5%).
+@export_range(0.01, 1.0, 0.01) var haze_slowest: float = 0.05
 @export_range(0.5, 10.0, 0.1, "suffix:s") var dash_cooldown_seconds: float = 3.5
 @export_range(10.0, 1000.0, 5.0, "suffix:HP") var max_health: float = 100.0
 ## Health regen starts this long after the last hit...
@@ -51,7 +60,6 @@ class_name GameRules
 @export_range(0.0, 5.0, 0.1, "suffix:s") var drop_cooldown_seconds: float = 1.0
 
 @export_group("Chat")
-## Longest message, in characters.
 @export_range(10, 200) var chat_max_length: int = 80
 ## Spam guard: at most this many messages...
 @export_range(1, 20) var chat_rate_count: int = 3

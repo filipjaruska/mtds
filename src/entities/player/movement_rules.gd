@@ -6,6 +6,7 @@ class_name MovementRules
 ##   Dash   reposition: a burst along the movement keys.
 ##   Slide  dash + Ctrl: carry on, slowing down, on a committed line, with the
 ##          crouch's wide view and no firing slowdown; it ends in a crouch.
+##   Haze   standing still: bullets crossing it slow down (everyone's Superhot).
 
 ## Ramps from `base` to `top` over `ramp` seconds of walking.
 static func walk_speed(base: float, top: float, walked: float, ramp: float) -> float:
@@ -19,6 +20,50 @@ static func slide_speed(start: float, elapsed: float, seconds: float) -> float:
 		return 0.0
 	var left := clampf(1.0 - elapsed / seconds, 0.0, 1.0)
 	return start * left * left
+
+## A haze's strength (0..1) after `still` seconds without moving: nothing for
+## `after` seconds, then building up over `build`.
+static func haze_strength(still: float, after: float, build: float) -> float:
+	return clampf((still - after) / maxf(build, 0.001), 0.0, 1.0)
+
+## Bullet speed factor (1 = full) at `dist`: full outside `radius`, slowest at `core`.
+static func haze_factor(dist: float, radius: float, core: float, strength: float, slowest: float) -> float:
+	if strength <= 0.0 or dist >= radius:
+		return 1.0
+	var x := clampf((dist - core) / maxf(radius - core, 1.0), 0.0, 1.0)
+	return lerpf(lerpf(1.0, slowest, strength), 1.0, x * x)
+
+## Overlapping hazes multiply.
+static func slow_at(point: Vector2, hazes: Array, radius: float, core: float, slowest: float) -> float:
+	var factor := 1.0
+	for h in hazes:
+		factor *= haze_factor(point.distance_to(h.center), radius, core, h.strength, slowest)
+	return factor
+
+## Travel time through hazes. Without hazes: distance / speed.
+static func travel_time(start: Vector2, dir: Vector2, distance: float, speed: float, hazes: Array,
+		radius: float, core: float, slowest: float) -> float:
+	speed = maxf(speed, 1.0)
+	var near: Array = []
+	for h in hazes:
+		var t := clampf((h.center - start).dot(dir), 0.0, distance)
+		if (start + dir * t).distance_to(h.center) < radius:
+			near.append(h)
+	if near.is_empty() or distance <= 0.0:
+		return distance / speed
+	const STEPS := 96
+	var step := distance / STEPS
+	var time := 0.0
+	for i in range(STEPS):
+		var at := start + dir * (step * (i + 0.5))
+		time += step / (speed * slow_at(at, near, radius, core, slowest))
+	return time
+
+static func on_line(point: Vector2, start: Vector2, dir: Vector2, reach: float) -> bool:
+	var t := (point - start).dot(dir)
+	if t < 0.0:
+		return false
+	return (start + dir * t).distance_to(point) <= reach
 
 ## Full length even on a half-tilted stick. No keys held: toward the aim.
 static func dash_direction(move: Vector2, aim: Vector2) -> Vector2:

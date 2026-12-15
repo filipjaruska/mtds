@@ -5,6 +5,7 @@ class_name CombatServer
 ## the shot against its own copy of the shooter, raycasts and applies damage.
 ## Raycasts run in _physics_process (physics space is only safe there).
 
+const RULES: GameRules = preload("res://src/game_rules.tres")
 const HITBOX_LAYER := 2 # physics layer 2 "hitboxes"
 const WALL_LAYER := 4 # physics layer 3 "walls" (map TileSets use this)
 const SHIELD_LAYER := RiotShield.SHIELD_LAYER # physics layer 4 "shields"
@@ -19,6 +20,8 @@ const MAX_ORIGIN_DISTANCE := 150.0
 const MAX_SHOTS_PER_SECOND := 50
 ## A slow frame can fire several burst shots in one request.
 const MAX_SHOTS_PER_REQUEST := 4
+## Must match the hitbox in player.tscn.
+const HITBOX_RADIUS := 26.0
 ## One-cut weapons against NPCs and targets.
 const ONE_CUT_DAMAGE := 1000000.0
 
@@ -94,9 +97,10 @@ func _predict(item: Dictionary) -> void:
 	var pierce: int = holder.stats_for(item.def).pierce if holder and WeaponDefs.has(item.def) else 0
 	var speed: float = WeaponDefs.get_def(item.def).bullet_speed if WeaponDefs.has(item.def) else BulletFx.DEFAULT_SPEED
 	var look: PackedScene = WeaponDefs.get_def(item.def).bullet_scene if WeaponDefs.has(item.def) else null
+	var hazes := HazeComponent.hazes_in(get_tree())
 	for rot in item.rotations:
 		var hit := cast_piercing(space, item.origin, rot, item.range, exclude, pierce, shooter.global_position)
-		BulletFx.spawn(get_parent(), item.origin, hit.end, hit.impact, speed, look)
+		BulletFx.spawn(get_parent(), item.origin, hit.end, hit.impact, speed, look, hazes)
 
 func _resolve(item: Dictionary) -> void:
 	var shooter_id: int = item.shooter_id
@@ -260,31 +264,64 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF) -> void:
 	var ends := PackedVector2Array()
 	var impacts := PackedByteArray()
+	# Hazes (standing still) are read now: a bullet keeps the drag it was fired into.
+	var hazes := HazeComponent.hazes_in(get_tree())
+	var start := from if from.is_finite() else origin
 	for rot in rotations:
+		var dir := Vector2.RIGHT.rotated(rot)
 		var hit := cast_piercing(space, origin, rot, stats.max_range, exclude, stats.pierce, from)
 		ends.append(hit.end)
 		impacts.append(hit.impact)
 		for victim in hit.healths:
-			_on_arrival(origin, victim.global_position, def.bullet_speed, func() -> void:
-				if is_instance_valid(victim):
-					victim.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
-					victim.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id))
+			var reach := maxf(start.distance_to(victim.global_position) - HITBOX_RADIUS, 0.0)
+			var delay := _flight(start, dir, reach, def.bullet_speed, hazes)
+			# Slowed by a haze: the player had time to see it, and a hit lands only
+			# if they're still on its line. Not slowed: as decided when fired.
+			var dodgeable := delay > reach / maxf(def.bullet_speed, 1.0) + 0.02
+			_after(delay, func() -> void:
+				if not is_instance_valid(victim):
+					return
+				if dodgeable and not MovementRules.on_line(victim.global_position, start, dir, HITBOX_RADIUS):
+					return # stepped off the line in time
+				victim.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
+				victim.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id))
+		var to_end := _flight(start, dir, start.distance_to(hit.end), def.bullet_speed, hazes)
 		if hit.shield:
 			var shield: RiotShield = hit.shield
-			_on_arrival(origin, hit.end, def.bullet_speed, func() -> void:
+			_after(to_end, func() -> void:
 				if is_instance_valid(shield):
 					shield.take_hit(stats.damage))
 		if hit.target:
 			var target: Node = hit.target
-			_on_arrival(origin, hit.end, def.bullet_speed, func() -> void:
+			_after(to_end, func() -> void:
 				if is_instance_valid(target):
 					target.take_hit(stats.damage, shooter_id))
 
+	var packed := _pack_hazes(hazes)
 	for peer in multiplayer.get_peers():
 		if peer != shooter_id:
-			_show_tracers.rpc_id(peer, origin, ends, impacts, def.id)
+			_show_tracers.rpc_id(peer, origin, ends, impacts, def.id, packed)
 	if shooter_id != multiplayer.get_unique_id():
-		_spawn_tracers(origin, ends, impacts, def.id)
+		_spawn_tracers(origin, ends, impacts, def.id, packed)
+
+## How long a bullet takes to fly `distance` along `dir` from `start`, through `hazes`.
+func _flight(start: Vector2, dir: Vector2, distance: float, speed: float, hazes: Array) -> float:
+	return MovementRules.travel_time(start, dir, distance, speed, hazes,
+		RULES.haze_radius, HITBOX_RADIUS, RULES.haze_slowest)
+
+## Hazes for an RPC: [center, strength, center, strength, ...].
+static func _pack_hazes(hazes: Array) -> Array:
+	var out: Array = []
+	for h in hazes:
+		out.append(h.center)
+		out.append(h.strength)
+	return out
+
+static func _unpack_hazes(packed: Array) -> Array:
+	var out: Array = []
+	for i in range(0, packed.size() - 1, 2):
+		out.append({"center": packed[i], "strength": float(packed[i + 1])})
+	return out
 
 ## Host: an NPC (the Weeb) swings melee weapon `def_id` at `target` (a player):
 ## it lands unless a wall or riot shield is in between or the target is out of
@@ -326,7 +363,9 @@ func _play_npc_shot(origin: Vector2, def_id: StringName) -> void:
 
 ## Damage lands when the visible bullet does. The target may be gone by then.
 func _on_arrival(from: Vector2, to: Vector2, speed: float, effect: Callable) -> void:
-	var delay := from.distance_to(to) / maxf(speed, 1.0)
+	_after(from.distance_to(to) / maxf(speed, 1.0), effect)
+
+func _after(delay: float, effect: Callable) -> void:
 	if delay < 0.01:
 		effect.call()
 		return
@@ -398,15 +437,17 @@ func _within_budget(shooter_id: int, shot_count: int, now: int) -> bool:
 	return result.allowed
 
 @rpc("authority", "call_remote", "unreliable")
-func _show_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName) -> void:
-	_spawn_tracers(origin, ends, impacts, def_id)
+func _show_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName, hazes: Array = []) -> void:
+	_spawn_tracers(origin, ends, impacts, def_id, hazes)
 
-func _spawn_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName) -> void:
+## `hazes`: packed (see _pack_hazes); the bullets drag through them.
+func _spawn_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName, hazes: Array = []) -> void:
+	var drag := _unpack_hazes(hazes)
 	var def := WeaponDefs.get_def(def_id)
 	var speed := def.bullet_speed if def else BulletFx.DEFAULT_SPEED
 	var look: PackedScene = def.bullet_scene if def else null
 	for i in range(ends.size()):
-		BulletFx.spawn(get_parent(), origin, ends[i], impacts[i] if i < impacts.size() else BulletFx.Impact.NONE, speed, look)
+		BulletFx.spawn(get_parent(), origin, ends[i], impacts[i] if i < impacts.size() else BulletFx.Impact.NONE, speed, look, drag)
 
 ## Returns {end: Vector2, health: HealthComponent or null, shield: RiotShield or null}.
 static func cast_shot(space: PhysicsDirectSpaceState2D, origin: Vector2, rotation: float, max_range: float, exclude: Array[RID]) -> Dictionary:
