@@ -284,6 +284,19 @@ func _movement(map: Node, player: Node2D) -> void:
 	check(controller.current_state == States.DASHING, "a dash starts straight out of a crouch")
 	Input.action_release("ui_crouch")
 	await create_timer(0.4).timeout
+	# Walking without a stop builds up a little speed; stopping starts it over.
+	_stick(JOY_AXIS_LEFT_X, 1.0)
+	await frames(3)
+	var start_speed: float = controller.current_speed
+	await create_timer(3.3).timeout
+	var built: float = controller.current_speed
+	check(built > start_speed * 1.08, "3 s of walking builds up speed: %s -> %s" % [start_speed, built])
+	_stick(JOY_AXIS_LEFT_X, 0.0)
+	await frames(3)
+	_stick(JOY_AXIS_LEFT_X, 1.0)
+	await frames(3)
+	check(controller.current_speed < built - 10.0, "a stop starts it over: %s" % controller.current_speed)
+	_stick(JOY_AXIS_LEFT_X, 0.0)
 	_stick(JOY_AXIS_RIGHT_Y, 0.0)
 	input.current_device = device_before
 	await frames(2)

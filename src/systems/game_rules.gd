@@ -20,8 +20,11 @@ class_name GameRules
 @export_range(0.0, 120.0, 1.0, "suffix:s") var event_announce_seconds: float = 10.0
 
 @export_group("Player")
-## Normal movement speed.
+## Walking speed...
 @export_range(50.0, 500.0, 5.0, "suffix:px/s") var walk_speed: float = 200.0
+## ...building up to this after Walk Ramp Seconds without stopping.
+@export_range(50.0, 500.0, 5.0, "suffix:px/s") var walk_speed_max: float = 220.0
+@export_range(0.0, 20.0, 0.1, "suffix:s") var walk_ramp_seconds: float = 3.0
 @export_range(25.0, 250.0, 5.0, "suffix:px/s") var crouch_speed: float = 100.0
 @export_range(200.0, 1500.0, 25.0, "suffix:px/s") var dash_speed: float = 800.0
 @export_range(0.05, 1.0, 0.05, "suffix:s") var dash_seconds: float = 0.3
@@ -42,7 +45,6 @@ class_name GameRules
 @export_range(0.0, 500.0, 10.0, "suffix:px") var camera_center_radius: float = 200.0
 
 @export_group("Weapons")
-## Minimum time between weapon switches.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var switch_cooldown_seconds: float = 0.3
 ## Minimum time between dropping weapons.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var drop_cooldown_seconds: float = 1.0

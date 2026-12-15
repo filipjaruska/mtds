@@ -10,6 +10,7 @@ class_name PlayerController
 
 const RULES: GameRules = preload("res://src/game_rules.tres")
 var normal_speed: float = RULES.walk_speed
+var _walking_since := 0 # msec, 0 = not walking
 var dash_speed: float = RULES.dash_speed
 var crouch_speed: float = RULES.crouch_speed
 var base_dash_cooldown: float = RULES.dash_cooldown_seconds * 1000.0 # msec
@@ -54,7 +55,8 @@ func _recompute_current_speed():
 	var base_speed: float
 	match current_state:
 		PlayerState.NORMAL:
-			base_speed = normal_speed
+			var walked := (Time.get_ticks_msec() - _walking_since) / 1000.0 if _walking_since > 0 else 0.0
+			base_speed = MovementRules.walk_speed(normal_speed, RULES.walk_speed_max, walked, RULES.walk_ramp_seconds)
 		PlayerState.DASHING:
 			base_speed = dash_speed
 		PlayerState.CROUCHING:
@@ -78,6 +80,7 @@ func _setup_multiplayer_authority():
 func _process(delta):
 	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id() and health.in_play():
 		_update_fire_slow()
+		_update_walk_build_up()
 		_check_state_transitions()
 		_process_current_state(delta)
 	
@@ -106,6 +109,18 @@ func _check_state_transitions():
 				_change_state(PlayerState.DASHING)
 			elif not InputManager.is_crouch_pressed():
 				_change_state(PlayerState.NORMAL)
+
+## Walking without a stop builds up a little speed (MovementRules.walk_speed);
+## stopping, crouching, dashing or a firing slowdown start it over.
+func _update_walk_build_up() -> void:
+	var walking := current_state == PlayerState.NORMAL and InputManager.get_movement_vector() != Vector2.ZERO \
+		and slowness_factor >= 1.0
+	if not walking:
+		_walking_since = 0
+	elif _walking_since == 0:
+		_walking_since = Time.get_ticks_msec()
+	if current_state == PlayerState.NORMAL:
+		_recompute_current_speed()
 
 func _can_dash() -> bool:
 	return InputManager.is_dash_pressed() and (Time.get_ticks_msec() - last_dash_time) >= dash_cooldown and not is_dazed()

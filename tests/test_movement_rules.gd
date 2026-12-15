@@ -9,3 +9,9 @@ func test_dash_goes_along_the_movement_keys() -> void:
 func test_dash_without_keys_goes_toward_the_aim() -> void:
 	check(MovementRules.dash_direction(Vector2.ZERO, Vector2(0, -3)).is_equal_approx(Vector2(0, -1)), "no keys: toward the aim")
 	check_eq(MovementRules.dash_direction(Vector2.ZERO, Vector2.ZERO), Vector2.RIGHT, "nothing at all: still somewhere")
+
+func test_walking_builds_up_a_little_speed() -> void:
+	check_eq(MovementRules.walk_speed(200.0, 220.0, 0.0, 3.0), 200.0, "starts at the walk speed")
+	check_eq(MovementRules.walk_speed(200.0, 220.0, 1.5, 3.0), 210.0, "halfway")
+	check_eq(MovementRules.walk_speed(200.0, 220.0, 9.0, 3.0), 220.0, "no more than the top")
+	check_eq(MovementRules.walk_speed(200.0, 220.0, 1.0, 0.0), 220.0, "no ramp: the top at once")
