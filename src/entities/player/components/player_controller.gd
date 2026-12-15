@@ -96,14 +96,19 @@ func _check_state_transitions():
 		
 	match current_state:
 		PlayerState.NORMAL:
-			if InputManager.is_dash_pressed() and (Time.get_ticks_msec() - last_dash_time) >= dash_cooldown and not is_dazed():
+			if _can_dash():
 				_change_state(PlayerState.DASHING)
 			elif InputManager.is_crouch_pressed():
 				_change_state(PlayerState.CROUCHING)
 		
 		PlayerState.CROUCHING:
-			if not InputManager.is_crouch_pressed():
+			if _can_dash():
+				_change_state(PlayerState.DASHING)
+			elif not InputManager.is_crouch_pressed():
 				_change_state(PlayerState.NORMAL)
+
+func _can_dash() -> bool:
+	return InputManager.is_dash_pressed() and (Time.get_ticks_msec() - last_dash_time) >= dash_cooldown and not is_dazed()
 
 func _process_current_state(delta):
 	match current_state:
@@ -132,7 +137,8 @@ func _change_state(new_state: PlayerState):
 	
 	match new_state:
 		PlayerState.DASHING:
-			dash_direction = InputManager.get_movement_vector()
+			dash_direction = MovementRules.dash_direction(InputManager.get_movement_vector(),
+				InputManager.get_aim_direction(player_root.global_position))
 			dash_timer = get_tree().create_timer(dash_duration)
 			dash_timer.timeout.connect(_on_dash_timer_timeout)
 			AudioManager.play_flat(AudioManager.BANK.dash)

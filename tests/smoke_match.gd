@@ -83,6 +83,7 @@ func _run() -> void:
 	check(map.has_node("DroppedWeapon_2"), "death dropped the shotgun")
 	await _powerups(map, player, holder)
 	await _event_blocks(map, player, holder)
+	await _movement(map, player)
 	await _point_blank(map, player)
 	await _shady_fella(map, player)
 	await _maid(map, player)
@@ -237,6 +238,55 @@ func _event_blocks(map: Node, player: Node2D, holder) -> void:
 	await tap("shoot")
 	check(LoadoutRules.active(holder.loadout).ammo == 15, "shooting again once the zone is off")
 	zone.queue_free()
+
+# --- Movement, driven like a gamepad player ------------------------------------------
+
+func _stick(axis: int, value: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.device = 0
+	e.axis = axis
+	e.axis_value = value
+	Input.parse_input_event(e)
+
+## Pressed at the start of a frame, so the frame's _process sees it "just pressed".
+func press_now(action: String) -> void:
+	await physics_frame
+	Input.action_press(action)
+	await frames(2)
+	Input.action_release(action)
+
+## The base: a dash with no movement key goes toward the aim; a dash starts
+## straight out of a crouch.
+func _movement(map: Node, player: Node2D) -> void:
+	var input = root.get_node("InputManager")
+	var controller = player.get_node("PlayerController")
+	var States = controller.PlayerState
+	var device_before: int = input.current_device
+	input.current_device = 1 # gamepad: the sticks below
+	_stick(JOY_AXIS_LEFT_X, 0.0)
+	_stick(JOY_AXIS_LEFT_Y, 0.0)
+	_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_stick(JOY_AXIS_RIGHT_Y, 1.0) # aim down
+	await frames(3)
+	controller.last_dash_time = -100000.0
+	var at: Vector2 = player.global_position
+	await press_now("dash")
+	check(controller.current_state == States.DASHING, "a dash with no movement key starts")
+	check(controller.dash_direction.is_equal_approx(Vector2(0, 1)), "and goes toward the aim: %s" % controller.dash_direction)
+	await create_timer(0.4).timeout
+	check(player.global_position.y > at.y + 20.0, "it moved toward the aim: %s -> %s" % [at, player.global_position])
+	# Straight out of a crouch.
+	Input.action_press("ui_crouch")
+	await frames(4)
+	check(controller.current_state == States.CROUCHING, "crouching")
+	controller.last_dash_time = -100000.0
+	await press_now("dash")
+	check(controller.current_state == States.DASHING, "a dash starts straight out of a crouch")
+	Input.action_release("ui_crouch")
+	await create_timer(0.4).timeout
+	_stick(JOY_AXIS_RIGHT_Y, 0.0)
+	input.current_device = device_before
+	await frames(2)
 
 ## Hits are traced from the player, not the muzzle: point-blank targets are
 ## hit, and a wall the muzzle pokes through still blocks.
