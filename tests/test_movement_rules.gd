@@ -15,3 +15,11 @@ func test_walking_builds_up_a_little_speed() -> void:
 	check_eq(MovementRules.walk_speed(200.0, 220.0, 1.5, 3.0), 210.0, "halfway")
 	check_eq(MovementRules.walk_speed(200.0, 220.0, 9.0, 3.0), 220.0, "no more than the top")
 	check_eq(MovementRules.walk_speed(200.0, 220.0, 1.0, 0.0), 220.0, "no ramp: the top at once")
+
+func test_the_slide_eases_out() -> void:
+	check_eq(MovementRules.slide_speed(800.0, 0.0, 0.8), 800.0, "starts at the dash speed")
+	var mid := MovementRules.slide_speed(800.0, 0.4, 0.8)
+	check(mid < 800.0 and mid > 0.0, "slows down: %s" % mid)
+	check(MovementRules.slide_speed(800.0, 0.2, 0.8) > mid, "steadily")
+	check_eq(MovementRules.slide_speed(800.0, 0.8, 0.8), 0.0, "stops at the end")
+	check_eq(MovementRules.slide_speed(800.0, 5.0, 0.8), 0.0, "and stays stopped")

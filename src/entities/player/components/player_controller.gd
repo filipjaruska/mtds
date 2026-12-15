@@ -22,7 +22,8 @@ var _move_bonus: float = 0.0 # from cards, 0.15 = 15% faster
 enum PlayerState {
 	NORMAL,
 	DASHING,
-	CROUCHING
+	CROUCHING,
+	SLIDING, # dash + Ctrl
 }
 
 var current_state: PlayerState = PlayerState.NORMAL
@@ -33,6 +34,8 @@ var _fire_slow_until: int = 0
 var last_dash_time: float = 0
 var dash_direction: Vector2 = Vector2.ZERO
 var dash_timer: SceneTreeTimer = null
+var _slide_started := 0
+var _slide_dir := Vector2.ZERO
 ## Owner: dazed until this msec (slow, no dash, no firing).
 var _daze_until := 0
 var _daze_mult := 1.0
@@ -59,7 +62,7 @@ func _recompute_current_speed():
 			base_speed = MovementRules.walk_speed(normal_speed, RULES.walk_speed_max, walked, RULES.walk_ramp_seconds)
 		PlayerState.DASHING:
 			base_speed = dash_speed
-		PlayerState.CROUCHING:
+		PlayerState.CROUCHING, PlayerState.SLIDING:
 			base_speed = crouch_speed
 	
 	if current_state != PlayerState.DASHING:
@@ -110,6 +113,12 @@ func _check_state_transitions():
 			elif not InputManager.is_crouch_pressed():
 				_change_state(PlayerState.NORMAL)
 
+		PlayerState.SLIDING:
+			if not InputManager.is_crouch_pressed():
+				_change_state(PlayerState.NORMAL) # letting go of Ctrl ends it at once
+			elif _slide_speed() <= crouch_speed:
+				_change_state(PlayerState.CROUCHING)
+
 ## Walking without a stop builds up a little speed (MovementRules.walk_speed);
 ## stopping, crouching, dashing or a firing slowdown start it over.
 func _update_walk_build_up() -> void:
@@ -136,10 +145,13 @@ func _process_current_state(delta):
 		PlayerState.CROUCHING:
 			_process_crouching_state()
 
+		PlayerState.SLIDING:
+			player_root.velocity = _slide_dir * _slide_speed() # no steering, no firing slowdown
+
 	player_root.move_and_slide()
 
 	if camera_component:
-		camera_component.update_zoom_for_state(current_state == PlayerState.CROUCHING, delta)
+		camera_component.update_zoom_for_state(current_state == PlayerState.CROUCHING or current_state == PlayerState.SLIDING, delta)
 
 func _change_state(new_state: PlayerState):
 	match current_state:
@@ -157,6 +169,10 @@ func _change_state(new_state: PlayerState):
 			dash_timer = get_tree().create_timer(dash_duration)
 			dash_timer.timeout.connect(_on_dash_timer_timeout)
 			AudioManager.play_flat(AudioManager.BANK.dash)
+		PlayerState.SLIDING:
+			_slide_started = Time.get_ticks_msec()
+			_slide_dir = dash_direction
+			AudioManager.play_flat(AudioManager.BANK.slide)
 	
 	_recompute_current_speed()
 
@@ -188,11 +204,17 @@ func teleport(to: Vector2) -> void:
 		return
 	player_root.global_position = to
 	player_root.velocity = Vector2.ZERO
-	if current_state == PlayerState.DASHING:
+	if current_state == PlayerState.DASHING or current_state == PlayerState.SLIDING:
 		_change_state(PlayerState.NORMAL)
 
+## The dash is over: Ctrl held carries it on as a slide.
 func _on_dash_timer_timeout():
-	_change_state(PlayerState.NORMAL)
+	if current_state != PlayerState.DASHING:
+		return
+	_change_state(PlayerState.SLIDING if InputManager.is_crouch_pressed() and player_root.velocity.length() > 0.0 else PlayerState.NORMAL)
+
+func _slide_speed() -> float:
+	return MovementRules.slide_speed(dash_speed, (Time.get_ticks_msec() - _slide_started) / 1000.0, RULES.slide_seconds)
 
 func _update_dash_cooldown_indicator():
 	var cooldown_progress: float = clamp((Time.get_ticks_msec() - last_dash_time) / dash_cooldown, 0, 1)

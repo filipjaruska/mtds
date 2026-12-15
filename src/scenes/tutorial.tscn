@@ -49,7 +49,7 @@ offset_right = 928.0
 offset_bottom = 188.0
 theme_override_font_sizes/font_size = 20
 text = "Move with {ui_up} {ui_left} {ui_down} {ui_right}, aim with the mouse.
-{dash} to dash."
+{dash} to dash, hold {ui_crouch} to slide."
 horizontal_alignment = 1
 
 [node name="Sign2" type="Label" parent="Signs" unique_id=776191757]

@@ -26,6 +26,8 @@ class_name SoundBank
 @export var player_respawn: AudioStream
 ## You dashed.
 @export var dash: AudioStream
+## You slid on after a dash (dash + Ctrl).
+@export var slide: AudioStream
 ## A player catching fire.
 @export var burning: AudioStream
 ## A riot shield breaking.

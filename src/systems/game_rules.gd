@@ -28,6 +28,8 @@ class_name GameRules
 @export_range(25.0, 250.0, 5.0, "suffix:px/s") var crouch_speed: float = 100.0
 @export_range(200.0, 1500.0, 25.0, "suffix:px/s") var dash_speed: float = 800.0
 @export_range(0.05, 1.0, 0.05, "suffix:s") var dash_seconds: float = 0.3
+## Dash + Ctrl slides; this is how long the slide takes to stop.
+@export_range(0.1, 3.0, 0.05, "suffix:s") var slide_seconds: float = 0.8
 @export_range(0.5, 10.0, 0.1, "suffix:s") var dash_cooldown_seconds: float = 3.5
 @export_range(10.0, 1000.0, 5.0, "suffix:HP") var max_health: float = 100.0
 ## Health regen starts this long after the last hit...
@@ -46,7 +48,6 @@ class_name GameRules
 
 @export_group("Weapons")
 @export_range(0.0, 2.0, 0.05, "suffix:s") var switch_cooldown_seconds: float = 0.3
-## Minimum time between dropping weapons.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var drop_cooldown_seconds: float = 1.0
 
 @export_group("Chat")

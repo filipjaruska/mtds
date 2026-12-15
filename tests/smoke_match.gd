@@ -284,6 +284,52 @@ func _movement(map: Node, player: Node2D) -> void:
 	check(controller.current_state == States.DASHING, "a dash starts straight out of a crouch")
 	Input.action_release("ui_crouch")
 	await create_timer(0.4).timeout
+	# The slide: dash + Ctrl carries on farther, on a committed line, with the
+	# wide view and no firing slowdown, and ends in a crouch.
+	var camera: Camera2D = player.get_node("CameraComponent/PlayerCamera")
+	var room := await _open_direction(player)
+	player.global_position = room.origin
+	_stick(JOY_AXIS_RIGHT_X, room.dir.x)
+	_stick(JOY_AXIS_RIGHT_Y, room.dir.y)
+	await frames(3)
+	controller.last_dash_time = -100000.0
+	await press_now("dash")
+	await create_timer(1.2).timeout
+	var plain: float = player.global_position.distance_to(room.origin)
+	player.global_position = room.origin
+	await frames(3)
+	controller.last_dash_time = -100000.0
+	Input.action_press("ui_crouch")
+	await press_now("dash")
+	check(await wait_until(func(): return controller.current_state == States.SLIDING, 1.0), "dash + Ctrl: a slide")
+	_stick(JOY_AXIS_LEFT_X, -room.dir.y) # try to steer sideways
+	_stick(JOY_AXIS_LEFT_Y, room.dir.x)
+	Input.action_press("shoot")
+	await physics_frame
+	var expected: float = MovementRules.slide_speed(controller.dash_speed, (Time.get_ticks_msec() - controller._slide_started) / 1000.0, controller.RULES.slide_seconds)
+	check(absf(player.velocity.length() - expected) < 40.0, "no firing slowdown while sliding (%s vs %s)" % [player.velocity.length(), expected])
+	check(player.velocity.normalized().dot(room.dir) > 0.99, "no steering: the line holds (%s)" % player.velocity.normalized())
+	Input.action_release("shoot")
+	_stick(JOY_AXIS_LEFT_X, 0.0)
+	_stick(JOY_AXIS_LEFT_Y, 0.0)
+	check(await wait_until(func(): return controller.current_state == States.CROUCHING, 2.0), "the slide ends in a crouch")
+	check(camera.zoom.x < 0.95, "the wide view opened during it (zoom %s)" % camera.zoom.x)
+	var slid: float = player.global_position.distance_to(room.origin)
+	check(slid > plain + 100.0, "a slide goes clearly farther than a plain dash (%d vs %d px)" % [slid, plain])
+	Input.action_release("ui_crouch")
+	await frames(3)
+	# Letting go of Ctrl ends a slide at once.
+	player.global_position = room.origin
+	await frames(3)
+	controller.last_dash_time = -100000.0
+	Input.action_press("ui_crouch")
+	await press_now("dash")
+	await wait_until(func(): return controller.current_state == States.SLIDING, 1.0)
+	Input.action_release("ui_crouch")
+	await frames(3)
+	check(controller.current_state == States.NORMAL, "letting go of Ctrl ends the slide at once")
+	await create_timer(0.3).timeout
+	_stick(JOY_AXIS_RIGHT_X, 0.0)
 	# Walking without a stop builds up a little speed; stopping starts it over.
 	_stick(JOY_AXIS_LEFT_X, 1.0)
 	await frames(3)
@@ -300,6 +346,17 @@ func _movement(map: Node, player: Node2D) -> void:
 	_stick(JOY_AXIS_RIGHT_Y, 0.0)
 	input.current_device = device_before
 	await frames(2)
+
+## A spot and a direction with room for a dash and a slide (about 600 px).
+func _open_direction(player: Node2D) -> Dictionary:
+	var space := player.get_world_2d().direct_space_state
+	var from: Vector2 = player.global_position
+	for dir in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+		var query := PhysicsRayQueryParameters2D.create(from, from + dir * 650.0, 4 | 32)
+		query.exclude = [player.get_rid()]
+		if space.intersect_ray(query).is_empty():
+			return {"origin": from, "dir": dir}
+	return {"origin": from, "dir": Vector2.RIGHT}
 
 ## Hits are traced from the player, not the muzzle: point-blank targets are
 ## hit, and a wall the muzzle pokes through still blocks.
