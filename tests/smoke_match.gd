@@ -363,14 +363,16 @@ func _haze(map: Node, player: Node2D) -> void:
 	var no_one: Array[RID] = []
 	health.heal(1000.0)
 	player.global_position = spot
-	check(await wait_until(func(): return haze.strength >= 0.99, 3.0), "standing still builds a full haze (%s)" % haze.strength)
+	check(await wait_until(func(): return haze.strength >= 0.99, 4.0), "standing still builds a full haze (%s)" % haze.strength)
 	player.global_position = spot + side * 0.5
 	await physics_frame
 	await physics_frame
-	check(haze.strength == 0.0, "moving collapses it")
+	check(haze.strength > 0.5 and haze.center.distance_to(spot) < 6.0, "moving on: it stays where you stood (%s at %s)" % [haze.strength, haze.center])
+	await create_timer(0.3).timeout
+	check(haze.strength == 0.0, "and fades out")
 	# Into a full haze: the bullet drags; stepping off its line in time, it misses.
 	player.global_position = spot
-	await wait_until(func(): return haze.strength >= 0.99, 3.0)
+	await wait_until(func(): return haze.strength >= 0.99, 4.0)
 	var hp: float = health.current_health
 	combat.npc_fire(gun, PackedFloat32Array([aim]), &"pistol", no_one, gun)
 	await create_timer(0.15).timeout
@@ -382,7 +384,7 @@ func _haze(map: Node, player: Node2D) -> void:
 	health.heal(1000.0)
 	await create_timer(1.1).timeout # the regen/heal settles
 	player.global_position = spot
-	await frames(4) # the hitbox catches up; far too soon for a haze (0.5 s)
+	await create_timer(0.3).timeout # the haze left behind fades; too soon for a new one (0.8 s)
 	check(haze.strength == 0.0, "no haze yet")
 	hp = health.current_health
 	combat.npc_fire(gun, PackedFloat32Array([aim]), &"pistol", no_one, gun)

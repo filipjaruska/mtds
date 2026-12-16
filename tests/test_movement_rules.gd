@@ -61,3 +61,9 @@ func test_still_on_the_line() -> void:
 	check(MovementRules.on_line(Vector2(400, 10), Vector2.ZERO, Vector2.RIGHT, 26.0), "on it")
 	check(not MovementRules.on_line(Vector2(400, 60), Vector2.ZERO, Vector2.RIGHT, 26.0), "stepped off")
 	check(not MovementRules.on_line(Vector2(-40, 0), Vector2.ZERO, Vector2.RIGHT, 26.0), "behind the shooter")
+
+func test_a_haze_left_behind_fades() -> void:
+	check_eq(MovementRules.haze_fade(1.0, 0.0, 0.2), 1.0, "as strong as it was the moment you move")
+	check(is_equal_approx(MovementRules.haze_fade(1.0, 0.1, 0.2), 0.5), "halfway gone")
+	check_eq(MovementRules.haze_fade(1.0, 0.3, 0.2), 0.0, "gone")
+	check(is_equal_approx(MovementRules.haze_fade(0.4, 0.1, 0.2), 0.2), "a half-built haze fades from where it was")

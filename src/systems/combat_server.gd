@@ -71,7 +71,13 @@ func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: Stri
 		return # no Railshot active in the host's view
 	_pending.append({"kind": &"rail", "shooter_id": shooter_id, "origin": origin, "rotation": rotation, "def": def_id, "rounds": rounds, "entry": entry})
 
-func _physics_process(_delta: float) -> void:
+## Host: shots on their way, each moving along its fixed line (decided when it
+## was fired) at the speed the hazes it is in allow, landing what it reaches:
+## {start, dir, speed, travelled, elapsed, events: [{reach, fire: Callable(slowed)}]}.
+var _flights: Array = []
+
+func _physics_process(delta: float) -> void:
+	_step_flights(delta)
 	var batch := _pending
 	_pending = []
 	for item in batch:
@@ -97,10 +103,9 @@ func _predict(item: Dictionary) -> void:
 	var pierce: int = holder.stats_for(item.def).pierce if holder and WeaponDefs.has(item.def) else 0
 	var speed: float = WeaponDefs.get_def(item.def).bullet_speed if WeaponDefs.has(item.def) else BulletFx.DEFAULT_SPEED
 	var look: PackedScene = WeaponDefs.get_def(item.def).bullet_scene if WeaponDefs.has(item.def) else null
-	var hazes := HazeComponent.hazes_in(get_tree())
 	for rot in item.rotations:
 		var hit := cast_piercing(space, item.origin, rot, item.range, exclude, pierce, shooter.global_position)
-		BulletFx.spawn(get_parent(), item.origin, hit.end, hit.impact, speed, look, hazes)
+		BulletFx.spawn(get_parent(), item.origin, hit.end, hit.impact, speed, look)
 
 func _resolve(item: Dictionary) -> void:
 	var shooter_id: int = item.shooter_id
@@ -264,7 +269,6 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF) -> void:
 	var ends := PackedVector2Array()
 	var impacts := PackedByteArray()
-	# Hazes (standing still) are read now: a bullet keeps the drag it was fired into.
 	var hazes := HazeComponent.hazes_in(get_tree())
 	var start := from if from.is_finite() else origin
 	for rot in rotations:
@@ -272,56 +276,56 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 		var hit := cast_piercing(space, origin, rot, stats.max_range, exclude, stats.pierce, from)
 		ends.append(hit.end)
 		impacts.append(hit.impact)
+		var events: Array = []
 		for victim in hit.healths:
-			var reach := maxf(start.distance_to(victim.global_position) - HITBOX_RADIUS, 0.0)
-			var delay := _flight(start, dir, reach, def.bullet_speed, hazes)
-			# Slowed by a haze: the player had time to see it, and a hit lands only
-			# if they're still on its line. Not slowed: as decided when fired.
-			var dodgeable := delay > reach / maxf(def.bullet_speed, 1.0) + 0.02
-			_after(delay, func() -> void:
-				if not is_instance_valid(victim):
-					return
-				if dodgeable and not MovementRules.on_line(victim.global_position, start, dir, HITBOX_RADIUS):
-					return # stepped off the line in time
-				victim.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
-				victim.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id))
-		var to_end := _flight(start, dir, start.distance_to(hit.end), def.bullet_speed, hazes)
+			# Standing still (a haze) when the shot was fired, or slowed by one on
+			# the way: the shot must still find them when it arrives. Otherwise it
+			# lands as decided when fired.
+			var standing_still := hazes.any(func(h): return h.owner == victim.get_parent())
+			events.append({"reach": maxf(start.distance_to(victim.global_position) - HITBOX_RADIUS, 0.0),
+				"fire": func(slowed: bool) -> void:
+					if not is_instance_valid(victim):
+						return
+					if (slowed or standing_still) and not MovementRules.on_line(victim.global_position, start, dir, HITBOX_RADIUS):
+						return # stepped off the line in time
+					victim.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
+					victim.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)})
 		if hit.shield:
 			var shield: RiotShield = hit.shield
-			_after(to_end, func() -> void:
+			events.append({"reach": start.distance_to(hit.end), "fire": func(_slowed: bool) -> void:
 				if is_instance_valid(shield):
-					shield.take_hit(stats.damage))
+					shield.take_hit(stats.damage)})
 		if hit.target:
 			var target: Node = hit.target
-			_after(to_end, func() -> void:
+			events.append({"reach": start.distance_to(hit.end), "fire": func(_slowed: bool) -> void:
 				if is_instance_valid(target):
-					target.take_hit(stats.damage, shooter_id))
+					target.take_hit(stats.damage, shooter_id)})
+		if not events.is_empty():
+			events.sort_custom(func(a, b): return a.reach < b.reach)
+			_flights.append({"start": start, "dir": dir, "speed": maxf(def.bullet_speed, 1.0),
+				"travelled": 0.0, "elapsed": 0.0, "events": events})
 
-	var packed := _pack_hazes(hazes)
 	for peer in multiplayer.get_peers():
 		if peer != shooter_id:
-			_show_tracers.rpc_id(peer, origin, ends, impacts, def.id, packed)
+			_show_tracers.rpc_id(peer, origin, ends, impacts, def.id)
 	if shooter_id != multiplayer.get_unique_id():
-		_spawn_tracers(origin, ends, impacts, def.id, packed)
+		_spawn_tracers(origin, ends, impacts, def.id)
 
-## How long a bullet takes to fly `distance` along `dir` from `start`, through `hazes`.
-func _flight(start: Vector2, dir: Vector2, distance: float, speed: float, hazes: Array) -> float:
-	return MovementRules.travel_time(start, dir, distance, speed, hazes,
-		RULES.haze_radius, HITBOX_RADIUS, RULES.haze_slowest)
-
-## Hazes for an RPC: [center, strength, center, strength, ...].
-static func _pack_hazes(hazes: Array) -> Array:
-	var out: Array = []
-	for h in hazes:
-		out.append(h.center)
-		out.append(h.strength)
-	return out
-
-static func _unpack_hazes(packed: Array) -> Array:
-	var out: Array = []
-	for i in range(0, packed.size() - 1, 2):
-		out.append({"center": packed[i], "strength": float(packed[i + 1])})
-	return out
+## Host: moves every shot on its way along its line, slowed by the hazes it is
+## in right now, and lands what it reaches.
+func _step_flights(delta: float) -> void:
+	if _flights.is_empty():
+		return
+	var hazes := HazeComponent.hazes_in(get_tree())
+	for flight in _flights.duplicate():
+		flight.elapsed += delta
+		var at: Vector2 = flight.start + flight.dir * flight.travelled
+		flight.travelled += flight.speed * delta * MovementRules.slow_at(at, hazes, RULES.haze_radius, HITBOX_RADIUS, RULES.haze_slowest)
+		while not flight.events.is_empty() and flight.events[0].reach <= flight.travelled:
+			var event: Dictionary = flight.events.pop_front()
+			event.fire.call(flight.elapsed > event.reach / flight.speed + 0.03)
+		if flight.events.is_empty():
+			_flights.erase(flight)
 
 ## Host: an NPC (the Weeb) swings melee weapon `def_id` at `target` (a player):
 ## it lands unless a wall or riot shield is in between or the target is out of
@@ -437,17 +441,15 @@ func _within_budget(shooter_id: int, shot_count: int, now: int) -> bool:
 	return result.allowed
 
 @rpc("authority", "call_remote", "unreliable")
-func _show_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName, hazes: Array = []) -> void:
-	_spawn_tracers(origin, ends, impacts, def_id, hazes)
+func _show_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName) -> void:
+	_spawn_tracers(origin, ends, impacts, def_id)
 
-## `hazes`: packed (see _pack_hazes); the bullets drag through them.
-func _spawn_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName, hazes: Array = []) -> void:
-	var drag := _unpack_hazes(hazes)
+func _spawn_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName) -> void:
 	var def := WeaponDefs.get_def(def_id)
 	var speed := def.bullet_speed if def else BulletFx.DEFAULT_SPEED
 	var look: PackedScene = def.bullet_scene if def else null
 	for i in range(ends.size()):
-		BulletFx.spawn(get_parent(), origin, ends[i], impacts[i] if i < impacts.size() else BulletFx.Impact.NONE, speed, look, drag)
+		BulletFx.spawn(get_parent(), origin, ends[i], impacts[i] if i < impacts.size() else BulletFx.Impact.NONE, speed, look)
 
 ## Returns {end: Vector2, health: HealthComponent or null, shield: RiotShield or null}.
 static func cast_shot(space: PhysicsDirectSpaceState2D, origin: Vector2, rotation: float, max_range: float, exclude: Array[RID]) -> Dictionary:

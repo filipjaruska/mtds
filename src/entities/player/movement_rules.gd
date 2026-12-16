@@ -26,6 +26,13 @@ static func slide_speed(start: float, elapsed: float, seconds: float) -> float:
 static func haze_strength(still: float, after: float, build: float) -> float:
 	return clampf((still - after) / maxf(build, 0.001), 0.0, 1.0)
 
+## A haze left behind (its player moved on): its strength `since` seconds
+## after it started fading from `from`, gone after `fade`.
+static func haze_fade(from: float, since: float, fade: float) -> float:
+	if fade <= 0.0:
+		return 0.0
+	return maxf(from * (1.0 - since / fade), 0.0)
+
 ## Bullet speed factor (1 = full) at `dist`: full outside `radius`, slowest at `core`.
 static func haze_factor(dist: float, radius: float, core: float, strength: float, slowest: float) -> float:
 	if strength <= 0.0 or dist >= radius:

@@ -2,9 +2,9 @@ extends Node2D
 class_name BulletFx
 ## The visible bullet. Purely cosmetic: hits are decided by CombatServer's
 ## raycast; this only flies from the muzzle to the raycast's end point and plays
-## an impact there (ImpactFx). Through a haze (a player standing still) it
-## drags, the same way the host times the hit (MovementRules.slow_at); a
-## player who stepped off its line in time gets no splash:
+## an impact there (ImpactFx). Through a haze (where a player stands or stood
+## still) it drags, live, the same way the host moves the shot
+## (MovementRules.slow_at); a player who stepped off its line gets no splash:
 ##   WALL    sparks bouncing back, a dust puff and a bullet hole that fades
 ##   PLAYER  a red splash along the shot
 ##   SHIELD  a bright blue ricochet
@@ -28,17 +28,15 @@ var _travelled := 0.0
 var _impact := Impact.NONE
 var _speed := DEFAULT_SPEED
 var _arrived := false
-var _hazes: Array = [] # [{center, strength}] it drags through
+var _slowed := false # a haze held it up on the way
 
 @onready var _trail: Line2D = $Trail
 @onready var _slug: Node2D = $Slug
 
 ## `look`: WeaponDef.bullet_scene, or null for the default.
-## `hazes`: [{center, strength}] it drags through (HazeComponent.hazes_in).
-static func spawn(parent: Node, from: Vector2, to: Vector2, impact: int, speed: float = DEFAULT_SPEED, look: PackedScene = null, hazes: Array = []) -> BulletFx:
+static func spawn(parent: Node, from: Vector2, to: Vector2, impact: int, speed: float = DEFAULT_SPEED, look: PackedScene = null) -> BulletFx:
 	var fx: BulletFx = (look if look else load(SCENE_PATH)).instantiate()
 	fx._speed = maxf(speed, 1.0)
-	fx._hazes = hazes
 	fx.top_level = true
 	fx._from = from
 	fx._to = to
@@ -59,8 +57,11 @@ func _process(delta: float) -> void:
 
 func _update(delta: float) -> void:
 	var drag := 1.0
-	if not _hazes.is_empty():
-		drag = MovementRules.slow_at(_from + _dir * _travelled, _hazes, RULES.haze_radius, CombatServer.HITBOX_RADIUS, RULES.haze_slowest)
+	if is_inside_tree():
+		var hazes := HazeComponent.hazes_in(get_tree())
+		if not hazes.is_empty():
+			drag = MovementRules.slow_at(_from + _dir * _travelled, hazes, RULES.haze_radius, CombatServer.HITBOX_RADIUS, RULES.haze_slowest)
+			_slowed = _slowed or drag < 0.97
 	_travelled = minf(_travelled + _speed * drag * delta, _distance)
 	var head := _from + _dir * _travelled
 	var tail := _from + _dir * maxf(_travelled - trail_length, 0.0)
@@ -71,7 +72,7 @@ func _update(delta: float) -> void:
 
 func _arrive() -> void:
 	_arrived = true
-	if _impact == Impact.PLAYER and not _hazes.is_empty() and not _player_at(_to):
+	if _impact == Impact.PLAYER and _slowed and not _player_at(_to):
 		_impact = Impact.NONE # dodged
 	_slug.visible = _impact == Impact.NONE
 	ImpactFx.play(get_parent(), _to, _dir, _impact)
