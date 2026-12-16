@@ -382,7 +382,7 @@ func _haze(map: Node, player: Node2D) -> void:
 	health.heal(1000.0)
 	await create_timer(1.1).timeout # the regen/heal settles
 	player.global_position = spot
-	await frames(4) # the hitbox catches up; far too soon for a haze (0.3 s)
+	await frames(4) # the hitbox catches up; far too soon for a haze (0.5 s)
 	check(haze.strength == 0.0, "no haze yet")
 	hp = health.current_health
 	combat.npc_fire(gun, PackedFloat32Array([aim]), &"pistol", no_one, gun)

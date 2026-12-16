@@ -9,7 +9,6 @@
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/player_death.tres" id="snd_6"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/respawn.tres" id="snd_7"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/dash.tres" id="snd_8"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/slide.tres" id="snd_slide"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/burning.tres" id="snd_9"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/decoy_pop.tres" id="snd_10"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/rail.tres" id="snd_23"]
@@ -37,7 +36,6 @@ player_hurt = ExtResource("snd_5")
 player_death = ExtResource("snd_6")
 player_respawn = ExtResource("snd_7")
 dash = ExtResource("snd_8")
-slide = ExtResource("snd_slide")
 burning = ExtResource("snd_9")
 shield_break = ExtResource("snd_11")
 weapon_pickup = ExtResource("snd_12")
