@@ -35,7 +35,7 @@ func _physics_process(_delta: float) -> void:
 	if _ring.visible and _ring.texture:
 		var size := maxf(_ring.texture.get_width(), 1.0)
 		_ring.scale = Vector2.ONE * (RULES.haze_radius * 2.0 / size)
-		_ring.modulate.a = 0.18 * strength
+		_ring.modulate.a = 0.07 * strength # placeholder: barely there
 
 ## Every haze in the game now: [{center: Vector2, strength: float}].
 static func hazes_in(tree: SceneTree) -> Array:
