@@ -172,7 +172,6 @@ func _change_state(new_state: PlayerState):
 		PlayerState.SLIDING:
 			_slide_started = Time.get_ticks_msec()
 			_slide_dir = dash_direction
-			AudioManager.play_flat(AudioManager.BANK.slide)
 	
 	_recompute_current_speed()
 
