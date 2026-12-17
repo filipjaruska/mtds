@@ -45,6 +45,8 @@ const MAX_DROP_DISTANCE := 200.0
 @export_range(0.0, 36000.0, 10.0, "suffix:s") var match_seconds: float = 0.0
 ## Plays during a match here (loops). Empty: Match Music in res://src/sounds.tres.
 @export var music: AudioStream
+## Music in layers that follow the fight (see Soundtrack); wins over Music.
+@export var soundtrack: Soundtrack
 @export_tool_button("Reroll layout preview", "RandomNumberGenerator") var reroll_preview := _preview_layout
 @export_tool_button("Clear layout preview", "Remove") var clear_preview := _clear_preview
 

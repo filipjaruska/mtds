@@ -21,6 +21,7 @@ var _time_remaining: float = AUTO_CONTINUE_SECONDS
 var _continued: bool = false
 
 func _ready() -> void:
+	add_to_group(&"MatchResults") # music listens for this
 	continue_button.pressed.connect(_on_continue_pressed)
 
 func setup(results: Array) -> void:
@@ -43,7 +44,7 @@ func setup(results: Array) -> void:
 	_update_timer_label()
 	set_process(true)
 
-## Top three by damage, laid out 2nd, 1st, 3rd.
+## Laid out 2nd, 1st, 3rd.
 func _fill_podium(results: Array, team_mode: bool, my_id: int) -> void:
 	for child in _podium.get_children():
 		child.queue_free()

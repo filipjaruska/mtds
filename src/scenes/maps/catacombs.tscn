@@ -1,6 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://src/scenes/scene_manager.gd" id="1_ed704"]
+[ext_resource type="Resource" path="res://src/assets/music/tokyo_ruins/tokyo_ruins.tres" id="soundtrack"]
 [ext_resource type="PackedScene" path="res://src/entities/player/player.tscn" id="2_kb018"]
 [ext_resource type="TileSet" path="res://src/assets/maps/catacombs/tiles.tres" id="3_e3lsi"]
 [ext_resource type="Script" path="res://src/scenes/layout/map_layout_rules.gd" id="3_vg5cl"]
@@ -32,6 +33,7 @@ script = ExtResource("1_ed704")
 playerScene = ExtResource("2_kb018")
 layout_rules = SubResource("Resource_xbxl2")
 events = Array[Resource]([ExtResource("shady_fella"), ExtResource("bj_spec"), ExtResource("tut_spec")])
+soundtrack = ExtResource("soundtrack")
 
 [node name="Rooms" type="Node2D" parent="." unique_id=351502302]
 

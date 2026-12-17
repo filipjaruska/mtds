@@ -6,6 +6,7 @@ const RESOURCE_TEMPLATES := [
 	"res://src/entities/weapons/defs/_template.tres",
 	"res://src/entities/powerups/defs/_template.tres",
 	"res://src/assets/sounds/_template.tres",
+	"res://src/assets/music/_template.tres",
 	"res://src/entities/events/_templates/event_spec.tres",
 ]
 const SCENE_TEMPLATES := [

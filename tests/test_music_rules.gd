@@ -1,0 +1,86 @@
+extends "res://tests/test_case.gd"
+## Soundtracks: which mood plays when, how stems move on the bar line, and
+## that every map's soundtrack is put together right.
+
+const TOKYO: Soundtrack = preload("res://src/assets/music/tokyo_ruins/tokyo_ruins.tres")
+const MAPS := ["res://src/scenes/maps/tokyo_ruins.tscn", "res://src/scenes/maps/catacombs.tscn"]
+
+func _mood(results := false, left := 300.0, in_play := 30.0, since_combat := INF, streak := 0) -> StringName:
+	return MusicRules.mood_for(results, left, in_play, since_combat, streak, TOKYO)
+
+func test_the_mood_follows_what_happens() -> void:
+	check_eq(_mood(false, 300.0, 1.0), MusicRules.SPAWN, "just spawned")
+	check_eq(_mood(), MusicRules.NORMAL, "walking around")
+	check_eq(_mood(false, 300.0, 30.0, 2.0), MusicRules.FIGHT, "a hit a moment ago")
+	check_eq(_mood(false, 300.0, 30.0, 20.0), MusicRules.NORMAL, "the fight is long over")
+	check_eq(_mood(false, 300.0, 30.0, 2.0, 3), MusicRules.STREAK, "a fight on a streak")
+	check_eq(_mood(false, 300.0, 30.0, INF, 3), MusicRules.NORMAL, "a streak out of a fight is calm")
+	check_eq(_mood(false, 300.0, -1.0, 2.0), MusicRules.SPAWN, "dead")
+	check_eq(_mood(false, 40.0, -1.0, 2.0), MusicRules.FINAL_MINUTE, "the last minute holds, dead or not")
+	check_eq(_mood(true, 0.0, 30.0, 2.0), MusicRules.RESULTS, "the results win")
+	check_eq(_mood(false, -1.0), MusicRules.NORMAL, "no clock yet: no last minute")
+
+func test_changes_wait_for_the_next_bar_line() -> void:
+	check_eq(MusicRules.next_bar(0.0, 2.0), 2.0, "from the top: the second bar")
+	check_eq(MusicRules.next_bar(3.1, 2.0), 4.0, "mid-bar")
+	check_eq(MusicRules.next_bar(3.999, 2.0), 6.0, "a hair before a line: the one after")
+
+func test_stems_move_into_a_mood() -> void:
+	var beat := TOKYO.beat_seconds()
+	var bar := TOKYO.bar_seconds()
+	var spawn := {&"bed": 1.0, &"bed_piano": 1.0, &"theme_voice": 0.0, &"theme_piano": 0.0, &"theme_drums": 0.0, &"drums": 0.0}
+	var into_normal := MusicRules.ramps(TOKYO.normal, spawn, 10.0, beat, bar)
+	check(not into_normal.has(&"bed"), "the bed stays")
+	check_eq(into_normal[&"theme_voice"].start, 10.0, "the voice comes in on the bar line")
+	check(is_equal_approx(into_normal[&"theme_voice"].end, 10.0 + bar), "over one bar")
+	check(is_equal_approx(into_normal[&"theme_piano"].start, 10.0 + 2.0 * bar), "the piano two bars later")
+	check(is_equal_approx(into_normal[&"theme_drums"].start, 10.0 + 4.0 * bar), "the theme drums two after that")
+
+	var normal := {&"bed": 1.0, &"bed_piano": 1.0, &"theme_voice": 1.0, &"theme_piano": 1.0, &"theme_drums": 1.0, &"drums": 0.0}
+	var into_fight := MusicRules.ramps(TOKYO.fight, normal, 10.0, beat, bar)
+	check_eq(into_fight[&"drums"].end, 10.0, "the drums hit on the bar line")
+	check(is_equal_approx(into_fight[&"theme_voice"].end, 10.0 + beat * 0.5), "the theme drops out in an eighth")
+
+	var ending := MusicRules.ramps(TOKYO.results, {&"bed": 1.0, &"drums": 1.0}, 10.0, beat, bar)
+	check(is_equal_approx(ending[&"drums"].start, 10.0 + beat * 0.5), "the downbeat hits first")
+	check(is_equal_approx(ending[&"drums"].end, 10.0 + beat * 1.5), "then out over a beat")
+
+func test_a_ramp_eases_between_its_ends() -> void:
+	var ramp := {"from": 0.0, "to": 1.0, "start": 2.0, "end": 4.0}
+	check_eq(MusicRules.volume_at(ramp, 1.0), 0.0, "before")
+	check_eq(MusicRules.volume_at(ramp, 3.0), 0.5, "halfway")
+	check_eq(MusicRules.volume_at(ramp, 9.0), 1.0, "after")
+	check_eq(MusicRules.volume_at({"from": 1.0, "to": 0.0, "start": 2.0, "end": 2.0}, 2.5), 0.0, "no fade: at once")
+
+func test_every_map_soundtrack_fits_together() -> void:
+	for path: String in MAPS:
+		var scene: PackedScene = load(path)
+		var state := scene.get_state()
+		var music: Soundtrack = null
+		for i in range(state.get_node_property_count(0)):
+			if state.get_node_property_name(0, i) == "soundtrack":
+				music = state.get_node_property_value(0, i)
+		if music == null:
+			continue
+		var name: String = path.get_file()
+		check(music.template_notes.is_empty(), "%s: template notes cleared" % name)
+		var length := -1.0
+		for stem in music.stems:
+			var stream: AudioStream = music.stems[stem]
+			check(stream != null and stream.get("loop") == true, "%s: %s loops" % [name, stem])
+			if stream == null:
+				continue
+			if length < 0.0:
+				length = stream.get_length()
+			check(absf(stream.get_length() - length) < 0.01, "%s: %s is as long as the others" % [name, stem])
+		var bars := length / music.bar_seconds()
+		check(absf(bars - roundf(bars)) < 0.01, "%s: the loop is whole bars (%.2f)" % [name, bars])
+		for mood_name in [MusicRules.SPAWN, MusicRules.NORMAL, MusicRules.FIGHT, MusicRules.STREAK, MusicRules.FINAL_MINUTE, MusicRules.RESULTS]:
+			var mood := music.mood(mood_name)
+			check(mood != null, "%s: has a %s mood" % [name, mood_name])
+			if mood == null:
+				continue
+			for stem in mood.stems:
+				check(music.stems.has(stem), "%s: %s plays %s, a stem it has" % [name, mood_name, stem])
+			for stem in mood.late_stems:
+				check(mood.stems.has(stem), "%s: %s's late %s is one it plays" % [name, mood_name, stem])

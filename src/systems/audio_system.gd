@@ -7,6 +7,8 @@ extends Node
 ##   AudioManager.play_ui(stream)             menus (UI bus)
 ## Music follows what is on by itself (SoundRules.music_for): the menu's out of
 ## a match, the map's in one, and an event's own while it runs (a boss theme).
+## A map's Soundtrack (stems in layers) wins over its Music: MusicConductor
+## plays it, and an event's own music only holds it, silent and in time.
 ## Being handed the starting weapon and cards makes no sound: pickups in a
 ## match's first QUIET_START seconds are silent. Everything else (shots, hits,
 ## dashes) sounds from the first frame.
@@ -38,6 +40,7 @@ var _flat_started: Array[int] = []
 var _music: Array[AudioStreamPlayer] = []
 var _music_on := 0
 var _music_tween: Tween
+var _conductor: MusicConductor
 var _map: GameMap
 var _events: Array[GameEvent] = []
 var _last_tick := -1
@@ -69,6 +72,9 @@ func _ready() -> void:
 		player.finished.connect(_on_music_finished.bind(player))
 		add_child(player)
 		_music.append(player)
+	_conductor = MusicConductor.new()
+	_conductor.name = "Soundtrack"
+	add_child(_conductor)
 
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().scene_changed.connect(_refresh_music)
@@ -211,8 +217,22 @@ func _refresh_music() -> void:
 	for event in _events:
 		if is_instance_valid(event):
 			event_music.append(event.music)
-	play_music(SoundRules.music_for(in_match, event_music, _map.music if in_match else null,
-		BANK.match_music, BANK.menu_music))
+	var stream := SoundRules.music_for(in_match, event_music, _map.music if in_match else null,
+		BANK.match_music, BANK.menu_music)
+	var soundtrack: Soundtrack = _map.soundtrack if in_match else null
+	if soundtrack == null or _silent():
+		_conductor.stop(MUSIC_FADE)
+		play_music(stream)
+		return
+	var event_on := event_music.any(func(music: AudioStream) -> bool: return music != null)
+	if event_on:
+		_conductor.hold(true, MUSIC_FADE)
+	else:
+		_conductor.play(soundtrack, MUSIC_FADE)
+	play_music(stream if event_on else null)
+
+func soundtrack_conductor() -> MusicConductor:
+	return _conductor
 
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:

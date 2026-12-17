@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="Soundtrack" format=3]
+
+[ext_resource type="Script" path="res://src/systems/music/music_mood.gd" id="1_rsgov"]
+[ext_resource type="Script" path="res://src/systems/music/soundtrack.gd" id="2_sfg62"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_bed.ogg" id="3_3v6yi"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_bed_piano.ogg" id="4_isif2"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_theme_voice.ogg" id="5_1v18y"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_theme_piano.ogg" id="6_aft8i"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_theme_drums.ogg" id="7_5q57c"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_drums.ogg" id="8_l40y6"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_bass.ogg" id="9_wuehn"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_sparkle.ogg" id="10_hk5ek"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_sparkle_groove.ogg" id="11_fm1ex"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_lead.ogg" id="12_41que"]
+
+[sub_resource type="Resource" id="Resource_ywuhi"]
+script = ExtResource("1_rsgov")
+stems = Dictionary[StringName, float]({
+&"bass": 1.0,
+&"bed": 1.0,
+&"drums": 1.0
+})
+
+[sub_resource type="Resource" id="Resource_4o70x"]
+script = ExtResource("1_rsgov")
+stems = Dictionary[StringName, float]({
+&"bass": 1.0,
+&"bed": 1.0,
+&"drums": 1.0,
+&"lead": 1.0,
+&"sparkle": 1.0
+})
+
+[sub_resource type="Resource" id="Resource_lnti1"]
+script = ExtResource("1_rsgov")
+stems = Dictionary[StringName, float]({
+&"bed": 1.0,
+&"bed_piano": 1.0,
+&"theme_drums": 1.0,
+&"theme_piano": 1.0,
+&"theme_voice": 1.0
+})
+late_stems = Dictionary[StringName, int]({
+&"theme_drums": 4,
+&"theme_piano": 2
+})
+fade_in_beats = 4.0
+fade_out_beats = 4.0
+
+[sub_resource type="Resource" id="Resource_wbdqw"]
+script = ExtResource("1_rsgov")
+stems = Dictionary[StringName, float]({
+&"bed": 1.0
+})
+fade_out_beats = 1.0
+fade_out_after_beats = 0.5
+
+[sub_resource type="Resource" id="Resource_uafqo"]
+script = ExtResource("1_rsgov")
+stems = Dictionary[StringName, float]({
+&"bed": 1.0,
+&"bed_piano": 1.0
+})
+fade_in_beats = 4.0
+fade_out_beats = 4.0
+
+[sub_resource type="Resource" id="Resource_1b37j"]
+script = ExtResource("1_rsgov")
+stems = Dictionary[StringName, float]({
+&"bass": 1.0,
+&"bed": 1.0,
+&"drums": 1.0,
+&"sparkle": 1.0,
+&"sparkle_groove": 1.0,
+&"theme_drums": 0.7,
+&"theme_piano": 0.7,
+&"theme_voice": 0.7
+})
+
+[resource]
+script = ExtResource("2_sfg62")
+bpm = 140.0
+stems = Dictionary[StringName, AudioStream]({
+&"bass": ExtResource("9_wuehn"),
+&"bed": ExtResource("3_3v6yi"),
+&"bed_piano": ExtResource("4_isif2"),
+&"drums": ExtResource("8_l40y6"),
+&"lead": ExtResource("12_41que"),
+&"sparkle": ExtResource("10_hk5ek"),
+&"sparkle_groove": ExtResource("11_fm1ex"),
+&"theme_drums": ExtResource("7_5q57c"),
+&"theme_piano": ExtResource("6_aft8i"),
+&"theme_voice": ExtResource("5_1v18y")
+})
+spawn = SubResource("Resource_uafqo")
+normal = SubResource("Resource_lnti1")
+fight = SubResource("Resource_ywuhi")
+streak = SubResource("Resource_1b37j")
+final_minute = SubResource("Resource_4o70x")
+results = SubResource("Resource_wbdqw")
