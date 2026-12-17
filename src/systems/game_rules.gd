@@ -30,14 +30,15 @@ class_name GameRules
 @export_range(0.05, 1.0, 0.05, "suffix:s") var dash_seconds: float = 0.3
 ## Dash + Ctrl slides; this is how long the slide takes to stop.
 @export_range(0.1, 3.0, 0.05, "suffix:s") var slide_seconds: float = 0.8
-## Every player has a heat haze (everyone's Superhot): bullets crossing it
-## slow down, more the deeper they get, so a player who slowed down can see a
-## shot coming and slide off its line. None at walking speed; it grows as you
-## slow down: moving or shooting breaks it, and it comes back as your momentum
-## ebbs by half every this long (a dash takes longer to ebb than a step).
+## Haze: bullets crossing a player's haze slow down. It grows when you slow
+## down and breaks when you dash or shoot. This is how fast momentum fades.
 @export_range(0.02, 1.0, 0.01, "suffix:s") var haze_ebb_seconds: float = 0.1
-## Its strength standing still (crouched and still it is full).
+## Haze strength standing still (crouched is full)...
 @export_range(0.0, 1.0, 0.05) var haze_standing: float = 0.7
+## ...and walking.
+@export_range(0.0, 1.0, 0.05) var haze_walking: float = 0.15
+## No haze above this speed.
+@export_range(200.0, 1000.0, 10.0, "suffix:px/s") var haze_fast_speed: float = 330.0
 ## How long a left-behind haze takes to fade.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var haze_fade_seconds: float = 0.2
 @export_range(40.0, 600.0, 5.0, "suffix:px") var haze_radius: float = 220.0
@@ -74,7 +75,6 @@ class_name GameRules
 @export_range(0.5, 20.0, 0.1, "suffix:s") var chat_hold_seconds: float = 3.0
 ## ...plus this per character.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var chat_hold_per_char: float = 0.04
-## Fade-out time of a message.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var chat_fade_seconds: float = 0.4
 ## Messages that can wait behind the one being shown.
 @export_range(0, 10) var chat_max_queued: int = 3

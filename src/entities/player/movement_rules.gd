@@ -25,12 +25,12 @@ static func slide_speed(start: float, elapsed: float, seconds: float) -> float:
 static func haze_momentum(momentum: float, speed: float, delta: float, ebb: float) -> float:
 	return maxf(momentum * pow(0.5, delta / maxf(ebb, 0.001)), speed)
 
-## A haze's strength (0..1) at `momentum`: none at `walk` speed or faster,
-## growing as the player slows, most near a stop; crouched it reaches 1,
-## standing `standing`.
-static func haze_strength(momentum: float, walk: float, crouched: bool, standing: float) -> float:
+## 0 above `fast`, `moving` at walk speed, up to 1 crouched (`standing` when standing).
+static func haze_strength(momentum: float, walk: float, fast: float, crouched: bool, standing: float, moving: float) -> float:
+	if momentum > fast:
+		return 0.0
 	var calm := clampf(1.0 - momentum / maxf(walk, 1.0), 0.0, 1.0)
-	return calm * calm * (1.0 if crouched else standing)
+	return lerpf(moving, 1.0 if crouched else standing, calm * calm)
 
 ## Strength of a left-behind haze, gone after `fade`.
 static func haze_fade(from: float, since: float, fade: float) -> float:

@@ -1,16 +1,8 @@
 extends Node2D
 class_name HazeComponent
-## Every player has a heat haze around them (everyone's Superhot): bullets
-## crossing it slow down, more the deeper they get (MovementRules.haze_factor).
-## How strong it is comes from the player's momentum: none at walking speed or
-## faster, growing as they slow down; strongest crouched and still. Moving or
-## shooting lifts the momentum at once (the haze is gone), slowing down lets
-## it ebb (the haze comes back), so a dash costs more of it than a step.
-## Breaking away fast, the haze stays where the player was and fades out
-## (haze_fade_seconds). A player's own bullets never slow in it.
-## The owner works it out and syncs `strength` (player.tscn); every peer places
-## it and its left-behind part from the synced position. Its look (Ring) is a
-## placeholder in player.tscn.
+## Heat haze that slows bullets near a player. Grows as the player slows down,
+## strongest crouched and still. Moving fast or shooting breaks it; a broken
+## haze stays behind and fades. The owner computes and syncs `strength`.
 
 const RULES: GameRules = preload("res://src/game_rules.tres")
 ## A drop this big in one frame, while moving, leaves the haze behind.
@@ -43,10 +35,9 @@ func _is_owner() -> bool:
 	var sync := _player.get_node_or_null("MultiplayerSynchronizer")
 	return sync == null or sync.get_multiplayer_authority() == multiplayer.get_unique_id()
 
-## Shooting breaks your haze: as if you had just walked.
 func _on_weapon_fired(shooter: Node, _ammo: int, _mag: int) -> void:
 	if shooter == _player and _is_owner():
-		momentum = maxf(momentum, RULES.walk_speed)
+		momentum = maxf(momentum, RULES.dash_speed)
 		strength = 0.0
 
 func _physics_process(delta: float) -> void:
@@ -62,7 +53,8 @@ func _physics_process(delta: float) -> void:
 		var speed := 0.0 if _last_pos == Vector2.INF or delta <= 0.0 else pos.distance_to(_last_pos) / delta
 		momentum = MovementRules.haze_momentum(momentum, speed, delta, RULES.haze_ebb_seconds)
 		var crouched := _controller.get_current_state() == PlayerController.PlayerState.CROUCHING
-		strength = MovementRules.haze_strength(momentum, RULES.walk_speed, crouched, RULES.haze_standing)
+		strength = MovementRules.haze_strength(momentum, RULES.walk_speed, RULES.haze_fast_speed,
+			crouched, RULES.haze_standing, RULES.haze_walking)
 	# Broke away fast: leave it behind.
 	if in_play and _last_pos != Vector2.INF and _last_strength - strength > LEAVE_DROP \
 			and pos.distance_to(_last_pos) > 0.5 and _last_strength > left_strength:
@@ -77,7 +69,7 @@ func _physics_process(delta: float) -> void:
 	_last_strength = strength
 	_draw_ring()
 
-## Placeholder look: one ring, on the stronger of the two.
+## One shimmer, on the stronger of the two (the shader does the look).
 func _draw_ring() -> void:
 	var shown := maxf(strength, left_strength)
 	_ring.visible = shown > 0.01 and _ring.texture != null
@@ -86,7 +78,7 @@ func _draw_ring() -> void:
 	_ring.global_position = _player.global_position if strength >= left_strength else left_center
 	var size := maxf(_ring.texture.get_width(), 1.0)
 	_ring.scale = Vector2.ONE * (RULES.haze_radius * 2.0 / size)
-	_ring.modulate.a = 0.07 * shown # barely there
+	_ring.set_instance_shader_parameter(&"strength", shown)
 
 ## [{center, strength, owner}], left-behind ones included. `except`: skip this player.
 static func hazes_in(tree: SceneTree, except: Node = null) -> Array:

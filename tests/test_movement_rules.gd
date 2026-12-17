@@ -30,11 +30,13 @@ const CORE := 26.0
 const SLOWEST := 0.05
 
 func test_the_haze_comes_from_slowing_down() -> void:
-	check_eq(MovementRules.haze_strength(200.0, 200.0, false, 0.7), 0.0, "walking: none")
-	check_eq(MovementRules.haze_strength(800.0, 200.0, true, 0.7), 0.0, "dashing: none, even crouched")
-	check(is_equal_approx(MovementRules.haze_strength(100.0, 200.0, true, 0.7), 0.25), "crouch-walking: some")
-	check(is_equal_approx(MovementRules.haze_strength(0.0, 200.0, false, 0.7), 0.7), "standing still: most")
-	check_eq(MovementRules.haze_strength(0.0, 200.0, true, 0.7), 1.0, "crouched and still: full")
+	check(is_equal_approx(MovementRules.haze_strength(200.0, 200.0, 330.0, false, 0.7, 0.15), 0.15), "walking: a little")
+	check(is_equal_approx(MovementRules.haze_strength(250.0, 200.0, 330.0, false, 0.7, 0.15), 0.15), "walking fast: still a little")
+	check_eq(MovementRules.haze_strength(800.0, 200.0, 330.0, true, 0.7, 0.15), 0.0, "dashing: none, even crouched")
+	var crouch_walk := MovementRules.haze_strength(100.0, 200.0, 330.0, true, 0.7, 0.15)
+	check(crouch_walk > 0.15 and crouch_walk < 0.5, "crouch-walking: some (%s)" % crouch_walk)
+	check(is_equal_approx(MovementRules.haze_strength(0.0, 200.0, 330.0, false, 0.7, 0.15), 0.7), "standing still: most")
+	check_eq(MovementRules.haze_strength(0.0, 200.0, 330.0, true, 0.7, 0.15), 1.0, "crouched and still: full")
 
 func test_momentum_lifts_at_once_and_ebbs() -> void:
 	check_eq(MovementRules.haze_momentum(0.0, 200.0, 0.016, 0.1), 200.0, "moving lifts it at once")
