@@ -348,13 +348,13 @@ func _movement(map: Node, player: Node2D) -> void:
 	input.current_device = device_before
 	await frames(2)
 
-## The stillness haze: standing still builds it, moving collapses it; a shot
-## fired into it drags, and a player who steps off its line in time is missed.
-## Without a haze, shots land as they always did.
+## Haze: builds when slowing down, breaks on moving or shooting, slows shots
+## so they can be dodged.
 func _haze(map: Node, player: Node2D) -> void:
 	var combat = map.get_node("Combat")
 	var haze = player.get_node("Haze")
 	var health = player.get_node("HealthComponent")
+	var events = root.get_node("EventManager")
 	var room := await _open_direction(player)
 	var spot: Vector2 = room.origin
 	var gun: Vector2 = spot + room.dir * 600.0
@@ -363,20 +363,27 @@ func _haze(map: Node, player: Node2D) -> void:
 	var no_one: Array[RID] = []
 	health.heal(1000.0)
 	player.global_position = spot
-	check(await wait_until(func(): return haze.strength >= 0.99, 4.0), "standing still builds a full haze (%s)" % haze.strength)
+	check(await wait_until(func(): return haze.strength >= 0.65, 2.0), "standing still: a haze (%s)" % haze.strength)
 	player.global_position = spot + side * 0.5
 	await physics_frame
 	await physics_frame
-	check(haze.strength > 0.5 and haze.center.distance_to(spot) < 6.0, "moving on: it stays where you stood (%s at %s)" % [haze.strength, haze.center])
+	check(haze.strength < 0.05, "moving breaks it (%s)" % haze.strength)
+	check(haze.left_strength > 0.4 and haze.left_center.distance_to(spot) < 6.0, "and it stays where you were (%s at %s)" % [haze.left_strength, haze.left_center])
 	await create_timer(0.3).timeout
-	check(haze.strength == 0.0, "and fades out")
-	# Into a full haze: the bullet drags; stepping off its line in time, it misses.
+	check(haze.left_strength == 0.0, "and fades out")
+	# Shooting breaks it too, and leaves nothing behind.
+	await wait_until(func(): return haze.strength >= 0.65, 2.0)
+	events.weapon_fired.emit(player, 0, 0)
+	check(haze.strength == 0.0, "shooting breaks it")
+	await physics_frame
+	check(haze.left_strength == 0.0, "standing where you shot: nothing left behind")
+	# Into a haze: the bullet drags; stepping off its line in time, it misses.
 	player.global_position = spot
-	await wait_until(func(): return haze.strength >= 0.99, 4.0)
+	await wait_until(func(): return haze.strength >= 0.69, 3.0)
 	var hp: float = health.current_health
 	combat.npc_fire(gun, PackedFloat32Array([aim]), &"pistol", no_one, gun)
-	await create_timer(0.15).timeout
-	check(is_equal_approx(health.current_health, hp), "the bullet is still dragging through the haze after 0.15 s")
+	await create_timer(0.3).timeout
+	check(is_equal_approx(health.current_health, hp), "the bullet is still dragging through the haze after 0.3 s")
 	player.global_position = spot + side
 	await create_timer(1.0).timeout
 	check(is_equal_approx(health.current_health, hp), "stepped off its line in time: a miss (hp %s -> %s)" % [hp, health.current_health])
@@ -384,8 +391,9 @@ func _haze(map: Node, player: Node2D) -> void:
 	health.heal(1000.0)
 	await create_timer(1.1).timeout # the regen/heal settles
 	player.global_position = spot
-	await create_timer(0.3).timeout # the haze left behind fades; too soon for a new one (0.8 s)
-	check(haze.strength == 0.0, "no haze yet")
+	await physics_frame
+	await physics_frame
+	check(haze.strength < 0.05, "no haze yet")
 	hp = health.current_health
 	combat.npc_fire(gun, PackedFloat32Array([aim]), &"pistol", no_one, gun)
 	await physics_frame

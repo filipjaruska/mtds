@@ -6,7 +6,7 @@ class_name MovementRules
 ##   Dash   reposition: a burst along the movement keys.
 ##   Slide  dash + Ctrl: carry on, slowing down, on a committed line, with the
 ##          crouch's wide view and no firing slowdown; it ends in a crouch.
-##   Haze   standing still: bullets crossing it slow down (everyone's Superhot).
+##   Haze   slowing down: bullets crossing it slow down (everyone's Superhot).
 
 ## Ramps from `base` to `top` over `ramp` seconds of walking.
 static func walk_speed(base: float, top: float, walked: float, ramp: float) -> float:
@@ -21,13 +21,18 @@ static func slide_speed(start: float, elapsed: float, seconds: float) -> float:
 	var left := clampf(1.0 - elapsed / seconds, 0.0, 1.0)
 	return start * left * left
 
-## A haze's strength (0..1) after `still` seconds without moving: nothing for
-## `after` seconds, then building up over `build`.
-static func haze_strength(still: float, after: float, build: float) -> float:
-	return clampf((still - after) / maxf(build, 0.001), 0.0, 1.0)
+## Speed rises instantly, falls by half every `ebb` seconds.
+static func haze_momentum(momentum: float, speed: float, delta: float, ebb: float) -> float:
+	return maxf(momentum * pow(0.5, delta / maxf(ebb, 0.001)), speed)
 
-## A haze left behind (its player moved on): its strength `since` seconds
-## after it started fading from `from`, gone after `fade`.
+## A haze's strength (0..1) at `momentum`: none at `walk` speed or faster,
+## growing as the player slows, most near a stop; crouched it reaches 1,
+## standing `standing`.
+static func haze_strength(momentum: float, walk: float, crouched: bool, standing: float) -> float:
+	var calm := clampf(1.0 - momentum / maxf(walk, 1.0), 0.0, 1.0)
+	return calm * calm * (1.0 if crouched else standing)
+
+## Strength of a left-behind haze, gone after `fade`.
 static func haze_fade(from: float, since: float, fade: float) -> float:
 	if fade <= 0.0:
 		return 0.0
@@ -38,7 +43,9 @@ static func haze_factor(dist: float, radius: float, core: float, strength: float
 	if strength <= 0.0 or dist >= radius:
 		return 1.0
 	var x := clampf((dist - core) / maxf(radius - core, 1.0), 0.0, 1.0)
-	return lerpf(lerpf(1.0, slowest, strength), 1.0, x * x)
+	# Added time scales linearly with strength.
+	var deepest := 1.0 / (1.0 + strength * (1.0 / maxf(slowest, 0.001) - 1.0))
+	return lerpf(deepest, 1.0, x * x)
 
 ## Overlapping hazes multiply.
 static func slow_at(point: Vector2, hazes: Array, radius: float, core: float, slowest: float) -> float:
@@ -65,6 +72,19 @@ static func travel_time(start: Vector2, dir: Vector2, distance: float, speed: fl
 		var at := start + dir * (step * (i + 0.5))
 		time += step / (speed * slow_at(at, near, radius, core, slowest))
 	return time
+
+## Only movement after `due` (unslowed arrival time) counts as dodging.
+static func dodge_point(fired_at: Vector2, at_due: Vector2, now: Vector2) -> Vector2:
+	return fired_at + (now - at_due)
+
+## Off the line by more than `reach`, and farther than when fired.
+static func stepped_off(fired_at: Vector2, stood: Vector2, start: Vector2, dir: Vector2, reach: float) -> bool:
+	if not on_line(stood, start, dir, reach):
+		return off_line(stood, start, dir) > off_line(fired_at, start, dir)
+	return false
+
+static func off_line(point: Vector2, start: Vector2, dir: Vector2) -> float:
+	return (start + dir * maxf((point - start).dot(dir), 0.0)).distance_to(point)
 
 static func on_line(point: Vector2, start: Vector2, dir: Vector2, reach: float) -> bool:
 	var t := (point - start).dot(dir)

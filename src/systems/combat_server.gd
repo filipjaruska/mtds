@@ -22,6 +22,8 @@ const MAX_SHOTS_PER_SECOND := 50
 const MAX_SHOTS_PER_REQUEST := 4
 ## Must match the hitbox in player.tscn.
 const HITBOX_RADIUS := 26.0
+## Clients get this many px of leeway dodging slowed shots (the host sees them late).
+const REMOTE_DODGE_GRACE := 8.0
 ## One-cut weapons against NPCs and targets.
 const ONE_CUT_DAMAGE := 1000000.0
 
@@ -71,9 +73,8 @@ func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: Stri
 		return # no Railshot active in the host's view
 	_pending.append({"kind": &"rail", "shooter_id": shooter_id, "origin": origin, "rotation": rotation, "def": def_id, "rounds": rounds, "entry": entry})
 
-## Host: shots on their way, each moving along its fixed line (decided when it
-## was fired) at the speed the hazes it is in allow, landing what it reaches:
-## {start, dir, speed, travelled, elapsed, events: [{reach, fire: Callable(slowed)}]}.
+## Host: shots in flight, slowed by hazes.
+## {start, dir, speed, shooter, travelled, elapsed, events: [{reach, fire, due, track, at_due}]}
 var _flights: Array = []
 
 func _physics_process(delta: float) -> void:
@@ -269,7 +270,7 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF) -> void:
 	var ends := PackedVector2Array()
 	var impacts := PackedByteArray()
-	var hazes := HazeComponent.hazes_in(get_tree())
+	var shooter: Node = _find_player(shooter_id) if shooter_id != 0 else null
 	var start := from if from.is_finite() else origin
 	for rot in rotations:
 		var dir := Vector2.RIGHT.rotated(rot)
@@ -277,32 +278,34 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 		ends.append(hit.end)
 		impacts.append(hit.impact)
 		var events: Array = []
+		var speed := maxf(def.bullet_speed, 1.0)
 		for victim in hit.healths:
-			# Standing still (a haze) when the shot was fired, or slowed by one on
-			# the way: the shot must still find them when it arrives. Otherwise it
-			# lands as decided when fired.
-			var standing_still := hazes.any(func(h): return h.owner == victim.get_parent())
-			events.append({"reach": maxf(start.distance_to(victim.global_position) - HITBOX_RADIUS, 0.0),
-				"fire": func(slowed: bool) -> void:
+			# A haze-slowed shot rechecks the line on arrival, so they can dodge it.
+			var reach := maxf(start.distance_to(victim.global_position) - HITBOX_RADIUS, 0.0)
+			var fired_at: Vector2 = victim.global_position
+			var line_reach := HITBOX_RADIUS - _remote_grace(victim)
+			events.append({"reach": reach, "due": reach / speed, "track": victim,
+				"fire": func(at_due: Vector2) -> void:
 					if not is_instance_valid(victim):
 						return
-					if (slowed or standing_still) and not MovementRules.on_line(victim.global_position, start, dir, HITBOX_RADIUS):
+					var stood := MovementRules.dodge_point(fired_at, at_due, victim.global_position)
+					if MovementRules.stepped_off(fired_at, stood, start, dir, line_reach):
 						return # stepped off the line in time
 					victim.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
 					victim.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)})
 		if hit.shield:
 			var shield: RiotShield = hit.shield
-			events.append({"reach": start.distance_to(hit.end), "fire": func(_slowed: bool) -> void:
+			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2) -> void:
 				if is_instance_valid(shield):
 					shield.take_hit(stats.damage)})
 		if hit.target:
 			var target: Node = hit.target
-			events.append({"reach": start.distance_to(hit.end), "fire": func(_slowed: bool) -> void:
+			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2) -> void:
 				if is_instance_valid(target):
 					target.take_hit(stats.damage, shooter_id)})
 		if not events.is_empty():
 			events.sort_custom(func(a, b): return a.reach < b.reach)
-			_flights.append({"start": start, "dir": dir, "speed": maxf(def.bullet_speed, 1.0),
+			_flights.append({"start": start, "dir": dir, "speed": speed, "shooter": shooter,
 				"travelled": 0.0, "elapsed": 0.0, "events": events})
 
 	for peer in multiplayer.get_peers():
@@ -312,20 +315,33 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 		_spawn_tracers(origin, ends, impacts, def.id)
 
 ## Host: moves every shot on its way along its line, slowed by the hazes it is
-## in right now, and lands what it reaches.
+## in (never the shooter's own).
 func _step_flights(delta: float) -> void:
 	if _flights.is_empty():
 		return
-	var hazes := HazeComponent.hazes_in(get_tree())
 	for flight in _flights.duplicate():
+		var shooter = flight.shooter if is_instance_valid(flight.shooter) else null
+		var hazes := HazeComponent.hazes_in(get_tree(), shooter)
 		flight.elapsed += delta
 		var at: Vector2 = flight.start + flight.dir * flight.travelled
 		flight.travelled += flight.speed * delta * MovementRules.slow_at(at, hazes, RULES.haze_radius, HITBOX_RADIUS, RULES.haze_slowest)
+		for event in flight.events:
+			# Where each victim was when the shot would have landed without hazes.
+			if event.has("track") and not event.has("at_due") and flight.elapsed >= event.due \
+					and is_instance_valid(event.track):
+				event.at_due = event.track.global_position
 		while not flight.events.is_empty() and flight.events[0].reach <= flight.travelled:
 			var event: Dictionary = flight.events.pop_front()
-			event.fire.call(flight.elapsed > event.reach / flight.speed + 0.03)
+			var now: Vector2 = event.track.global_position if event.has("track") and is_instance_valid(event.track) else Vector2.ZERO
+			event.fire.call(event.get("at_due", now))
 		if flight.events.is_empty():
 			_flights.erase(flight)
+
+func _remote_grace(victim: Node) -> float:
+	var sync := victim.get_parent().get_node_or_null("MultiplayerSynchronizer") if victim.get_parent() else null
+	if sync == null or sync.get_multiplayer_authority() == multiplayer.get_unique_id():
+		return 0.0
+	return REMOTE_DODGE_GRACE
 
 ## Host: an NPC (the Weeb) swings melee weapon `def_id` at `target` (a player):
 ## it lands unless a wall or riot shield is in between or the target is out of

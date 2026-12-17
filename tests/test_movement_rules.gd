@@ -24,24 +24,40 @@ func test_the_slide_eases_out() -> void:
 	check_eq(MovementRules.slide_speed(800.0, 0.8, 0.8), 0.0, "stops at the end")
 	check_eq(MovementRules.slide_speed(800.0, 5.0, 0.8), 0.0, "and stays stopped")
 
-# The stillness haze (defaults from game_rules: radius 150, core = hitbox 26, slowest 5%).
-const R := 150.0
+# The haze (defaults from game_rules: radius 220, core = hitbox 26, slowest 5%).
+const R := 220.0
 const CORE := 26.0
 const SLOWEST := 0.05
 
-func test_the_haze_builds_while_still() -> void:
-	check_eq(MovementRules.haze_strength(0.2, 0.3, 1.5), 0.0, "nothing at first")
-	check(is_equal_approx(MovementRules.haze_strength(1.05, 0.3, 1.5), 0.5), "halfway")
-	check_eq(MovementRules.haze_strength(5.0, 0.3, 1.5), 1.0, "full, and no more")
+func test_the_haze_comes_from_slowing_down() -> void:
+	check_eq(MovementRules.haze_strength(200.0, 200.0, false, 0.7), 0.0, "walking: none")
+	check_eq(MovementRules.haze_strength(800.0, 200.0, true, 0.7), 0.0, "dashing: none, even crouched")
+	check(is_equal_approx(MovementRules.haze_strength(100.0, 200.0, true, 0.7), 0.25), "crouch-walking: some")
+	check(is_equal_approx(MovementRules.haze_strength(0.0, 200.0, false, 0.7), 0.7), "standing still: most")
+	check_eq(MovementRules.haze_strength(0.0, 200.0, true, 0.7), 1.0, "crouched and still: full")
+
+func test_momentum_lifts_at_once_and_ebbs() -> void:
+	check_eq(MovementRules.haze_momentum(0.0, 200.0, 0.016, 0.1), 200.0, "moving lifts it at once")
+	check(is_equal_approx(MovementRules.haze_momentum(200.0, 0.0, 0.1, 0.1), 100.0), "stopping: half gone after one ebb")
+	var after_step := 200.0
+	var after_dash := 800.0
+	for i in range(20): # 0.32 s
+		after_step = MovementRules.haze_momentum(after_step, 0.0, 0.016, 0.1)
+		after_dash = MovementRules.haze_momentum(after_dash, 0.0, 0.016, 0.1)
+	check(after_step < 25.0, "a step ebbs in about 0.3 s (%s)" % after_step)
+	check(after_dash > after_step * 3.0, "a dash takes longer (%s)" % after_dash)
 
 func test_bullets_slow_more_the_deeper_they_get() -> void:
-	check_eq(MovementRules.haze_factor(200.0, R, CORE, 1.0, SLOWEST), 1.0, "outside: full speed")
+	check_eq(MovementRules.haze_factor(230.0, R, CORE, 1.0, SLOWEST), 1.0, "outside: full speed")
 	check_eq(MovementRules.haze_factor(80.0, R, CORE, 0.0, SLOWEST), 1.0, "no haze: full speed")
 	check(is_equal_approx(MovementRules.haze_factor(CORE, R, CORE, 1.0, SLOWEST), SLOWEST), "at the player's edge: the deepest")
-	var outer := MovementRules.haze_factor(120.0, R, CORE, 1.0, SLOWEST)
+	var outer := MovementRules.haze_factor(170.0, R, CORE, 1.0, SLOWEST)
 	var inner := MovementRules.haze_factor(60.0, R, CORE, 1.0, SLOWEST)
 	check(outer > inner and inner > SLOWEST, "deeper is slower: %s > %s" % [outer, inner])
 	check(MovementRules.haze_factor(CORE, R, CORE, 0.5, SLOWEST) > SLOWEST, "a half haze slows less")
+	var full_wait := 1.0 / MovementRules.haze_factor(CORE, R, CORE, 1.0, SLOWEST) - 1.0
+	var half_wait := 1.0 / MovementRules.haze_factor(CORE, R, CORE, 0.5, SLOWEST) - 1.0
+	check(is_equal_approx(half_wait * 2.0, full_wait), "half the haze, half the wait")
 
 func test_a_full_haze_gives_time_to_react() -> void:
 	var start := Vector2.ZERO
@@ -50,17 +66,23 @@ func test_a_full_haze_gives_time_to_react() -> void:
 	var plain := MovementRules.travel_time(start, Vector2.RIGHT, reach, 2400.0, [], R, CORE, SLOWEST)
 	check(is_equal_approx(plain, reach / 2400.0), "no haze: distance / speed")
 	var hazed := MovementRules.travel_time(start, Vector2.RIGHT, reach, 2400.0, [{"center": target, "strength": 1.0}], R, CORE, SLOWEST)
-	check(hazed - plain > 0.2 and hazed - plain < 0.5, "a full haze adds about a reaction's worth: +%.2f s" % (hazed - plain))
+	check(hazed - plain > 0.35 and hazed - plain < 0.8, "a full haze adds about two reactions' worth: +%.2f s" % (hazed - plain))
 	var aside := MovementRules.travel_time(start, Vector2.RIGHT, reach, 2400.0, [{"center": Vector2(300, 400), "strength": 1.0}], R, CORE, SLOWEST)
 	check(is_equal_approx(aside, plain), "a haze off the path changes nothing")
-	var both := MovementRules.travel_time(start, Vector2.RIGHT, reach, 2400.0,
-		[{"center": target, "strength": 1.0}, {"center": start, "strength": 1.0}], R, CORE, SLOWEST)
-	check(both > hazed + 0.1, "the shooter's own haze slows its shots too: +%.2f s" % (both - hazed))
 
 func test_still_on_the_line() -> void:
 	check(MovementRules.on_line(Vector2(400, 10), Vector2.ZERO, Vector2.RIGHT, 26.0), "on it")
 	check(not MovementRules.on_line(Vector2(400, 60), Vector2.ZERO, Vector2.RIGHT, 26.0), "stepped off")
 	check(not MovementRules.on_line(Vector2(-40, 0), Vector2.ZERO, Vector2.RIGHT, 26.0), "behind the shooter")
+
+func test_only_moving_in_the_extra_time_dodges() -> void:
+	var fired_at := Vector2(400, 0)
+	var on_time := MovementRules.dodge_point(fired_at, Vector2(400, 50), Vector2(400, 50))
+	check(not MovementRules.stepped_off(fired_at, on_time, Vector2.ZERO, Vector2.RIGHT, 26.0), "moved before it would have landed: still hit")
+	var late := MovementRules.dodge_point(fired_at, Vector2(400, 50), Vector2(400, 110))
+	check(MovementRules.stepped_off(fired_at, late, Vector2.ZERO, Vector2.RIGHT, 26.0), "moved in the extra time: off the line")
+	var grazed := Vector2(400, 22)
+	check(not MovementRules.stepped_off(grazed, grazed, Vector2.ZERO, Vector2.RIGHT, 18.0), "a graze that didn't move still lands")
 
 func test_a_haze_left_behind_fades() -> void:
 	check_eq(MovementRules.haze_fade(1.0, 0.0, 0.2), 1.0, "as strong as it was the moment you move")
