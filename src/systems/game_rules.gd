@@ -28,6 +28,12 @@ class_name GameRules
 @export_range(25.0, 250.0, 5.0, "suffix:px/s") var crouch_speed: float = 100.0
 @export_range(200.0, 1500.0, 25.0, "suffix:px/s") var dash_speed: float = 800.0
 @export_range(0.05, 1.0, 0.05, "suffix:s") var dash_seconds: float = 0.3
+## Walking on the dash's way after it: you start this fast and ease down to
+## walking speed over the carry's length (and keep your full walk build-up).
+@export_range(100.0, 800.0, 5.0, "suffix:px/s") var dash_carry_speed: float = 330.0
+@export_range(0.0, 3.0, 0.05, "suffix:s") var dash_carry_seconds: float = 0.6
+## Turning further than this loses the carried speed.
+@export_range(0.0, 90.0, 1.0, "suffix:°") var dash_carry_degrees: float = 45.0
 ## Dash + Ctrl slides; this is how long the slide takes to stop.
 @export_range(0.1, 3.0, 0.05, "suffix:s") var slide_seconds: float = 0.8
 ## Haze: bullets crossing a player's haze slow down. It grows when you slow
@@ -76,7 +82,7 @@ class_name GameRules
 ## ...plus this per character.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var chat_hold_per_char: float = 0.04
 @export_range(0.0, 3.0, 0.05, "suffix:s") var chat_fade_seconds: float = 0.4
-## Messages that can wait behind the one being shown.
+## Messages that can queue up.
 @export_range(0, 10) var chat_max_queued: int = 3
 
 @export_group("Fog of war")

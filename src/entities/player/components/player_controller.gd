@@ -36,6 +36,9 @@ var dash_direction: Vector2 = Vector2.ZERO
 var dash_timer: SceneTreeTimer = null
 var _slide_started := 0
 var _slide_dir := Vector2.ZERO
+## Post-dash carry direction and start time (msec). ZERO = no carry.
+var _carry_dir := Vector2.ZERO
+var _carry_started := 0
 ## Owner: dazed until this msec (slow, no dash, no firing).
 var _daze_until := 0
 var _daze_mult := 1.0
@@ -60,6 +63,10 @@ func _recompute_current_speed():
 		PlayerState.NORMAL:
 			var walked := (Time.get_ticks_msec() - _walking_since) / 1000.0 if _walking_since > 0 else 0.0
 			base_speed = MovementRules.walk_speed(normal_speed, RULES.walk_speed_max, walked, RULES.walk_ramp_seconds)
+			if _carry_dir != Vector2.ZERO:
+				var carried := (Time.get_ticks_msec() - _carry_started) / 1000.0
+				base_speed = maxf(base_speed, MovementRules.carry_speed(base_speed, RULES.dash_carry_speed,
+					carried, RULES.dash_carry_seconds))
 		PlayerState.DASHING:
 			base_speed = dash_speed
 		PlayerState.CROUCHING, PlayerState.SLIDING:
@@ -119,9 +126,12 @@ func _check_state_transitions():
 			elif _slide_speed() <= crouch_speed:
 				_change_state(PlayerState.CROUCHING)
 
-## Walking without a stop builds up a little speed (MovementRules.walk_speed);
-## stopping, crouching, dashing or a firing slowdown start it over.
+## Walk speed builds up; stopping, crouching, dashing or firing slowdown reset it.
 func _update_walk_build_up() -> void:
+	if _carry_dir != Vector2.ZERO and (current_state != PlayerState.NORMAL
+			or (Time.get_ticks_msec() - _carry_started) / 1000.0 >= RULES.dash_carry_seconds
+			or not MovementRules.keeps_carry(_carry_dir, InputManager.get_movement_vector(), RULES.dash_carry_degrees)):
+		_carry_dir = Vector2.ZERO
 	var walking := current_state == PlayerState.NORMAL and InputManager.get_movement_vector() != Vector2.ZERO \
 		and slowness_factor >= 1.0
 	if not walking:
@@ -203,14 +213,23 @@ func teleport(to: Vector2) -> void:
 		return
 	player_root.global_position = to
 	player_root.velocity = Vector2.ZERO
+	_carry_dir = Vector2.ZERO
 	if current_state == PlayerState.DASHING or current_state == PlayerState.SLIDING:
 		_change_state(PlayerState.NORMAL)
 
-## The dash is over: Ctrl held carries it on as a slide.
+## Ctrl held turns it into a slide.
 func _on_dash_timer_timeout():
 	if current_state != PlayerState.DASHING:
 		return
-	_change_state(PlayerState.SLIDING if InputManager.is_crouch_pressed() and player_root.velocity.length() > 0.0 else PlayerState.NORMAL)
+	if InputManager.is_crouch_pressed() and player_root.velocity.length() > 0.0:
+		_change_state(PlayerState.SLIDING)
+		return
+	if MovementRules.keeps_carry(dash_direction, InputManager.get_movement_vector(), RULES.dash_carry_degrees):
+		var now := Time.get_ticks_msec()
+		_carry_dir = dash_direction
+		_carry_started = now
+		_walking_since = maxi(now - int(RULES.walk_ramp_seconds * 1000.0), 1)
+	_change_state(PlayerState.NORMAL)
 
 func _slide_speed() -> float:
 	return MovementRules.slide_speed(dash_speed, (Time.get_ticks_msec() - _slide_started) / 1000.0, RULES.slide_seconds)

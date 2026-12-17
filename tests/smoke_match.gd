@@ -330,6 +330,25 @@ func _movement(map: Node, player: Node2D) -> void:
 	await frames(3)
 	check(controller.current_state == States.NORMAL, "letting go of Ctrl ends the slide at once")
 	await create_timer(0.3).timeout
+	# Walking on after a dash carries extra speed; turning away loses it.
+	player.global_position = room.origin
+	_stick(JOY_AXIS_LEFT_X, room.dir.x)
+	_stick(JOY_AXIS_LEFT_Y, room.dir.y)
+	await frames(3)
+	controller.last_dash_time = -100000.0
+	await press_now("dash")
+	check(await wait_until(func(): return controller.current_state == States.NORMAL, 1.0), "the dash ends")
+	await physics_frame
+	var walk_top: float = controller.RULES.walk_speed_max * (1.0 + controller._move_bonus)
+	check(controller.current_speed > walk_top + 50.0, "walking on its way: extra speed (%s)" % controller.current_speed)
+	_stick(JOY_AXIS_LEFT_X, -room.dir.y) # turn 90 degrees
+	_stick(JOY_AXIS_LEFT_Y, room.dir.x)
+	await frames(3)
+	check(controller.current_speed <= walk_top + 1.0, "turning away loses it (%s)" % controller.current_speed)
+	check(controller.current_speed >= walk_top - 1.0, "but keeps the full walk build-up (%s)" % controller.current_speed)
+	_stick(JOY_AXIS_LEFT_X, 0.0)
+	_stick(JOY_AXIS_LEFT_Y, 0.0)
+	await create_timer(0.3).timeout
 	_stick(JOY_AXIS_RIGHT_X, 0.0)
 	# Walking without a stop builds up a little speed; stopping starts it over.
 	_stick(JOY_AXIS_LEFT_X, 1.0)

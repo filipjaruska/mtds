@@ -1,18 +1,29 @@
 extends RefCounted
 class_name MovementRules
-## Movement math, pure (PlayerController uses it, tests check it).
-##   Walk   control: starts and stops at once.
-##   Crouch information: see more, move slower.
-##   Dash   reposition: a burst along the movement keys.
-##   Slide  dash + Ctrl: carry on, slowing down, on a committed line, with the
-##          crouch's wide view and no firing slowdown; it ends in a crouch.
-##   Haze   slowing down: bullets crossing it slow down (everyone's Superhot).
+## Movement math for PlayerController.
+##   Walk: instant start/stop. Crouch: see more, move slower.
+##   Dash: a burst; walking on the same way keeps some speed.
+##   Slide: dash + Ctrl, slows down on a fixed line, ends crouched.
+##   Haze: slows bullets around players who slow down.
 
 ## Ramps from `base` to `top` over `ramp` seconds of walking.
 static func walk_speed(base: float, top: float, walked: float, ramp: float) -> float:
 	if ramp <= 0.0:
 		return top
 	return lerpf(base, top, clampf(walked / ramp, 0.0, 1.0))
+
+## After a dash: eases from `top` down to `walk`.
+static func carry_speed(walk: float, top: float, elapsed: float, seconds: float) -> float:
+	if seconds <= 0.0:
+		return walk
+	var left := clampf(1.0 - elapsed / seconds, 0.0, 1.0)
+	return lerpf(walk, top, left * left)
+
+## Still walking within `max_degrees` of the dash direction?
+static func keeps_carry(dash_dir: Vector2, move: Vector2, max_degrees: float) -> bool:
+	if move.length() < 0.1 or dash_dir == Vector2.ZERO:
+		return false
+	return move.normalized().dot(dash_dir.normalized()) >= cos(deg_to_rad(max_degrees)) - 0.0001
 
 ## Eases from `start` to 0 over `seconds`.
 static func slide_speed(start: float, elapsed: float, seconds: float) -> float:

@@ -16,6 +16,16 @@ func test_walking_builds_up_a_little_speed() -> void:
 	check_eq(MovementRules.walk_speed(200.0, 220.0, 9.0, 3.0), 220.0, "no more than the top")
 	check_eq(MovementRules.walk_speed(200.0, 220.0, 1.0, 0.0), 220.0, "no ramp: the top at once")
 
+func test_walking_on_after_a_dash_carries_speed() -> void:
+	check_eq(MovementRules.carry_speed(220.0, 330.0, 0.0, 0.6), 330.0, "right after the dash: the carry's top")
+	var mid := MovementRules.carry_speed(220.0, 330.0, 0.3, 0.6)
+	check(mid > 220.0 and mid < 330.0, "easing down (%s)" % mid)
+	check_eq(MovementRules.carry_speed(220.0, 330.0, 0.6, 0.6), 220.0, "back to walking")
+	check(MovementRules.keeps_carry(Vector2.RIGHT, Vector2.RIGHT, 45.0), "same way: kept")
+	check(MovementRules.keeps_carry(Vector2.RIGHT, Vector2(1, 1), 45.0), "45 degrees off: kept")
+	check(not MovementRules.keeps_carry(Vector2.RIGHT, Vector2(1, 2), 45.0), "further: lost")
+	check(not MovementRules.keeps_carry(Vector2.RIGHT, Vector2.ZERO, 45.0), "stopped: lost")
+
 func test_the_slide_eases_out() -> void:
 	check_eq(MovementRules.slide_speed(800.0, 0.0, 0.8), 800.0, "starts at the dash speed")
 	var mid := MovementRules.slide_speed(800.0, 0.4, 0.8)
