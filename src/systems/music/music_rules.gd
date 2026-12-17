@@ -9,22 +9,25 @@ const STREAK := &"streak"
 const FINAL_MINUTE := &"final_minute"
 const RESULTS := &"results"
 
-## The mood for this moment. The results win over everything, then the last
-## minute, then being dead (or just spawned), then a fight (a streak's own
-## when you're on one).
-## `seconds_left`: the match clock (negative: no clock). `in_play_for`: seconds
-## since you spawned (negative: dead). `since_combat`: seconds since you last
-## hit someone or got hit (INF: not yet). `streak`: kills since you last died.
+## Priority: results, final minute (and its build-up), dead or just spawned,
+## kill streak, fight, normal.
+## seconds_left < 0 means no clock; in_play_for < 0 means dead.
 static func mood_for(results: bool, seconds_left: float, in_play_for: float, since_combat: float,
 		streak: int, music: Soundtrack) -> StringName:
 	if results:
 		return RESULTS
-	if seconds_left >= 0.0 and seconds_left <= music.final_seconds:
-		return FINAL_MINUTE
+	if seconds_left >= 0.0:
+		var build_up := music.build_up_bars * music.bar_seconds()
+		if seconds_left <= music.final_seconds:
+			return FINAL_MINUTE
+		if seconds_left <= music.final_seconds + build_up:
+			return FIGHT
 	if in_play_for < 0.0:
 		return SPAWN
+	if streak >= music.streak_kills:
+		return STREAK
 	if since_combat <= music.fight_seconds:
-		return STREAK if streak >= music.streak_kills else FIGHT
+		return FIGHT
 	if in_play_for < music.spawn_seconds:
 		return SPAWN
 	return NORMAL

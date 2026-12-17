@@ -7,6 +7,8 @@ class_name Soundtrack
 @export_multiline var template_notes: String = ""
 
 @export var bpm: float = 120.0
+## Overall volume at 100% music volume.
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var volume_db: float = -8.0
 @export_range(1, 16) var beats_per_bar: int = 4
 @export var stems: Dictionary[StringName, AudioStream] = {}
 
@@ -14,18 +16,16 @@ class_name Soundtrack
 @export var spawn: MusicMood
 @export var normal: MusicMood
 @export var fight: MusicMood
-## A fight while on a kill streak.
 @export var streak: MusicMood
-## The match's last minute (Final Seconds), whatever else happens.
 @export var final_minute: MusicMood
 @export var results: MusicMood
 
 @export_group("When")
-@export_range(0.0, 30.0, 0.1, "suffix:s") var spawn_seconds: float = 3.4
-@export_range(0.0, 60.0, 0.5, "suffix:s") var fight_seconds: float = 8.0
-## Kills without dying that make a streak.
+@export_range(0.0, 30.0, 0.1, "suffix:s") var spawn_seconds: float = 6.8
+@export_range(0.0, 60.0, 0.5, "suffix:s") var fight_seconds: float = 12.0
 @export_range(1, 20) var streak_kills: int = 3
 @export_range(0.0, 600.0, 5.0, "suffix:s") var final_seconds: float = 60.0
+@export_range(0, 64) var build_up_bars: int = 8
 
 
 func _validate_property(property: Dictionary) -> void:

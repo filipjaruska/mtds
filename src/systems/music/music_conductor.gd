@@ -79,7 +79,7 @@ func play(music: Soundtrack, fade: float) -> void:
 	_player.stream = _stream
 	_player.volume_db = SILENT_DB
 	_player.play()
-	_fade_to(1.0, fade)
+	_fade_to(_full(), fade)
 	set_process(true)
 
 func stop(fade: float) -> void:
@@ -91,7 +91,7 @@ func stop(fade: float) -> void:
 ## Held = silent but still playing in time (while an event plays its own music).
 func hold(held: bool, fade: float) -> void:
 	if _player.playing:
-		_fade_to(0.0 if held else 1.0, fade)
+		_fade_to(0.0 if held else _full(), fade)
 
 func mood() -> StringName:
 	return _mood
@@ -146,6 +146,9 @@ func _fade_to(linear: float, seconds: float) -> void:
 		_fade.kill()
 	_fade = create_tween()
 	_fade.tween_method(_set_player_volume, db_to_linear(_player.volume_db), linear, maxf(seconds, 0.01))
+
+func _full() -> float:
+	return db_to_linear(_music.volume_db) if _music else 1.0
 
 func _set_player_volume(linear: float) -> void:
 	_player.volume_db = maxf(linear_to_db(linear), SILENT_DB) if linear > 0.0 else SILENT_DB

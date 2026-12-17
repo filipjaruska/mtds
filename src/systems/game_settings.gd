@@ -5,8 +5,10 @@ const SECTION := "game"
 const KEYBINDS_SECTION := "keybinds"
 const AUDIO_SECTION := "audio"
 
-## Audio buses whose volume is set in Options > Audio and saved (0..1 each).
+## Buses with a volume slider in Options. Defaults are in default_bus_layout.tres.
 const VOLUME_BUSES: Array[String] = ["Master", "Music", "SFX", "UI"]
+## Music volumes saved before the game had music reset to the default.
+const MUSIC_SET_KEY := "music_volume_chosen"
 
 ## Actions shown in Options > Keybinds (keyboard/mouse).
 const REBINDABLE_ACTIONS: Array[String] = [
@@ -103,6 +105,7 @@ func save_settings() -> void:
 	for bus_name: String in VOLUME_BUSES:
 		if AudioServer.get_bus_index(bus_name) >= 0:
 			config.set_value(AUDIO_SECTION, bus_name, get_bus_volume(bus_name))
+	config.set_value(AUDIO_SECTION, MUSIC_SET_KEY, true)
 	config.save(_settings_path)
 
 
@@ -131,7 +134,10 @@ func _apply_bus_volume(bus_name: String, linear: float) -> void:
 		AudioServer.set_bus_volume_db(index, linear_to_db(linear))
 
 func _load_volumes(config: ConfigFile) -> void:
+	var music_set := config.has_section_key(AUDIO_SECTION, MUSIC_SET_KEY)
 	for bus_name: String in VOLUME_BUSES:
+		if bus_name == "Music" and not music_set:
+			continue
 		if config.has_section_key(AUDIO_SECTION, bus_name):
 			_apply_bus_volume(bus_name, float(config.get_value(AUDIO_SECTION, bus_name)))
 

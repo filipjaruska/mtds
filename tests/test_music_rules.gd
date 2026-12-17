@@ -10,15 +10,26 @@ func _mood(results := false, left := 300.0, in_play := 30.0, since_combat := INF
 
 func test_the_mood_follows_what_happens() -> void:
 	check_eq(_mood(false, 300.0, 1.0), MusicRules.SPAWN, "just spawned")
+	check_eq(_mood(false, 300.0, 6.0), MusicRules.SPAWN, "the intro takes its time")
 	check_eq(_mood(), MusicRules.NORMAL, "walking around")
-	check_eq(_mood(false, 300.0, 30.0, 2.0), MusicRules.FIGHT, "a hit a moment ago")
+	check_eq(_mood(false, 300.0, 30.0, 10.0), MusicRules.FIGHT, "a hit a moment ago")
 	check_eq(_mood(false, 300.0, 30.0, 20.0), MusicRules.NORMAL, "the fight is long over")
-	check_eq(_mood(false, 300.0, 30.0, 2.0, 3), MusicRules.STREAK, "a fight on a streak")
-	check_eq(_mood(false, 300.0, 30.0, INF, 3), MusicRules.NORMAL, "a streak out of a fight is calm")
-	check_eq(_mood(false, 300.0, -1.0, 2.0), MusicRules.SPAWN, "dead")
+	check_eq(_mood(false, 300.0, 30.0, 2.0, 3), MusicRules.STREAK, "three kills: a streak")
+	check_eq(_mood(false, 300.0, 30.0, INF, 3), MusicRules.STREAK, "the streak lasts out of a fight too")
+	check_eq(_mood(false, 300.0, -1.0, 2.0, 3), MusicRules.SPAWN, "dead")
 	check_eq(_mood(false, 40.0, -1.0, 2.0), MusicRules.FINAL_MINUTE, "the last minute holds, dead or not")
 	check_eq(_mood(true, 0.0, 30.0, 2.0), MusicRules.RESULTS, "the results win")
 	check_eq(_mood(false, -1.0), MusicRules.NORMAL, "no clock yet: no last minute")
+
+func test_the_music_builds_up_to_the_last_minute() -> void:
+	var build_up := TOKYO.build_up_bars * TOKYO.bar_seconds()
+	var final := TOKYO.final_seconds
+	check_eq(_mood(false, final + build_up + 1.0), MusicRules.NORMAL, "before the build-up: as usual")
+	check_eq(_mood(false, final + build_up - 1.0), MusicRules.FIGHT, "everyone into the fight first")
+	check_eq(_mood(false, final + build_up - 1.0, -1.0), MusicRules.FIGHT, "the dead too")
+	check_eq(_mood(false, final + 1.0), MusicRules.FIGHT, "the fight right up to it")
+	check_eq(_mood(false, final + 1.0, 30.0, INF, 3), MusicRules.FIGHT, "a streak too")
+	check_eq(_mood(false, final - 1.0), MusicRules.FINAL_MINUTE, "then the last minute")
 
 func test_changes_wait_for_the_next_bar_line() -> void:
 	check_eq(MusicRules.next_bar(0.0, 2.0), 2.0, "from the top: the second bar")
