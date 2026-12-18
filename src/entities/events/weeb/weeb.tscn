@@ -30,6 +30,7 @@ held_seconds = 0.0
 sight = 700.0
 fire_seconds = 0.8
 keep_distance = 60.0
+provoke_distance = 250.0
 dash_distance = 260.0
 dash_speed_mult = 3.5
 weapon = &"bokken"

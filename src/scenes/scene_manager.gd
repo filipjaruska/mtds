@@ -476,9 +476,21 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var grid := walk_grid()
 	var a := Vector2i((from / MapRoom.TILE).floor())
 	var b := Vector2i((to / MapRoom.TILE).floor())
+	a = _open_cell_near(grid, a) # e.g. a boss standing on his pedestal
 	if not grid.is_in_boundsv(a) or not grid.is_in_boundsv(b) or grid.is_point_solid(b):
 		return PackedVector2Array()
 	return grid.get_point_path(a, b, true)
+
+func _open_cell_near(grid: AStarGrid2D, cell: Vector2i) -> Vector2i:
+	if not grid.is_in_boundsv(cell) or not grid.is_point_solid(cell):
+		return cell
+	for reach in range(1, 4):
+		for dy in range(-reach, reach + 1):
+			for dx in range(-reach, reach + 1):
+				var near := cell + Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) == reach and grid.is_in_boundsv(near) and not grid.is_point_solid(near):
+					return near
+	return cell
 
 func random_walkable_point(rng: RandomNumberGenerator, fallback: Vector2 = Vector2.ZERO) -> Vector2:
 	var grid := walk_grid()

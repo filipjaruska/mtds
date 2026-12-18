@@ -38,6 +38,8 @@ const FALLBACK_LAIR_SIZE := Vector2(640, 640)
 @export_range(50.0, 1000.0, 10.0, "suffix:px") var keep_distance: float = 320.0
 ## While held, only attack players inside the lair.
 @export var only_intruders: bool = false
+## Above 0: ignores players until one comes this close or hurts him. 0 = attacks on sight.
+@export_range(0.0, 1000.0, 10.0, "suffix:px") var provoke_distance: float = 0.0
 ## Melee: dashes in from this far,
 @export_range(0.0, 600.0, 10.0, "suffix:px") var dash_distance: float = 240.0
 ## at this many times his walk speed.
@@ -78,6 +80,8 @@ var _target := 0
 var _dash_until := 0
 var _dash_dir := Vector2.ZERO
 var _bubble: ChatBubbleView
+## peer id -> true.
+var _provoked := {}
 
 func _ready() -> void:
 	hp = hp_max
@@ -193,14 +197,29 @@ func _find_target() -> int:
 	var candidates: Array = []
 	for player in get_tree().get_nodes_in_group("Player"):
 		var health = player.get_node_or_null("HealthComponent")
-		if health == null or not health.in_play() or PeaceZone.covers(player):
+		if health == null or not health.in_play():
+			_provoked.erase(player.get_multiplayer_authority()) # died
+			continue
+		if PeaceZone.covers(player):
 			continue
 		if only_intruders and state == State.BOUND and not held_area.has_point(player.global_position):
 			continue
 		var query := PhysicsRayQueryParameters2D.create(body.global_position, player.global_position, CombatServer.WALL_LAYER, [body.get_rid()])
 		var seen := space.intersect_ray(query).is_empty()
-		candidates.append({"id": player.get_multiplayer_authority(), "position": player.global_position, "visible": seen})
-	return BossRules.pick_target(body.global_position, candidates, sight)
+		var id: int = player.get_multiplayer_authority()
+		if provoke_distance > 0.0:
+			# Chase provoked players even out of sight, so a doorway edge doesn't lose them.
+			var distance := body.global_position.distance_to(player.global_position)
+			if seen and distance <= provoke_distance:
+				_provoked[id] = true
+			if not _provoked.has(id):
+				continue
+			if distance > sight * 2.0:
+				_provoked.erase(id) # got away
+				continue
+			seen = true
+		candidates.append({"id": id, "position": player.global_position, "visible": seen})
+	return BossRules.pick_target(body.global_position, candidates, sight * 2.0 if provoke_distance > 0.0 else sight)
 
 func _aim_at(point: Vector2) -> void:
 	_weapon.rotation = (point - body.global_position).angle()
@@ -221,9 +240,11 @@ func is_hittable() -> bool:
 	return state != State.DEAD
 
 ## Host only.
-func on_hit(amount: float, _shooter_id: int) -> void:
+func on_hit(amount: float, shooter_id: int) -> void:
 	if not multiplayer.is_server() or state == State.DEAD:
 		return
+	if shooter_id > 0:
+		_provoked[shooter_id] = true
 	hp = maxf(hp - amount, 0.0)
 	if hp > 0.0:
 		_sync_hp.rpc(hp)
@@ -305,7 +326,7 @@ func status_text() -> String:
 		State.BOUND:
 			return "" if free_at_msec >= 0 else "%d HP" % ceili(hp)
 		State.ROAMING:
-			return "roaming, %d HP" % ceili(hp)
+			return "%d HP" % ceili(hp)
 	return "defeated"
 
 func time_left() -> float:
