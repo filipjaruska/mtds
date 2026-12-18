@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/training_player.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://src/entities/weapons/pistol.tscn" id="3_pistol"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="4_theme"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 26.0
+
+[node name="TrainingPlayer" type="StaticBody2D"]
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Look" type="Node2D" parent="."]
+
+[node name="PlayerSprite" type="Sprite2D" parent="Look"]
+modulate = Color(1, 0.62, 0.35, 1)
+scale = Vector2(0.40176, 0.374369)
+texture = ExtResource("2_icon")
+
+[node name="Hand" type="Node2D" parent="Look"]
+position = Vector2(38, 0)
+
+[node name="Pistol" parent="Look/Hand" instance=ExtResource("3_pistol")]
+
+[node name="PlayerNameLabel" type="Label" parent="."]
+z_index = 10
+offset_left = -23.0
+offset_top = -49.0
+offset_right = 24.0
+offset_bottom = -26.0
+theme = ExtResource("4_theme")
+theme_type_variation = &"NameTag"
+text = "Player"
+horizontal_alignment = 1
+
+[node name="PlayerHealthBar" type="ProgressBar" parent="."]
+offset_left = -25.0
+offset_top = -52.0
+offset_right = 25.0
+offset_bottom = -44.0
+theme = ExtResource("4_theme")
+theme_type_variation = &"HealthBar"
+value = 100.0
+show_percentage = false

@@ -1,6 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://src/scenes/tutorial_map.gd" id="1_xn0vq"]
+[ext_resource type="PackedScene" path="res://src/entities/training_player.tscn" id="training_player"]
 [ext_resource type="PackedScene" path="res://src/entities/player/player.tscn" id="2_rquni"]
 [ext_resource type="TileSet" path="res://src/assets/maps/tutorial/tiles.tres" id="3_uhttd"]
 [ext_resource type="PackedScene" path="res://src/entities/training_target.tscn" id="training_target"]
@@ -49,7 +50,8 @@ offset_right = 928.0
 offset_bottom = 188.0
 theme_override_font_sizes/font_size = 20
 text = "Move with {ui_up} {ui_left} {ui_down} {ui_right}, aim with the mouse.
-{dash} to dash, hold {ui_crouch} to slide."
+{dash} to dash, hold {ui_crouch} to slide.
+Stand still and you see shots coming."
 horizontal_alignment = 1
 
 [node name="Sign2" type="Label" parent="Signs" unique_id=776191757]
@@ -175,3 +177,6 @@ powerup_def = ExtResource("15_bqqoq")
 spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
+
+[node name="TrainingPlayer" parent="." instance=ExtResource("training_player")]
+position = Vector2(896, 640)
