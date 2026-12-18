@@ -33,7 +33,8 @@ var _fire_slow_mult: float = 1.0
 var _fire_slow_until: int = 0
 var last_dash_time: float = 0
 var dash_direction: Vector2 = Vector2.ZERO
-var dash_timer: SceneTreeTimer = null
+## Counted in the movement loop so dash length doesn't depend on frame rate.
+var _dash_elapsed := 0.0
 var _slide_started := 0
 var _slide_dir := Vector2.ZERO
 ## Post-dash carry direction and start time (msec). ZERO = no carry.
@@ -88,7 +89,11 @@ func _setup_multiplayer_authority():
 	if is_authority:
 		FogOfWar.attach(player_root)
 
+## Movement runs every frame (not physics) so it's smooth on any refresh rate.
 func _process(delta):
+	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id():
+		rotation = InputManager.get_aim_direction(player_root.global_position).angle()
+	sprite.rotation = rotation
 	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id() and health.in_play():
 		_update_fire_slow()
 		_update_walk_build_up()
@@ -97,12 +102,6 @@ func _process(delta):
 	
 	_update_dash_cooldown_indicator()
 
-func _physics_process(_delta):
-	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id():
-		var direction: Vector2 = InputManager.get_aim_direction(player_root.global_position)
-		rotation = direction.angle()
-	
-	sprite.rotation = rotation
 
 func _check_state_transitions():
 	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() != multiplayer.get_unique_id():
@@ -154,15 +153,18 @@ func _process_current_state(delta):
 			_process_normal_state()
 			
 		PlayerState.DASHING:
-			_process_dashing_state()
+			_process_dashing_state(delta)
 			
 		PlayerState.CROUCHING:
 			_process_crouching_state()
 
 		PlayerState.SLIDING:
-			player_root.velocity = _slide_dir * _slide_speed() # no steering, no firing slowdown
+			# Mid-frame speed keeps slide length frame-rate independent.
+			player_root.velocity = _slide_dir * _slide_speed(delta * 0.5)
 
 	player_root.move_and_slide()
+	if current_state == PlayerState.DASHING and _dash_elapsed >= dash_duration:
+		_end_dash()
 
 	if camera_component:
 		camera_component.update_zoom_for_state(current_state == PlayerState.CROUCHING or current_state == PlayerState.SLIDING, delta)
@@ -170,8 +172,6 @@ func _process_current_state(delta):
 func _change_state(new_state: PlayerState):
 	match current_state:
 		PlayerState.DASHING:
-			if dash_timer and dash_timer.time_left > 0:
-				dash_timer.timeout.disconnect(_on_dash_timer_timeout)
 			last_dash_time = Time.get_ticks_msec()
 	
 	current_state = new_state
@@ -180,8 +180,7 @@ func _change_state(new_state: PlayerState):
 		PlayerState.DASHING:
 			dash_direction = MovementRules.dash_direction(InputManager.get_movement_vector(),
 				InputManager.get_aim_direction(player_root.global_position))
-			dash_timer = get_tree().create_timer(dash_duration)
-			dash_timer.timeout.connect(_on_dash_timer_timeout)
+			_dash_elapsed = 0.0
 			AudioManager.play_flat(AudioManager.BANK.dash)
 		PlayerState.SLIDING:
 			_slide_started = Time.get_ticks_msec()
@@ -192,8 +191,10 @@ func _change_state(new_state: PlayerState):
 func _process_normal_state():
 	player_root.velocity = InputManager.get_movement_vector() * current_speed
 
-func _process_dashing_state():
-	player_root.velocity = dash_direction * dash_speed
+func _process_dashing_state(delta: float):
+	var left := clampf(dash_duration - _dash_elapsed, 0.0, delta)
+	_dash_elapsed += delta
+	player_root.velocity = dash_direction * dash_speed * (left / delta if delta > 0.0 else 1.0)
 
 func _process_crouching_state():
 	player_root.velocity = InputManager.get_movement_vector() * current_speed
@@ -222,7 +223,7 @@ func teleport(to: Vector2) -> void:
 		_change_state(PlayerState.NORMAL)
 
 ## Ctrl held turns it into a slide.
-func _on_dash_timer_timeout():
+func _end_dash():
 	if current_state != PlayerState.DASHING:
 		return
 	if InputManager.is_crouch_pressed() and player_root.velocity.length() > 0.0:
@@ -239,8 +240,8 @@ func _start_carry(dir: Vector2, top: float) -> void:
 	_carry_started = now
 	_walking_since = maxi(now - int(RULES.walk_ramp_seconds * 1000.0), 1)
 
-func _slide_speed() -> float:
-	return MovementRules.slide_speed(dash_speed, (Time.get_ticks_msec() - _slide_started) / 1000.0, RULES.slide_seconds)
+func _slide_speed(ago: float = 0.0) -> float:
+	return MovementRules.slide_speed(dash_speed, (Time.get_ticks_msec() - _slide_started) / 1000.0 - ago, RULES.slide_seconds)
 
 func _update_dash_cooldown_indicator():
 	var cooldown_progress: float = clamp((Time.get_ticks_msec() - last_dash_time) / dash_cooldown, 0, 1)

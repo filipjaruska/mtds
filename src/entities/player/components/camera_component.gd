@@ -4,7 +4,7 @@ class_name CameraComponent
 @onready var camera2d: Camera2D = $PlayerCamera
 @onready var ui_canvas: CanvasLayer = $PlayerCamera/PlayerUI
 
-const RULES: GameRules = preload("res://src/game_rules.tres") # tuning numbers, edit in the inspector
+const RULES: GameRules = preload("res://src/game_rules.tres")
 # Zoom and lookahead are fixed by ViewRules (weapon ranges depend on them).
 var lookahead_distance: float = ViewRules.LOOKAHEAD
 var zoom_out_factor: float = ViewRules.CTRL_ZOOM
@@ -40,7 +40,7 @@ func update_zoom_for_state(is_crouching: bool, delta: float):
 	if is_crouching:
 		target_zoom = Vector2(zoom_out_factor, zoom_out_factor)
 	
-	camera2d.zoom = camera2d.zoom.lerp(target_zoom, zoom_transition_speed * delta)
+	camera2d.zoom = camera2d.zoom.lerp(target_zoom, _ease(zoom_transition_speed, delta))
 
 func _update_camera_offset(delta):
 	if not camera2d or not player_root:
@@ -58,13 +58,17 @@ func _update_camera_offset(delta):
 			var direction: Vector2 = (mouse_position - player_position).normalized()
 			target_offset = direction * lookahead_distance
 			
-		camera2d.offset = camera2d.offset.lerp(target_offset, transition_speed * delta)
+		camera2d.offset = camera2d.offset.lerp(target_offset, _ease(transition_speed, delta))
 	else:
 		var aim_direction = InputManager.last_aim_direction
 		var target_offset = Vector2.ZERO
 		if aim_direction.length_squared() > 0.1:
 			target_offset = aim_direction * lookahead_distance
-		camera2d.offset = camera2d.offset.lerp(target_offset, transition_speed * delta)
+		camera2d.offset = camera2d.offset.lerp(target_offset, _ease(transition_speed, delta))
+
+## Frame-rate independent approach, never overshoots.
+static func _ease(speed: float, delta: float) -> float:
+	return 1.0 - exp(-speed * delta)
 
 func get_camera() -> Camera2D:
 	return camera2d

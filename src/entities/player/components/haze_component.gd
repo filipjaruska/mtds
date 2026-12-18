@@ -40,7 +40,8 @@ func _on_weapon_fired(shooter: Node, _ammo: int, _mag: int) -> void:
 		momentum = maxf(momentum, RULES.dash_speed)
 		strength = 0.0
 
-func _physics_process(delta: float) -> void:
+## In _process like the movement: in physics, two frames of walking below 60 FPS look like a dash.
+func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	var pos := _player.global_position
 	var in_play := _health != null and _health.in_play() and _player.is_inside_tree()

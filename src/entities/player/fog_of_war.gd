@@ -111,13 +111,17 @@ func _room_of(node: Node) -> MapRoom:
 		node = node.get_parent()
 	return node as MapRoom
 
+## Lights follow every frame; hiding uses raycasts, so it runs in physics.
+func _process(_delta: float) -> void:
+	if is_instance_valid(player):
+		_light.global_position = player.global_position
+		_wall_light.global_position = player.global_position
+
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		queue_free()
 		return
 	var from := player.global_position
-	_light.global_position = from
-	_wall_light.global_position = from
 	var space := get_world_2d().direct_space_state
 	for group in HIDDEN_GROUPS:
 		for thing in get_tree().get_nodes_in_group(group):
