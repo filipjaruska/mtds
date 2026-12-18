@@ -330,6 +330,25 @@ func _movement(map: Node, player: Node2D) -> void:
 	await frames(3)
 	check(controller.current_state == States.NORMAL, "letting go of Ctrl ends the slide at once")
 	await create_timer(0.3).timeout
+	# Letting go while walking its way: eased down like after a dash, never faster.
+	player.global_position = room.origin
+	_stick(JOY_AXIS_LEFT_X, room.dir.x)
+	_stick(JOY_AXIS_LEFT_Y, room.dir.y)
+	await frames(3)
+	controller.last_dash_time = -100000.0
+	Input.action_press("ui_crouch")
+	await press_now("dash")
+	await wait_until(func(): return controller.current_state == States.SLIDING, 1.0)
+	Input.action_release("ui_crouch")
+	await frames(2)
+	var walk_cap: float = controller.RULES.walk_speed_max * (1.0 + controller._move_bonus)
+	var carry_cap: float = controller.RULES.dash_carry_speed * (1.0 + controller._move_bonus)
+	check(controller.current_state == States.NORMAL and controller.current_speed > walk_cap + 50.0
+		and controller.current_speed <= carry_cap + 1.0,
+		"letting go mid-slide, walking on: a dash's carry (%s)" % controller.current_speed)
+	_stick(JOY_AXIS_LEFT_X, 0.0)
+	_stick(JOY_AXIS_LEFT_Y, 0.0)
+	await create_timer(0.3).timeout
 	# Walking on after a dash carries extra speed; turning away loses it.
 	player.global_position = room.origin
 	_stick(JOY_AXIS_LEFT_X, room.dir.x)

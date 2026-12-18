@@ -28,8 +28,7 @@ class_name GameRules
 @export_range(25.0, 250.0, 5.0, "suffix:px/s") var crouch_speed: float = 100.0
 @export_range(200.0, 1500.0, 25.0, "suffix:px/s") var dash_speed: float = 800.0
 @export_range(0.05, 1.0, 0.05, "suffix:s") var dash_seconds: float = 0.3
-## Walking on the dash's way after it: you start this fast and ease down to
-## walking speed over the carry's length (and keep your full walk build-up).
+## Keep walking the dash's way and you keep some speed, easing down to walking.
 @export_range(100.0, 800.0, 5.0, "suffix:px/s") var dash_carry_speed: float = 330.0
 @export_range(0.0, 3.0, 0.05, "suffix:s") var dash_carry_seconds: float = 0.6
 ## Turning further than this loses the carried speed.
@@ -51,6 +50,8 @@ class_name GameRules
 ## Slowest bullet speed in a full haze (0.05 = 5%).
 @export_range(0.01, 1.0, 0.01) var haze_slowest: float = 0.05
 @export_range(0.5, 10.0, 0.1, "suffix:s") var dash_cooldown_seconds: float = 3.5
+## Most that cards can cut the dash cooldown (0.6 = down to 40%).
+@export_range(0.0, 0.95, 0.05) var dash_cooldown_cut_max: float = 0.6
 @export_range(10.0, 1000.0, 5.0, "suffix:HP") var max_health: float = 100.0
 ## Health regen starts this long after the last hit...
 @export_range(0.0, 30.0, 0.5, "suffix:s") var regen_delay_seconds: float = 5.0

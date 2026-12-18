@@ -39,6 +39,7 @@ var _slide_dir := Vector2.ZERO
 ## Post-dash carry direction and start time (msec). ZERO = no carry.
 var _carry_dir := Vector2.ZERO
 var _carry_started := 0
+var _carry_top := 0.0
 ## Owner: dazed until this msec (slow, no dash, no firing).
 var _daze_until := 0
 var _daze_mult := 1.0
@@ -48,7 +49,7 @@ func _ready():
 	var powerup_manager: PowerupManager = get_parent().get_node_or_null("PowerupManager")
 	if powerup_manager:
 		powerup_manager.active_changed.connect(func(_active: Array) -> void:
-			_dash_cooldown_reduction = minf(float(powerup_manager.get_modifiers().get("dash_cooldown_reduction", 0.0)), 0.9)
+			_dash_cooldown_reduction = minf(float(powerup_manager.get_modifiers().get("dash_cooldown_reduction", 0.0)), RULES.dash_cooldown_cut_max)
 			_recompute_dash_cooldown()
 			_move_bonus = minf(float(powerup_manager.get_modifiers().get("move_speed_mult", 0.0)), 1.0)
 			_recompute_current_speed()
@@ -65,7 +66,7 @@ func _recompute_current_speed():
 			base_speed = MovementRules.walk_speed(normal_speed, RULES.walk_speed_max, walked, RULES.walk_ramp_seconds)
 			if _carry_dir != Vector2.ZERO:
 				var carried := (Time.get_ticks_msec() - _carry_started) / 1000.0
-				base_speed = maxf(base_speed, MovementRules.carry_speed(base_speed, RULES.dash_carry_speed,
+				base_speed = maxf(base_speed, MovementRules.carry_speed(base_speed, _carry_top,
 					carried, RULES.dash_carry_seconds))
 		PlayerState.DASHING:
 			base_speed = dash_speed
@@ -122,7 +123,10 @@ func _check_state_transitions():
 
 		PlayerState.SLIDING:
 			if not InputManager.is_crouch_pressed():
-				_change_state(PlayerState.NORMAL) # letting go of Ctrl ends it at once
+				# Releasing Ctrl ends it, with a carry like after a dash.
+				if MovementRules.keeps_carry(_slide_dir, InputManager.get_movement_vector(), RULES.dash_carry_degrees):
+					_start_carry(_slide_dir, minf(_slide_speed(), RULES.dash_carry_speed))
+				_change_state(PlayerState.NORMAL)
 			elif _slide_speed() <= crouch_speed:
 				_change_state(PlayerState.CROUCHING)
 
@@ -225,11 +229,15 @@ func _on_dash_timer_timeout():
 		_change_state(PlayerState.SLIDING)
 		return
 	if MovementRules.keeps_carry(dash_direction, InputManager.get_movement_vector(), RULES.dash_carry_degrees):
-		var now := Time.get_ticks_msec()
-		_carry_dir = dash_direction
-		_carry_started = now
-		_walking_since = maxi(now - int(RULES.walk_ramp_seconds * 1000.0), 1)
+		_start_carry(dash_direction, RULES.dash_carry_speed)
 	_change_state(PlayerState.NORMAL)
+
+func _start_carry(dir: Vector2, top: float) -> void:
+	var now := Time.get_ticks_msec()
+	_carry_dir = dir
+	_carry_top = top
+	_carry_started = now
+	_walking_since = maxi(now - int(RULES.walk_ramp_seconds * 1000.0), 1)
 
 func _slide_speed() -> float:
 	return MovementRules.slide_speed(dash_speed, (Time.get_ticks_msec() - _slide_started) / 1000.0, RULES.slide_seconds)
