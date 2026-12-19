@@ -27,17 +27,19 @@ func set_camera_authority(is_authority: bool):
 	if camera2d:
 		camera2d.enabled = is_authority
 	
-	# Every player scene carries a HUD; only the local player's may be shown,
-	# otherwise the CanvasLayers of all players stack on screen.
+	# Only the local player's HUD, or every player's would stack.
 	if ui_canvas:
 		ui_canvas.visible = is_authority
 
-func update_zoom_for_state(is_crouching: bool, delta: float):
+## Crouching zooms out, calm zones zoom in.
+func update_zoom_for_state(is_crouching: bool, delta: float, calm: bool = false):
 	if not camera2d:
 		return
 		
 	var target_zoom = Vector2(1, 1)
-	if is_crouching:
+	if calm:
+		target_zoom = Vector2(RULES.calm_zoom, RULES.calm_zoom)
+	elif is_crouching:
 		target_zoom = Vector2(zoom_out_factor, zoom_out_factor)
 	
 	camera2d.zoom = camera2d.zoom.lerp(target_zoom, _ease(zoom_transition_speed, delta))

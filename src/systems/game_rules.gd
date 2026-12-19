@@ -64,6 +64,8 @@ class_name GameRules
 ## Higher = snappier.
 @export_range(1.0, 20.0, 0.5) var camera_follow_speed: float = 5.0
 @export_range(0.5, 10.0, 0.1) var camera_zoom_speed: float = 2.0
+## Camera zoom in no-fighting rooms. Higher = closer.
+@export_range(1.0, 2.0, 0.05) var calm_zoom: float = 1.25
 ## Camera stays centered while the cursor is this close.
 @export_range(0.0, 500.0, 10.0, "suffix:px") var camera_center_radius: float = 200.0
 

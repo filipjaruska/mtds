@@ -7,6 +7,7 @@ class_name PlayerController
 @onready var camera_component: Node2D = get_parent().get_node("CameraComponent")
 @onready var dash_cooldown_indicator = get_parent().get_node("%DashCooldownBar")
 @onready var health: HealthComponent = get_parent().get_node("HealthComponent")
+@onready var _cigarette: CanvasItem = $Cigarette
 
 const RULES: GameRules = preload("res://src/game_rules.tres")
 var normal_speed: float = RULES.walk_speed
@@ -41,6 +42,8 @@ var _slide_dir := Vector2.ZERO
 var _carry_dir := Vector2.ZERO
 var _carry_started := 0
 var _carry_top := 0.0
+## In a calm zone, on every peer: weapon away, cigarette out, no Ctrl or dash.
+var _calm := false
 ## Owner: dazed until this msec (slow, no dash, no firing).
 var _daze_until := 0
 var _daze_mult := 1.0
@@ -96,6 +99,7 @@ func _setup_multiplayer_authority():
 
 ## Movement runs every frame (not physics) so it's smooth on any refresh rate.
 func _process(delta):
+	_set_calm(PeaceZone.covers(player_root))
 	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id():
 		rotation = InputManager.get_aim_direction(player_root.global_position).angle()
 	sprite.rotation = rotation
@@ -116,17 +120,19 @@ func _check_state_transitions():
 		PlayerState.NORMAL:
 			if _can_dash():
 				_change_state(PlayerState.DASHING)
-			elif InputManager.is_crouch_pressed():
+			elif InputManager.is_crouch_pressed() and not _calm:
 				_change_state(PlayerState.CROUCHING)
 		
 		PlayerState.CROUCHING:
 			if _can_dash():
 				_change_state(PlayerState.DASHING)
-			elif not InputManager.is_crouch_pressed():
+			elif not InputManager.is_crouch_pressed() or _calm:
 				_change_state(PlayerState.NORMAL)
 
 		PlayerState.SLIDING:
-			if not InputManager.is_crouch_pressed():
+			if _calm:
+				_change_state(PlayerState.NORMAL)
+			elif not InputManager.is_crouch_pressed():
 				# Releasing Ctrl ends it, with a carry like after a dash.
 				if MovementRules.keeps_carry(_slide_dir, InputManager.get_movement_vector(), RULES.dash_carry_degrees):
 					_start_carry(_slide_dir, minf(_slide_speed(), RULES.dash_carry_speed))
@@ -150,7 +156,15 @@ func _update_walk_build_up() -> void:
 		_recompute_current_speed()
 
 func _can_dash() -> bool:
-	return InputManager.is_dash_pressed() and (Time.get_ticks_msec() - last_dash_time) >= dash_cooldown and not is_dazed()
+	return InputManager.is_dash_pressed() and (Time.get_ticks_msec() - last_dash_time) >= dash_cooldown and not is_dazed() \
+		and not _calm
+
+func _set_calm(calm: bool) -> void:
+	if calm == _calm:
+		return
+	_calm = calm
+	weapon_holder.visible = not calm
+	_cigarette.visible = calm
 
 func _process_current_state(delta):
 	match current_state:
@@ -172,7 +186,7 @@ func _process_current_state(delta):
 		_end_dash()
 
 	if camera_component:
-		camera_component.update_zoom_for_state(current_state == PlayerState.CROUCHING or current_state == PlayerState.SLIDING, delta)
+		camera_component.update_zoom_for_state(current_state == PlayerState.CROUCHING or current_state == PlayerState.SLIDING, delta, _calm)
 
 func _change_state(new_state: PlayerState):
 	match current_state:
@@ -231,7 +245,7 @@ func teleport(to: Vector2) -> void:
 func _end_dash():
 	if current_state != PlayerState.DASHING:
 		return
-	if InputManager.is_crouch_pressed() and player_root.velocity.length() > 0.0:
+	if InputManager.is_crouch_pressed() and player_root.velocity.length() > 0.0 and not _calm:
 		_change_state(PlayerState.SLIDING)
 		return
 	if MovementRules.keeps_carry(dash_direction, InputManager.get_movement_vector(), RULES.dash_carry_degrees):

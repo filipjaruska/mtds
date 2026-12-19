@@ -221,6 +221,22 @@ func _event_blocks(map: Node, player: Node2D, holder) -> void:
 	map.add_child(zone)
 	await frames(4)
 	check(PeaceZone.covers(player), "the player stands in the zone")
+	# Weapon away, a cigarette, a closer camera, no Ctrl or dash.
+	var controller = player.get_node("PlayerController")
+	var States = controller.PlayerState
+	check(not holder.visible and controller.get_node("Cigarette").visible, "the weapon is put away for a cigarette")
+	await create_timer(0.6).timeout # standing still: a haze builds, but none shows
+	check(player.get_node("Haze").strength > 0.3 and not player.get_node("Haze/Ring").visible, "no haze shows in the zone")
+	controller.last_dash_time = -100000.0
+	await press_now("dash")
+	check(controller.current_state == States.NORMAL, "no dash in the zone")
+	Input.action_press("ui_crouch")
+	await frames(4)
+	check(controller.current_state == States.NORMAL, "no crouch in the zone")
+	Input.action_release("ui_crouch")
+	var camera: Camera2D = player.get_node("CameraComponent/PlayerCamera")
+	await wait_until(func(): return camera.zoom.x > 1.1, 3.0)
+	check(camera.zoom.x > 1.1, "the camera comes closer: %s" % camera.zoom)
 	await wait_until(func(): return not WeaponRules.is_reloading(LoadoutRules.active(holder.loadout), Time.get_ticks_msec()), 3.0)
 	await tap("reload")
 	var full := await wait_until(func(): return LoadoutRules.active(holder.loadout).ammo == 16, 4.0)
@@ -236,6 +252,8 @@ func _event_blocks(map: Node, player: Node2D, holder) -> void:
 	health.apply_damage(30.0, 0.0, 99)
 	check(health.current_health == before, "nobody gets hurt by players in the zone")
 	zone.active = false
+	await frames(2)
+	check(holder.visible and not controller.get_node("Cigarette").visible, "the weapon is back once the zone is off")
 	await tap("shoot")
 	check(LoadoutRules.active(holder.loadout).ammo == 15, "shooting again once the zone is off")
 	zone.queue_free()

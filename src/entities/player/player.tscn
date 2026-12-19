@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://src/entities/player/components/haze_component.gd" id="haze_script"]
 [ext_resource type="Texture2D" path="res://src/assets/fx/haze (tmp).svg" id="haze_tex"]
 [ext_resource type="Shader" path="res://src/assets/fx/haze.gdshader" id="haze_shader"]
+[ext_resource type="Texture2D" path="res://src/assets/npcs/shady_fella/cigarette (tmp).svg" id="cigarette_tex"]
+[ext_resource type="Script" path="res://src/entities/events/glow_pulse.gd" id="glow_script"]
 
 [sub_resource type="ShaderMaterial" id="haze_material"]
 shader = ExtResource("haze_shader")
@@ -61,6 +63,14 @@ script = ExtResource("2_new")
 unique_name_in_owner = true
 position = Vector2(38, 0)
 script = ExtResource("5_8meis")
+
+[node name="Cigarette" type="Sprite2D" parent="PlayerController"]
+visible = false
+position = Vector2(30, 10)
+rotation = 0.35
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("cigarette_tex")
+script = ExtResource("glow_script")
 
 [node name="PlayerCollision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_b7jsc")

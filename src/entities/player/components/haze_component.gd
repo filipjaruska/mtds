@@ -70,10 +70,10 @@ func _process(delta: float) -> void:
 	_last_strength = strength
 	_draw_ring()
 
-## One shimmer, on the stronger of the two (the shader does the look).
+## Shows the stronger of the two. Hidden in calm zones.
 func _draw_ring() -> void:
 	var shown := maxf(strength, left_strength)
-	_ring.visible = shown > 0.01 and _ring.texture != null
+	_ring.visible = shown > 0.01 and _ring.texture != null and not PeaceZone.covers(_player)
 	if not _ring.visible:
 		return
 	_ring.global_position = _player.global_position if strength >= left_strength else left_center
