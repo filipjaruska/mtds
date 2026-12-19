@@ -1,10 +1,7 @@
 extends Control
 class_name ChatInput
-## The typing field for chat. There is no chat window: Enter opens a small
-## field right where the speech bubble will appear above your player; Enter
-## sends (ChatManager.send), Esc or an empty Enter closes. While it is open
-## ChatManager.is_typing mutes gameplay input. Only the local player's copy
-## does anything.
+## Chat field above your player: Enter opens and sends, Esc closes.
+## Gameplay input is muted while typing.
 
 const FIELD_WIDTH := 210.0
 const ABOVE_PLAYER := 96.0
@@ -12,7 +9,7 @@ const ABOVE_PLAYER := 96.0
 ## PlayerUI's owner: ChatInput -> PlayerUI -> PlayerCamera -> CameraComponent -> Player.
 @onready var player: Node2D = get_node("../../../..")
 
-@onready var _field: LineEdit = $Field # styled by the ChatField theme variation
+@onready var _field: LineEdit = $Field
 
 var _open := false
 
@@ -38,7 +35,7 @@ func _input(event: InputEvent) -> void:
 	_field.visible = true
 	_field.grab_focus()
 	ChatManager.set_typing(true)
-	# Don't let this same Enter press reach the field and submit it empty.
+	# Keep this Enter press from submitting the empty field.
 	get_viewport().set_input_as_handled()
 
 func _process(_delta: float) -> void:

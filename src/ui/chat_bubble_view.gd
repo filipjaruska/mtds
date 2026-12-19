@@ -1,10 +1,7 @@
 extends PanelContainer
 class_name ChatBubbleView
-## A speech bubble that types its messages out one after another (ChatRules
-## timing and queue). Used above players (ChatBubble) and under the icons in
-## the top bar (TopBarUI). The bubble keeps itself anchored to its parent's
-## origin as its size changes: `align` is where the origin sits horizontally,
-## `grow_up` makes it extend upwards (above a player) instead of downwards.
+## Chat bubble that types out queued messages. Stays anchored to its parent's
+## origin while resizing; `grow_up` extends it upwards.
 
 enum Align { CENTER, LEFT_EDGE, RIGHT_EDGE }
 
@@ -20,7 +17,6 @@ var _queue: Array = []
 var _showing := false
 var _tween: Tween
 
-## A bubble from chat_bubble_view.tscn (the look lives there and in the theme).
 static func create(font_size: int, width: float, alignment: Align, upwards: bool) -> ChatBubbleView:
 	var view: ChatBubbleView = load(SCENE_PATH).instantiate()
 	view.max_width = width
@@ -29,7 +25,6 @@ static func create(font_size: int, width: float, alignment: Align, upwards: bool
 	view.get_node("Text").add_theme_font_size_override("font_size", font_size)
 	return view
 
-## Queues a message; it is typed out once the ones before it are done.
 func push(text: String) -> void:
 	_queue = ChatRules.enqueue(_queue, text)
 	if not _showing:
@@ -61,7 +56,7 @@ func _play_next() -> void:
 	_tween = create_tween()
 	_tween.tween_property(self, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_method(_reveal, 0.0, float(text.length()), ChatRules.reveal_seconds(text))
-	# Keep up when more messages are waiting.
+	# Type faster when more messages are waiting.
 	var hold := ChatRules.hold_seconds(text) if _queue.is_empty() else 1.2
 	_tween.tween_interval(hold)
 	_tween.tween_property(self, "modulate:a", 0.0, ChatRules.FADE_SECONDS)

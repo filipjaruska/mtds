@@ -1,8 +1,6 @@
 extends Node2D
 class_name ChatBubble
-## Speech bubble above a player: shows that player's chat messages with a
-## typewriter reveal (ChatBubbleView). Sits in the world above the name and
-## health bar; hidden while the player is dead.
+## Chat bubble above a player. Hidden while dead.
 
 @onready var player: Node2D = get_parent()
 
@@ -26,6 +24,5 @@ func _process(_delta: float) -> void:
 	var health = player.get_node_or_null("HealthComponent")
 	visible = not (health and health.is_dead)
 
-## For tests and the UI.
 func is_showing() -> bool:
 	return _view.is_showing()
