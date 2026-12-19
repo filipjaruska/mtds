@@ -11,8 +11,6 @@ const VALUE_PULSE_DURATION := 0.16
 @onready var weapon_slots = %WeaponSlots
 
 var _player_node: Node = null
-## "No fighting here" while the player stands in a PeaceZone.
-@onready var _peace_hint: Label = $PeaceHint
 var _scoreboard: CanvasLayer = null
 var _last_match_time: int = -1
 var _value_tweens: Dictionary = {}
@@ -24,7 +22,6 @@ func _process(_delta: float):
 			_scoreboard.visible = false
 		return
 	_ensure_scoreboard()
-	_peace_hint.visible = PeaceZone.covers(_player_node)
 	var powerup_manager = _player_node.get_node_or_null("PowerupManager")
 	if powerup_manager and powerup_inventory_ui:
 		powerup_inventory_ui.update_inventory(powerup_manager.get_inventory_display_data())
