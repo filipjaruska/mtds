@@ -6,6 +6,18 @@ class_name NpcBody
 func _ready() -> void:
 	add_to_group(CombatServer.SHOOTABLE)
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	# Smooth the visuals between physics ticks / network updates.
+	VisualSmoother.attach(self, VisualSmoother.drawn_children(self), _synced_turn())
+
+## Node whose synced rotation gets smoothed on clients.
+func _synced_turn() -> Node2D:
+	var sync := get_parent().get_node_or_null("Sync") as MultiplayerSynchronizer
+	if sync == null or sync.replication_config == null or multiplayer.is_server():
+		return null
+	for path in sync.replication_config.get_properties():
+		if path.get_concatenated_subnames() == "rotation":
+			return sync.get_node(sync.root_path).get_node_or_null(NodePath(path.get_concatenated_names())) as Node2D
+	return null
 
 func is_hittable() -> bool:
 	var event := get_parent()

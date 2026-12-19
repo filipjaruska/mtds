@@ -49,6 +49,8 @@ func _ready() -> void:
 	var me := multiplayer.get_unique_id()
 	if me == owner_id or GameManager.are_teammates(me, owner_id):
 		modulate.a = FRIENDLY_ALPHA
+	# Smooth the visuals.
+	VisualSmoother.attach(self, [_look, _name, _bar], null if multiplayer.is_server() else _look)
 
 func _dress_as(source: Node2D) -> void:
 	var player_sprite := source.get_node_or_null("PlayerSprite") as Sprite2D

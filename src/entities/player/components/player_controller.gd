@@ -88,6 +88,11 @@ func _setup_multiplayer_authority():
 	dash_cooldown_indicator.visible = is_authority
 	if is_authority:
 		FogOfWar.attach(player_root)
+	else:
+		# Smooth remote players.
+		VisualSmoother.attach(player_root, [sprite, self, player_root.get_node("ChatBubble"),
+			player_root.get_node("PlayerNameLabel"), player_root.get_node("PlayerHealthBar"),
+			player_root.get_node("Flame")], self)
 
 ## Movement runs every frame (not physics) so it's smooth on any refresh rate.
 func _process(delta):

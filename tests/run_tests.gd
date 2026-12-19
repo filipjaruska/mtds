@@ -31,6 +31,7 @@ const SUITES := [
 	"res://tests/test_templates.gd",
 	"res://tests/test_movement_rules.gd",
 	"res://tests/test_music_rules.gd",
+	"res://tests/test_glide.gd",
 ]
 
 var _started := false
