@@ -3,10 +3,11 @@
 [ext_resource type="Script" path="res://src/entities/events/boss/boss_event.gd" id="1_event"]
 [ext_resource type="Script" path="res://src/entities/events/npc_body.gd" id="2_body"]
 [ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/weapons/bokken/bokken (tmp).png" id="4_bokken"]
+[ext_resource type="Texture2D" uid="uid://s1fy3mwmr6ua" path="res://src/assets/weapons/katana/Katana.base (tmp).png" id="4_katana"]
 [ext_resource type="Texture2D" path="res://src/assets/npcs/weeb/headband (tmp).svg" id="5_band"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/weeb_wake.tres" id="snd_1"]
 [ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/weeb_death.tres" id="snd_2"]
+[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/weeb_swing.tres" id="snd_3"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 24.0
@@ -33,7 +34,8 @@ keep_distance = 60.0
 provoke_distance = 250.0
 dash_distance = 260.0
 dash_speed_mult = 3.5
-weapon = &"bokken"
+weapon = &""
+blade_sound = ExtResource("snd_3")
 drop_weapon = &""
 drop_cards = Array[StringName]([&"dual_wield"])
 lines_wake = Array[String](["Baka! This shrine is sacred!", "You are not worthy of the blade!", "Omae wa mou shindeiru."])
@@ -72,7 +74,7 @@ texture = ExtResource("5_band")
 [node name="Sprite" type="Sprite2D" parent="Body/Look/Weapon"]
 position = Vector2(42, 12)
 scale = Vector2(0.85, 0.85)
-texture = ExtResource("4_bokken")
+texture = ExtResource("4_katana")
 hframes = 18
 frame = 15
 

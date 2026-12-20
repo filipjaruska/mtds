@@ -1,20 +1,8 @@
 extends GameEvent
 class_name BossEvent
-## A boss fight (Tutankhamun...). For most of the match his lair is an ordinary
-## room with a prop in it (BossLair). When this event starts the lair opens and
-## he steps out:
-##   - for a while he is held in his lair (he walks about in it and shoots
-##     anyone he sees, also through the doorways);
-##   - if he is still standing after that, he roams the map and hunts players
-##     (with Held Seconds below 0 he never leaves: a guard);
-##   - he fights with a weapon (a WeaponDef: its damage, fire, burn...); with a
-##     melee weapon he closes in, dashes the last stretch and swings;
-##   - killed, he drops a weapon and cards.
-## A new boss: duplicate events/_templates/boss.tscn (and boss_lair.tscn) and
-## follow its notes. The scene needs: Body (NpcBody) with Look
-## (Look/Weapon turns to aim), Name, HealthBar/Fill, and a MultiplayerSynchronizer
-## on Body:position and Body/Look/Weapon:rotation.
-## The host runs him (BossRules decide); everything else goes by the RPCs below.
+## A boss. Wakes in his lair, stays there for Held Seconds, then hunts the map
+## (Held Seconds below 0 = never leaves). Drops a weapon and cards when killed.
+## New boss: duplicate events/_templates/boss.tscn and boss_lair.tscn.
 
 const State := BossRules.State
 ## Held area when his lair isn't in a room.
@@ -45,8 +33,14 @@ const FALLBACK_LAIR_SIZE := Vector2(640, 640)
 ## at this many times his walk speed.
 @export_range(1.0, 8.0, 0.1) var dash_speed_mult: float = 3.5
 @export_group("Weapon and drops")
-## What he fights with (a WeaponDef id: its damage, speed, burn...).
+## WeaponDef id. Empty = his own blade (below).
 @export var weapon: StringName = &"pharaoh_staff"
+## Blade damage,
+@export_range(1.0, 500.0, 1.0) var blade_damage: float = 22.0
+## reach,
+@export_range(20.0, 300.0, 5.0, "suffix:px") var blade_reach: float = 90.0
+## and sound. Swing interval = Fire Seconds.
+@export var blade_sound: AudioStream
 @export_group("Sounds")
 @export var wake_sound: AudioStream
 @export var death_sound: AudioStream
@@ -153,8 +147,11 @@ func _physics_process(delta: float) -> void:
 		_walker.wander(delta, speed)
 
 func _is_melee() -> bool:
-	var def := WeaponDefs.get_def(weapon)
-	return def != null and def.melee
+	var def := WeaponDefs.get_def(weapon) if weapon != &"" else null
+	return weapon == &"" or (def != null and def.melee)
+
+func _reach() -> float:
+	return blade_reach if weapon == &"" else WeaponDefs.get_def(weapon).max_range
 
 ## Walk up, dash the last stretch, swing.
 func _melee_tick(now: int, delta: float, target: Node2D) -> void:
@@ -162,20 +159,24 @@ func _melee_tick(now: int, delta: float, target: Node2D) -> void:
 		body.velocity = _dash_dir * speed * dash_speed_mult
 		body.move_and_slide()
 		_keep_held()
-		if target and body.global_position.distance_to(target.global_position) <= WeaponDefs.get_def(weapon).max_range * 0.8:
+		if target and body.global_position.distance_to(target.global_position) <= _reach() * 0.8:
 			_dash_until = 0
 		return
 	if target == null:
 		_walker.wander(delta, speed)
 		return
 	_aim_at(target.global_position)
-	var reach := WeaponDefs.get_def(weapon).max_range
+	var reach := _reach()
 	var distance := body.global_position.distance_to(target.global_position)
 	if distance <= reach and now >= _next_shot:
 		_next_shot = now + int(fire_seconds * 1000.0)
 		var combat: CombatServer = map.get_node_or_null("Combat")
 		if combat:
-			combat.npc_swing(body, target, weapon)
+			if weapon == &"":
+				combat.npc_swing(body, target, blade_damage, reach)
+			else:
+				var def := WeaponDefs.get_def(weapon)
+				combat.npc_swing(body, target, def.damage, reach, def.armor_penetration)
 		_swing.rpc()
 		return
 	if distance <= dash_distance and distance > reach * 0.8 and now >= _next_shot:
@@ -298,9 +299,10 @@ func _set_state(new_state: State, line: String) -> void:
 ## Every peer.
 @rpc("authority", "call_local", "unreliable")
 func _swing() -> void:
-	var def := WeaponDefs.get_def(weapon)
-	if def:
-		AudioManager.play_at(def.fire_sound, body.global_position, AudioManager.FAR)
+	var def := WeaponDefs.get_def(weapon) if weapon != &"" else null
+	var sound: AudioStream = def.fire_sound if def else blade_sound
+	if sound:
+		AudioManager.play_at(sound, body.global_position, AudioManager.FAR)
 	var start := _weapon.rotation
 	var tween := create_tween()
 	tween.tween_property(_weapon, "rotation", start - 0.9, 0.06)

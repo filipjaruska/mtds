@@ -343,26 +343,23 @@ func _remote_grace(victim: Node) -> float:
 		return 0.0
 	return REMOTE_DODGE_GRACE
 
-## Host: an NPC (the Weeb) swings melee weapon `def_id` at `target` (a player):
-## it lands unless a wall or riot shield is in between or the target is out of
-## reach. Nobody inside a no-fighting zone is hurt (HealthComponent).
-func npc_swing(attacker: Node2D, target: Node2D, def_id: StringName) -> void:
-	var def := WeaponDefs.get_def(def_id)
+## Host: NPC melee. Blocked by walls, riot shields and distance.
+func npc_swing(attacker: Node2D, target: Node2D, damage: float, reach: float, armor_penetration: float = 0.0) -> void:
 	var health = target.get_node_or_null("HealthComponent") if target else null
-	if not multiplayer.is_server() or def == null or health == null or not health.in_play():
+	if not multiplayer.is_server() or health == null or not health.in_play():
 		return
 	var origin := attacker.global_position
-	if origin.distance_to(target.global_position) > def.max_range:
+	if origin.distance_to(target.global_position) > reach:
 		return
 	var space := attacker.get_world_2d().direct_space_state
 	var query := PhysicsRayQueryParameters2D.create(origin, target.global_position, WALL_LAYER | SHIELD_LAYER, [attacker.get_rid()])
 	var blocked := space.intersect_ray(query)
 	var dir := (target.global_position - origin).normalized()
 	if blocked.is_empty():
-		health.apply_damage(def.damage, def.armor_penetration, 0)
+		health.apply_damage(damage, armor_penetration, 0)
 		_show_slash_hit.rpc(target.global_position - dir * 18.0, dir, BulletFx.Impact.PLAYER)
 	elif blocked.collider is RiotShield:
-		blocked.collider.take_hit(def.damage)
+		blocked.collider.take_hit(damage)
 		_show_slash_hit.rpc(blocked.position, dir, BulletFx.Impact.SHIELD)
 
 ## Host: NPC gunfire. `exclude`: the NPC's own body.
