@@ -1,13 +1,8 @@
 extends Node2D
 class_name OneShotEffect
-## A short effect scene (bullet impacts, a weapon breaking) that plays once
-## where it is placed and then removes itself. Edit the scenes in this folder
-## to change how they look; this script only times them:
-##   - particle children (CPUParticles2D / GPUParticles2D) burst once
-##   - a child named "Flash" grows and fades out
-##   - a child named "Decal" (a bullet hole) stays, then fades out
-## The effect is turned to face along the shot: +x is the direction the
-## bullet was travelling.
+## Plays once and frees itself. Particle children burst once, a child named
+## "Flash" grows and fades, a child named "Decal" stays a while then fades.
+## +x points along the shot.
 
 ## How long the Flash takes to grow and fade.
 @export var flash_seconds: float = 0.12
@@ -30,7 +25,7 @@ func _ready() -> void:
 		done = maxf(done, flash_seconds)
 	var decal := get_node_or_null("Decal") as CanvasItem
 	if decal:
-		decal.rotation = randf() * TAU # no two holes look the same
+		decal.rotation = randf() * TAU
 		var tween := decal.create_tween()
 		tween.tween_interval(decal_seconds)
 		tween.tween_property(decal, "modulate:a", 0.0, 1.0)

@@ -94,8 +94,7 @@ static func switch_next(loadout: Dictionary) -> Dictionary:
 		return loadout
 	return equip(loadout, (loadout.active + 1) % loadout.slots.size())
 
-## Mirrors the active weapon into the off hand. Refuses with an empty magazine.
-## Calling it while already dual wielding only updates the spread.
+## Refuses with an empty magazine. While already dual wielding it only updates the spread.
 static func enable_dual(loadout: Dictionary, spread_mult: float, offhand_ammo: int = -1) -> Dictionary:
 	var next := loadout.duplicate(true)
 	if is_dual(loadout):
@@ -133,8 +132,7 @@ static func any_bursting(loadout: Dictionary) -> bool:
 		return true
 	return is_dual(loadout) and WeaponRules.is_bursting(loadout.offhand)
 
-## Which hand should fire next while dual wielding: &"primary", &"offhand" or
-## &"" when neither may fire yet. Hands alternate; an empty hand is skipped.
+## &"primary", &"offhand" or &"" (neither ready). Alternates, skips an empty hand.
 static func pick_dual_hand(loadout: Dictionary, now: int) -> StringName:
 	if not is_dual(loadout) or now < loadout.dual_next_shot_at:
 		return &""
@@ -145,7 +143,7 @@ static func pick_dual_hand(loadout: Dictionary, now: int) -> StringName:
 			return hand
 	return &""
 
-## Records a dual shot: only one hand may fire per fire-rate interval.
+## One hand per fire-rate interval.
 static func after_dual_shot(loadout: Dictionary, hand: StringName, interval_msec: int, now: int) -> Dictionary:
 	var next := loadout.duplicate(true)
 	next.dual_next_shot_at = now + interval_msec
