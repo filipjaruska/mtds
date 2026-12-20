@@ -66,3 +66,32 @@ static func allowed_color(spec: ProgressionSpec, color: Color, level: int) -> Co
 
 static func _same(a: Color, b: Color) -> bool:
 	return absf(a.r - b.r) < 0.004 and absf(a.g - b.g) < 0.004 and absf(a.b - b.b) < 0.004
+
+# --- Profile stats ------------------------------------------------------------
+
+static func add_match(totals: Dictionary, entry: Dictionary) -> Dictionary:
+	var out := totals.duplicate()
+	var kills := int(entry.get("kills", 0))
+	out.matches = int(out.get("matches", 0)) + 1
+	out.wins = int(out.get("wins", 0)) + (1 if entry.get("outcome", "") == "win" or entry.get("result", "") == "Victory" else 0)
+	out.kills = int(out.get("kills", 0)) + kills
+	out.deaths = int(out.get("deaths", 0)) + int(entry.get("deaths", 0))
+	out.damage = int(out.get("damage", 0)) + int(entry.get("damage", 0))
+	out.seconds = int(out.get("seconds", 0)) + int(entry.get("seconds", 0))
+	out.best_kills = maxi(int(out.get("best_kills", 0)), kills)
+	return out
+
+static func kd(kills: int, deaths: int) -> String:
+	return "%.2f" % (float(kills) / float(maxi(deaths, 1)))
+
+static func share(part: int, whole: int) -> String:
+	return "–" if whole <= 0 else "%d%%" % roundi(100.0 * part / whole)
+
+## "45s", "12m", "3h 05m"
+static func duration(seconds: int) -> String:
+	if seconds < 60:
+		return "%ds" % maxi(seconds, 0)
+	var minutes := floori(seconds / 60.0)
+	if minutes < 60:
+		return "%dm" % minutes
+	return "%dh %02dm" % [floori(minutes / 60.0), minutes % 60]

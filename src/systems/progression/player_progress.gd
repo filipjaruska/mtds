@@ -14,8 +14,10 @@ const SECTION := "progress"
 ## Empty = the normal save folder.
 static var path := ""
 static var xp := 0
-## Newest first: {result, mode, kills, deaths, date, xp}.
+## Newest first.
 static var history: Array = []
+## Lifetime stats (history only keeps the last few matches).
+static var totals: Dictionary = {}
 
 static var _loaded := false
 static var _match_started_msec := 0
@@ -40,6 +42,14 @@ static func load_progress() -> void:
 	xp = maxi(int(config.get_value(SECTION, "xp", 0)), 0)
 	var saved: Variant = config.get_value(SECTION, "history", [])
 	history = saved if saved is Array else []
+	var counted: Variant = config.get_value(SECTION, "totals", null)
+	if counted is Dictionary:
+		totals = counted
+	else: # older saves have no totals yet
+		totals = {}
+		for entry in history:
+			if entry is Dictionary:
+				totals = ProgressRules.add_match(totals, entry)
 
 static func save() -> void:
 	var file := _file()
@@ -48,12 +58,14 @@ static func save() -> void:
 	var config := ConfigFile.new()
 	config.set_value(SECTION, "xp", xp)
 	config.set_value(SECTION, "history", history)
+	config.set_value(SECTION, "totals", totals)
 	config.save(file)
 
 ## Forgets everything loaded (for tests).
 static func reset() -> void:
 	xp = 0
 	history = []
+	totals = {}
 	_loaded = false
 	_feats.clear()
 	_match_started_msec = 0
@@ -91,19 +103,24 @@ static func finish_match(results: Array, my_id: int, team_mode: bool) -> Diction
 	if mine.is_empty() or _match_started_msec == 0:
 		return {}
 	var head := ResultsFormat.headline(results, team_mode, my_id)
-	var minutes := (Time.get_ticks_msec() - _match_started_msec) / 60000.0
-	var parts := ProgressRules.match_parts(SPEC, minutes, int(mine.get("kills", 0)), head.outcome == "win", _feats)
+	var seconds := (Time.get_ticks_msec() - _match_started_msec) / 1000.0
+	var parts := ProgressRules.match_parts(SPEC, seconds / 60.0, int(mine.get("kills", 0)), head.outcome == "win", _feats)
 	var before := xp
 	xp += ProgressRules.total(parts)
-	history.push_front({
+	var entry := {
 		"result": head.title,
+		"outcome": head.outcome,
 		"mode": "Team deathmatch" if team_mode else "Deathmatch",
 		"kills": int(mine.get("kills", 0)),
 		"deaths": int(mine.get("deaths", 0)),
+		"damage": int(mine.get("damage_dealt", 0.0)),
+		"seconds": int(seconds),
 		"date": Time.get_date_string_from_system(),
 		"xp": xp - before,
-	})
+	}
+	history.push_front(entry)
 	history = history.slice(0, SPEC.history_size)
+	totals = ProgressRules.add_match(totals, entry)
 	_match_started_msec = 0
 	_feats.clear()
 	save()

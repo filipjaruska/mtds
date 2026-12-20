@@ -63,6 +63,9 @@ func test_a_finished_match_is_saved_apart_from_the_settings() -> void:
 	check_eq(PlayerProgress.xp, saved, "loaded back")
 	check_eq(PlayerProgress.history.size(), 1, "one match in the history")
 	check_eq(PlayerProgress.history[0].kills, 2, "with its kills")
+	check_eq(PlayerProgress.totals.matches, 1, "counted in the totals")
+	check_eq(PlayerProgress.totals.wins, 1, "as a win")
+	check_eq(PlayerProgress.totals.damage, 50, "with its damage")
 	DirAccess.remove_absolute(file)
 	PlayerProgress.reset()
 	PlayerProgress.path = ""
@@ -76,3 +79,16 @@ func test_the_game_palette() -> void:
 	for c in spec.colors:
 		check(not seen.has(c.color.to_html()), "%s is its own color" % c.name)
 		seen[c.color.to_html()] = true
+
+func test_lifetime_stats() -> void:
+	var totals := ProgressRules.add_match({}, {"outcome": "win", "kills": 5, "deaths": 2, "damage": 300, "seconds": 300})
+	totals = ProgressRules.add_match(totals, {"outcome": "loss", "kills": 8, "deaths": 4, "damage": 500, "seconds": 290})
+	check_eq(totals, {"matches": 2, "wins": 1, "kills": 13, "deaths": 6, "damage": 800, "seconds": 590, "best_kills": 8}, "two matches")
+	check_eq(ProgressRules.add_match({}, {"result": "Victory"}).wins, 1, "an old save's win (no outcome kept)")
+	check_eq(ProgressRules.kd(13, 6), "2.17", "K/D")
+	check_eq(ProgressRules.kd(4, 0), "4.00", "no deaths: kills")
+	check_eq(ProgressRules.share(1, 3), "33%", "win rate")
+	check_eq(ProgressRules.share(0, 0), "–", "no matches yet")
+	check_eq(ProgressRules.duration(45), "45s", "seconds")
+	check_eq(ProgressRules.duration(590), "9m", "minutes")
+	check_eq(ProgressRules.duration(3 * 3600 + 5 * 60), "3h 05m", "hours")

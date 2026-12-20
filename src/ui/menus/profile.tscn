@@ -48,52 +48,81 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_type_variation = &"ScreenPanel"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel"]
+[node name="Halves" type="HBoxContainer" parent="MarginContainer/ContentPanel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Stats" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
-[node name="Header" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Title" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="Title" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats"]
 layout_mode = 2
 text = "Profile"
 theme_type_variation = &"TitleLabel"
 uppercase = true
 
-[node name="Subtitle" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="PlayerName" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Your recent match history"
-theme_type_variation = &"MutedLabel"
+text = "Player"
+theme_type_variation = &"HeaderLabel"
 
-[node name="ColumnHeaders" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]
+[node name="Level" type="HBoxContainer" parent="MarginContainer/ContentPanel/Halves/Stats"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 
-[node name="Result" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/ColumnHeaders"]
+[node name="LevelLabel" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats/Level"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Level 1"
+theme_type_variation = &"EyebrowLabel"
+vertical_alignment = 1
+uppercase = true
+
+[node name="XpBar" type="ProgressBar" parent="MarginContainer/ContentPanel/Halves/Stats/Level"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Result  |  Mode  |  Kills / Deaths  |  XP  |  Date"
-theme_type_variation = &"MutedLabel"
+size_flags_vertical = 4
+theme_type_variation = &"DashBar"
+max_value = 1.0
+show_percentage = false
 
-[node name="MatchHistoryPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]
+[node name="XpLabel" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats/Level"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0 / 150 XP"
+theme_type_variation = &"MutedLabel"
+vertical_alignment = 1
+
+[node name="Tiles" type="GridContainer" parent="MarginContainer/ContentPanel/Halves/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="History" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Caption" type="Label" parent="MarginContainer/ContentPanel/Halves/History"]
+layout_mode = 2
+text = "Recent matches"
+theme_type_variation = &"TitleLabel"
+uppercase = true
+
+[node name="Scroll" type="ScrollContainer" parent="MarginContainer/ContentPanel/Halves/History"]
+layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/MatchHistoryPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
-
-[node name="MatchList" type="ItemList" parent="MarginContainer/ContentPanel/VBoxContainer/MatchHistoryPanel/Padding"]
+[node name="Rows" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves/History/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-allow_reselect = true
+theme_override_constants/separation = 2

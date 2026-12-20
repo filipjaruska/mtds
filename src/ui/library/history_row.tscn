@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/library/history_row.gd" id="1_row"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+
+[node name="HistoryRow" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 40)
+mouse_filter = 2
+theme = ExtResource("main_theme")
+theme_type_variation = &"ScoreRow"
+script = ExtResource("1_row")
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Result" type="Label" parent="Columns"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_type_variation = &"StatLabel"
+text = "Result"
+vertical_alignment = 1
+
+[node name="Mode" type="Label" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Mode"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Kills" type="Label" parent="Columns"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"StatLabel"
+text = "Kills"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Deaths" type="Label" parent="Columns"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"StatLabel"
+text = "Deaths"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Damage" type="Label" parent="Columns"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_type_variation = &"StatLabel"
+text = "Damage"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Xp" type="Label" parent="Columns"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"StatLabel"
+text = "Xp"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Date" type="Label" parent="Columns"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Date"
+horizontal_alignment = 2
+vertical_alignment = 1
