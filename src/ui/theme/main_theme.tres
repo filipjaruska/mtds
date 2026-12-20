@@ -115,7 +115,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.27450982, 0.3019608, 0.3529412, 1)
+border_color = Color(0.2, 0.22, 0.26, 1)
 corner_radius_top_right = 8
 corner_detail = 1
 
@@ -894,7 +894,7 @@ BurstText/constants/outline_size = 8
 BurstText/font_sizes/font_size = 34
 BurstText/fonts/font = ExtResource("3_nwx0p")
 Button/colors/font_color = Color(1, 1, 1, 1)
-Button/colors/font_disabled_color = Color(0.6627451, 0.6862745, 0.7294118, 1)
+Button/colors/font_disabled_color = Color(0.39, 0.41, 0.46, 1)
 Button/colors/font_focus_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
