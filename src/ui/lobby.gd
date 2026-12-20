@@ -286,7 +286,7 @@ func sync_ready_states(states: Dictionary) -> void:
 	_update_player_list()
 	_check_ready_state()
 
-## Client -> host: toggle the sender's own ready state.
+## Client -> host.
 @rpc("any_peer", "reliable")
 func request_set_ready(is_ready: bool) -> void:
 	if not multiplayer.is_server():
@@ -402,6 +402,7 @@ func start_game(map_path: String, layout_seed: int = 0) -> void:
 	get_tree().root.add_child(_active_map)
 	hide()
 	GameManager.start_match()
+	PlayerProgress.match_started()
 
 ## Host -> everyone. Each player leaves the results on their own; a new match
 ## started meanwhile pulls them straight in.
@@ -415,9 +416,10 @@ func show_match_results(results: Array) -> void:
 	if GameManager.dedicated_server or not is_instance_valid(_active_map):
 		leave_results() # a server has no screen; a late joiner didn't play
 		return
+	var earned := PlayerProgress.finish_match(results, multiplayer.get_unique_id(), GameManager.is_team_mode())
 	_match_results_overlay = MATCH_RESULTS_SCENE.instantiate()
 	get_tree().root.add_child(_match_results_overlay)
-	_match_results_overlay.setup(results)
+	_match_results_overlay.setup(results, earned)
 	_match_results_overlay.continue_pressed.connect(leave_results)
 
 ## Local only.

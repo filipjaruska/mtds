@@ -230,6 +230,9 @@ func _set_phase(new_phase: Phase, seconds: float, line: String) -> void:
 	phase_ends_msec = Time.get_ticks_msec() + int(seconds * 1000.0)
 	_say(line)
 	if phase == Phase.RESULT:
+		var mine := seated.find(multiplayer.get_unique_id())
+		if mine >= 0 and mine < results.size() and results[mine] > 0:
+			PlayerProgress.note_feat(ProgressRules.TABLE)
 		_game_over()
 		_update_hud()
 

@@ -106,6 +106,9 @@ func _start_machine(seat: int, peer: int, balls: Array) -> void:
 	machine_user[seat] = peer
 	if peer == multiplayer.get_unique_id():
 		_my_tries += 1
+		for ball in balls:
+			if ball.get("win", false):
+				PlayerProgress.note_feat(ProgressRules.TABLE)
 	_shows[seat] = {"balls": balls, "started": Time.get_ticks_msec(), "nodes": [], "shown": 0}
 
 @rpc("authority", "call_local", "reliable")

@@ -135,19 +135,34 @@ layout_mode = 2
 text = "Player Color"
 theme_type_variation = &"MutedLabel"
 
-[node name="ColorPicker" type="ColorPicker" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
+[node name="Swatches" type="GridContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 0
-edit_alpha = false
-sampler_visible = false
-color_modes_visible = false
-sliders_visible = true
-hex_visible = false
-presets_visible = false
-picker_shape = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
 
-[node name="ResetButton" type="Button" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
+[node name="LevelLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Reset to White"
+text = "Level 1"
+horizontal_alignment = 1
+theme_type_variation = &"EyebrowLabel"
+uppercase = true
+
+[node name="XpBar" type="ProgressBar" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 8)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"DashBar"
+max_value = 1.0
+show_percentage = false
+
+[node name="XpLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0 / 150 XP"
+horizontal_alignment = 1
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 13

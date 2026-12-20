@@ -258,6 +258,8 @@ func on_hit(amount: float, shooter_id: int) -> void:
 		else:
 			map.spawn_card_pickup(drops[i], spot)
 	_set_state.rpc(State.DEAD, _line(lines_die))
+	if shooter_id > 0:
+		_slain.rpc_id(shooter_id)
 	get_tree().create_timer(2.5).timeout.connect(finish)
 
 # --- Host -> everyone ----------------------------------------------------------------
@@ -276,6 +278,11 @@ func _wake(at: Vector2, held: float, line: String) -> void:
 	AudioManager.play_at(wake_sound, home.global_position if home else at, AudioManager.FAR)
 	_say(line)
 	_show_hp()
+
+## Host -> the killer.
+@rpc("authority", "call_local", "reliable")
+func _slain() -> void:
+	PlayerProgress.note_feat(ProgressRules.BOSS)
 
 @rpc("authority", "call_local", "reliable")
 func _set_state(new_state: State, line: String) -> void:

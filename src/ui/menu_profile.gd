@@ -1,12 +1,5 @@
 extends Control
-
-const SAMPLE_MATCHES := [
-	{"result": "Victory", "mode": "deathmatch", "kills": 12, "deaths": 4, "date": "2026-07-14"},
-	{"result": "Defeat", "mode": "deathmatch+shuffle", "kills": 7, "deaths": 9, "date": "2026-07-13"},
-	{"result": "Victory", "mode": "deathmatch", "kills": 15, "deaths": 6, "date": "2026-07-12"},
-	{"result": "Defeat", "mode": "deathmatch", "kills": 3, "deaths": 11, "date": "2026-07-10"},
-	{"result": "Victory", "mode": "deathmatch+shuffle", "kills": 10, "deaths": 5, "date": "2026-07-08"},
-]
+## Your recent matches (PlayerProgress keeps them, on this machine).
 
 @onready var _match_list: ItemList = %MatchList
 
@@ -17,12 +10,17 @@ func _ready() -> void:
 
 func _populate_match_history() -> void:
 	_match_list.clear()
-	for match_data: Dictionary in SAMPLE_MATCHES:
-		var line := "%s  |  %s  |  %d / %d  |  %s" % [
-			match_data["result"],
-			match_data["mode"],
-			match_data["kills"],
-			match_data["deaths"],
-			match_data["date"],
-		]
-		_match_list.add_item(line)
+	PlayerProgress.load_progress()
+	for match_data in PlayerProgress.history:
+		if not match_data is Dictionary:
+			continue
+		_match_list.add_item("%s  |  %s  |  %d / %d  |  +%d XP  |  %s" % [
+			match_data.get("result", "?"),
+			match_data.get("mode", ""),
+			int(match_data.get("kills", 0)),
+			int(match_data.get("deaths", 0)),
+			int(match_data.get("xp", 0)),
+			match_data.get("date", ""),
+		])
+	if _match_list.item_count == 0:
+		_match_list.add_item("No matches yet.", null, false)

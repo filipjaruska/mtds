@@ -76,7 +76,7 @@ theme_override_constants/separation = 24
 [node name="Result" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/ColumnHeaders"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Result  |  Mode  |  Kills / Deaths  |  Date"
+text = "Result  |  Mode  |  Kills / Deaths  |  XP  |  Date"
 theme_type_variation = &"MutedLabel"
 
 [node name="MatchHistoryPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]

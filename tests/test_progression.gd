@@ -1,0 +1,78 @@
+extends "res://tests/test_case.gd"
+## Progression: levels from XP, what a match earns, which colors a level
+## allows, and saving it apart from the settings.
+
+func _spec() -> ProgressionSpec:
+	var spec := ProgressionSpec.new()
+	spec.first_level_xp = 100
+	spec.level_step_xp = 50
+	spec.match_xp = 100
+	spec.minute_xp = 10
+	spec.kill_xp = 5
+	spec.win_xp = 50
+	spec.boss_xp = 70
+	var list: Array[ColorUnlock] = []
+	for e in [["White", Color.WHITE, 1], ["Red", Color(0.9, 0.2, 0.2), 1], ["Gold", Color(0.85, 0.65, 0.13), 3]]:
+		var c := ColorUnlock.new()
+		c.name = e[0]; c.color = e[1]; c.level = e[2]
+		list.append(c)
+	spec.colors = list
+	return spec
+
+func test_levels_take_more_xp_each() -> void:
+	var spec := _spec()
+	check_eq(ProgressRules.level_of(spec, 0), {"level": 1, "into": 0, "needed": 100}, "a new player")
+	check_eq(ProgressRules.level_of(spec, 99).level, 1, "just short")
+	check_eq(ProgressRules.level_of(spec, 100), {"level": 2, "into": 0, "needed": 150}, "level 2 at 100")
+	check_eq(ProgressRules.level_of(spec, 260), {"level": 3, "into": 10, "needed": 200}, "level 3 after 100 + 150")
+
+func test_a_match_pays_for_playing_most() -> void:
+	var spec := _spec()
+	var lost := ProgressRules.match_parts(spec, 5.0, 0, false, {})
+	check_eq(ProgressRules.total(lost), 150, "a lost match with no kills: played + 5 minutes")
+	var won := ProgressRules.match_parts(spec, 5.0, 4, true, {ProgressRules.BOSS: 1})
+	check_eq(ProgressRules.total(won), 150 + 20 + 50 + 70, "kills, the win and the boss on top")
+	check(won.all(func(p): return p.xp > 0), "nothing worth 0 is listed")
+
+func test_colors_need_their_level() -> void:
+	var spec := _spec()
+	var gold := Color(0.85, 0.65, 0.13)
+	check_eq(ProgressRules.allowed_color(spec, gold, 3), gold, "gold at level 3")
+	check_eq(ProgressRules.allowed_color(spec, gold, 2), Color(0.9, 0.2, 0.2), "locked: the closest starting color")
+	check_eq(ProgressRules.allowed_color(spec, Color(0.95, 0.95, 1.0), 1), Color.WHITE, "an old wheel color: the closest one")
+	check_eq(ProgressRules.unlocked_between(spec, 1, 3).map(func(c): return c.name), ["Gold"], "reaching level 3 unlocks gold")
+	check(ProgressRules.unlocked_between(spec, 3, 4).is_empty(), "nothing new at level 4")
+
+func test_a_finished_match_is_saved_apart_from_the_settings() -> void:
+	var file := OS.get_user_data_dir().path_join("test_progress.cfg")
+	DirAccess.remove_absolute(file)
+	PlayerProgress.reset()
+	PlayerProgress.path = file
+	check_eq(PlayerProgress.finish_match([{"id": 7, "kills": 1}], 7, false), {}, "no match started: nothing")
+	PlayerProgress.match_started()
+	PlayerProgress.note_feat(ProgressRules.MAID)
+	var earned := PlayerProgress.finish_match([{"id": 7, "name": "Me", "kills": 2, "deaths": 1, "damage_dealt": 50.0}], 7, false)
+	check(earned.after > earned.before, "XP earned: %s" % [earned])
+	check(earned.parts.any(func(p): return p.what == "Maid"), "the maid counted")
+	check(earned.parts.any(func(p): return p.what == "Win"), "top of the board: a win")
+	check_eq(PlayerProgress.finish_match([{"id": 8}], 7, false), {}, "not in the results (joined late): nothing")
+	var saved: int = PlayerProgress.xp
+	PlayerProgress.reset()
+	PlayerProgress.path = file
+	PlayerProgress.load_progress()
+	check_eq(PlayerProgress.xp, saved, "loaded back")
+	check_eq(PlayerProgress.history.size(), 1, "one match in the history")
+	check_eq(PlayerProgress.history[0].kills, 2, "with its kills")
+	DirAccess.remove_absolute(file)
+	PlayerProgress.reset()
+	PlayerProgress.path = ""
+
+func test_the_game_palette() -> void:
+	var spec: ProgressionSpec = PlayerProgress.SPEC
+	var starting := spec.colors.filter(func(c): return c.level <= 1)
+	check(starting.size() >= 4, "a few colors from the start (%d)" % starting.size())
+	check(spec.colors.any(func(c): return c.name == "Gold" and c.level > 1), "gold is earned")
+	var seen := {}
+	for c in spec.colors:
+		check(not seen.has(c.color.to_html()), "%s is its own color" % c.name)
+		seen[c.color.to_html()] = true

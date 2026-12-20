@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="ProgressionSpec" format=3]
+
+[ext_resource type="Script" path="res://src/systems/progression/color_unlock.gd" id="1_6n1x4"]
+[ext_resource type="Script" path="res://src/systems/progression/progression_spec.gd" id="2_4hmaq"]
+
+[sub_resource type="Resource" id="Resource_4xskm"]
+script = ExtResource("1_6n1x4")
+
+[sub_resource type="Resource" id="Resource_tlfoq"]
+script = ExtResource("1_6n1x4")
+name = "Red"
+color = Color(0.92, 0.26, 0.26, 1)
+
+[sub_resource type="Resource" id="Resource_7s1ob"]
+script = ExtResource("1_6n1x4")
+name = "Yellow"
+color = Color(0.98, 0.86, 0.3, 1)
+
+[sub_resource type="Resource" id="Resource_fvttn"]
+script = ExtResource("1_6n1x4")
+name = "Green"
+color = Color(0.36, 0.8, 0.36, 1)
+
+[sub_resource type="Resource" id="Resource_3ad37"]
+script = ExtResource("1_6n1x4")
+name = "Blue"
+color = Color(0.3, 0.55, 0.95, 1)
+
+[sub_resource type="Resource" id="Resource_gmckd"]
+script = ExtResource("1_6n1x4")
+name = "Purple"
+color = Color(0.65, 0.4, 0.9, 1)
+
+[sub_resource type="Resource" id="Resource_fw3iw"]
+script = ExtResource("1_6n1x4")
+name = "Orange"
+color = Color(1, 0.58, 0.2, 1)
+level = 2
+
+[sub_resource type="Resource" id="Resource_474m1"]
+script = ExtResource("1_6n1x4")
+name = "Cyan"
+color = Color(0.3, 0.85, 0.9, 1)
+level = 3
+
+[sub_resource type="Resource" id="Resource_8pxlq"]
+script = ExtResource("1_6n1x4")
+name = "Pink"
+color = Color(1, 0.5, 0.75, 1)
+level = 4
+
+[sub_resource type="Resource" id="Resource_6n84r"]
+script = ExtResource("1_6n1x4")
+name = "Mint"
+color = Color(0.62, 1, 0.8, 1)
+level = 5
+
+[sub_resource type="Resource" id="Resource_kixbh"]
+script = ExtResource("1_6n1x4")
+name = "Silver"
+color = Color(0.78, 0.8, 0.85, 1)
+level = 6
+
+[sub_resource type="Resource" id="Resource_vf1v1"]
+script = ExtResource("1_6n1x4")
+name = "Emerald"
+color = Color(0.1, 0.62, 0.4, 1)
+level = 8
+
+[sub_resource type="Resource" id="Resource_t24ty"]
+script = ExtResource("1_6n1x4")
+name = "Gold"
+color = Color(0.85, 0.65, 0.13, 1)
+level = 10
+
+[sub_resource type="Resource" id="Resource_kp0ml"]
+script = ExtResource("1_6n1x4")
+name = "Obsidian"
+color = Color(0.22, 0.2, 0.26, 1)
+level = 12
+
+[sub_resource type="Resource" id="Resource_7wiec"]
+script = ExtResource("1_6n1x4")
+name = "Rose Gold"
+color = Color(0.9, 0.6, 0.55, 1)
+level = 15
+
+[sub_resource type="Resource" id="Resource_ldqi5"]
+script = ExtResource("1_6n1x4")
+name = "Royal"
+color = Color(0.36, 0.16, 0.62, 1)
+level = 20
+
+[resource]
+script = ExtResource("2_4hmaq")
+colors = Array[ExtResource("1_6n1x4")]([SubResource("Resource_4xskm"), SubResource("Resource_tlfoq"), SubResource("Resource_7s1ob"), SubResource("Resource_fvttn"), SubResource("Resource_3ad37"), SubResource("Resource_gmckd"), SubResource("Resource_fw3iw"), SubResource("Resource_474m1"), SubResource("Resource_8pxlq"), SubResource("Resource_6n84r"), SubResource("Resource_kixbh"), SubResource("Resource_vf1v1"), SubResource("Resource_t24ty"), SubResource("Resource_kp0ml"), SubResource("Resource_7wiec"), SubResource("Resource_ldqi5")])

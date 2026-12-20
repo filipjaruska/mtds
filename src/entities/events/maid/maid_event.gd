@@ -356,6 +356,8 @@ func _close_fight(win: bool) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	_unsent = 0
+	if win:
+		PlayerProgress.note_feat(ProgressRules.MAID)
 	AudioManager.play_flat(win_sound if win else lose_sound)
 	if is_instance_valid(_overlay):
 		_overlay.show_result(win, cards_won)
