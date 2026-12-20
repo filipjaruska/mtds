@@ -289,3 +289,11 @@ func _read_console() -> void:
 
 func _exit_tree() -> void:
 	_quitting = true
+	# give the console thread a moment to stop; don't wait on one blocked on input
+	if _input_thread == null or not _input_thread.is_started():
+		return
+	var deadline := Time.get_ticks_msec() + 500
+	while _input_thread.is_alive() and Time.get_ticks_msec() < deadline:
+		OS.delay_msec(20)
+	if not _input_thread.is_alive():
+		_input_thread.wait_to_finish()
