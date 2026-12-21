@@ -55,13 +55,7 @@ func _ready() -> void:
 
 
 func _resolve_settings_path() -> String:
-	if OS.has_environment("APPDATA"):
-		var app_name: String = ProjectSettings.get_setting("application/config/name", "Multiplayer Top-down Shooter")
-		var config_dir := OS.get_environment("APPDATA").path_join(app_name)
-		DirAccess.make_dir_recursive_absolute(config_dir)
-		return config_dir.path_join("settings.cfg")
-
-	return "user://settings.cfg"
+	return SaveDir.file("settings.cfg")
 
 
 func _store_default_keybinds() -> void:

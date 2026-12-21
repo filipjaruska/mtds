@@ -1,4 +1,4 @@
-# Multiplayer Top-Down Shooter
+# Not a Problem
 
 A top-down multiplayer shooter in Godot 4.7.
 
@@ -35,7 +35,7 @@ Options: `--port`, `--map`, `--mode=deathmatch|teams`, `--min-players` (2),
 `--no-autostart`. A match starts once everyone in the lobby is ready; console
 commands (`help` lists them): `status`, `players`, `map`, `mode`, `port`,
 `start`, `end`, `kick`, `autostart`, `minplayers`, `quit`. An exported build
-works the same: `"Multiplayer Top-Down Shooter" --headless -- --server`.
+works the same: `"Not a Problem" --headless -- --server`.
 
 It prints the addresses to join at; over Tailscale use the one marked
 Tailscale. Let UDP in on the port, e.g. on Windows:

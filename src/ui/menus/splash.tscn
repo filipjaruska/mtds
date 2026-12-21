@@ -31,32 +31,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Logo" type="TextureRect" parent="CenterContainer" unique_id=11195267]
+[node name="Column" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="CenterContainer/Column" unique_id=11195267]
 custom_minimum_size = Vector2(256, 256)
 layout_mode = 2
+size_flags_horizontal = 4
 texture = ExtResource("2_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Title" type="Label" parent="CenterContainer" unique_id=376609451]
+[node name="Title" type="Label" parent="CenterContainer/Column" unique_id=376609451]
 layout_mode = 2
 theme_override_constants/shadow_offset_x = 12
 theme_override_constants/shadow_offset_y = 12
-text = "Multiplayer Top-Down Shooter"
+text = "Not a Problem"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_type_variation = &"TitleLabel"
 uppercase = true
 
-[node name="Title2" type="Label" parent="CenterContainer/Title" unique_id=716451900]
-layout_mode = 0
-offset_left = -16.0
-offset_top = 80.0
-offset_right = 929.0
-offset_bottom = 168.0
+[node name="Byline" type="Label" parent="CenterContainer/Column" unique_id=716451900]
+layout_mode = 2
 theme_override_constants/shadow_offset_x = 12
 theme_override_constants/shadow_offset_y = 12
-text = "by mtej pushka and fiip jedlhruska"
+text = "by Filip Jaruška, Matěj Lachman"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_type_variation = &"HeaderLabel"

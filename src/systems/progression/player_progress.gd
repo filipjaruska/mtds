@@ -1,11 +1,8 @@
 extends RefCounted
 class_name PlayerProgress
-## This player's progress: XP (and so their level) and their recent matches.
-## Saved on this machine only, in its own file next to the settings
-## (progress.cfg), so it can move to an account later without touching them.
-## Runs started with a script (the tests, playtests) start from nothing and
-## never write the real file, unless `path` is set.
-## The numbers: ProgressionSpec (progression.tres); the math: ProgressRules.
+## The local player's XP and match history, saved in progress.cfg.
+## Kept separate from the settings so it can move to an online account later.
+## Test runs never touch the real file.
 
 const SPEC: ProgressionSpec = preload("res://src/systems/progression/progression.tres")
 const FILE_NAME := "progress.cfg"
@@ -75,12 +72,7 @@ static func _file() -> String:
 		return path
 	if Engine.get_main_loop() and Engine.get_main_loop().get_script() != null:
 		return "" # test run
-	if OS.has_environment("APPDATA"):
-		var app_name: String = ProjectSettings.get_setting("application/config/name", "Multiplayer Top-down Shooter")
-		var dir := OS.get_environment("APPDATA").path_join(app_name)
-		DirAccess.make_dir_recursive_absolute(dir)
-		return dir.path_join(FILE_NAME)
-	return "user://" + FILE_NAME
+	return SaveDir.file(FILE_NAME)
 
 # --- A match ---------------------------------------------------------------------
 

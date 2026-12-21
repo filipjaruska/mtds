@@ -14,7 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Multiplayer Top-down Shooter"
+config/name="Not a Problem"
 config/description="A Description"
 config/version="0.5.0"
 run/main_scene="res://src/ui/menus/splash.tscn"
