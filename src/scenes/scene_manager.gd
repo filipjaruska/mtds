@@ -209,6 +209,7 @@ func layout_input() -> Dictionary:
 		settings["extra_max"] = layout_rules.extra_corridors_max
 		settings["spread_min"] = layout_rules.spread_min
 		settings["spread_max"] = layout_rules.spread_max
+		settings["min_gap"] = layout_rules.room_gap_min
 		settings["shuffle"] = layout_rules.shuffle_rooms
 	return {"rooms": rooms_in, "spots": spots, "links": links, "settings": settings}
 
@@ -427,6 +428,7 @@ func layout_report(seeds: Array) -> PackedStringArray:
 	var heights: Array[int] = []
 	var tiles: Array[int] = []
 	var longest := 0
+	var longest_between := ""
 	var too_long := 0
 	var extra := 0
 	var with_problems := 0
@@ -439,7 +441,10 @@ func layout_report(seeds: Array) -> PackedStringArray:
 		heights.append(size.y)
 		sizes.append(size.x * size.y)
 		tiles.append(plan.floor.size())
-		longest = maxi(longest, plan.get("longest", 0))
+		for link in plan.links:
+			if link.size() > 3 and int(link[3]) > longest:
+				longest = int(link[3])
+				longest_between = "%s - %s" % [String(link[0]).get_file(), String(link[1]).get_file()]
 		too_long += int(plan.get("too_long", 0))
 		extra += plan.links.filter(func(l): return l[2]).size()
 		for id in plan.get("skipped", []):
@@ -451,7 +456,7 @@ func layout_report(seeds: Array) -> PackedStringArray:
 	var n := seeds.size()
 	lines.append("%s, %d layouts:" % [name, n])
 	lines.append("  size %d-%d x %d-%d tiles" % [widths.min(), widths.max(), heights.min(), heights.max()])
-	lines.append("  corridors %d-%d tiles in all, the longest %d%s" % [tiles.min(), tiles.max(), longest,
+	lines.append("  corridors %d-%d tiles in all, the longest %d (%s)%s" % [tiles.min(), tiles.max(), longest, longest_between,
 		"" if layout_rules == null or layout_rules.max_corridor_tiles <= 0 else " (max %d; longer only where nothing else fit: %d)" % [layout_rules.max_corridor_tiles, too_long]])
 	lines.append("  added corridors (extra, or to reach a room): %.1f a layout" % (float(extra) / n))
 	for room in map_rooms():

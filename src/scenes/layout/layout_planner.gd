@@ -15,19 +15,18 @@ class_name LayoutPlanner
 ##   settings: {width: int (default corridor width in tiles), turn_cost: float,
 ##              padding: int, max_detour: float, max_length: int (tiles, 0 =
 ##              no limit), spread_min, spread_max: float (rooms spread from the
-##              middle, 1 = as painted), extra_min, extra_max: int (extra
+##              middle, 1 = as painted), min_gap: int (tiles kept between
+##              rooms pulled together), extra_min, extra_max: int (extra
 ##              corridors between nearby rooms), shuffle: bool (swap groups)}
 ## Result:
 ##   offsets: {id: Vector2i}  how far each room moved
 ##   floor, walls: {cell: true}  corridor tiles to paint
-##   doors: {"id:index": {state: OPEN or GATE, open: Array[int]}}: the doorway
-##          tiles (by index) corridors lead into; every other doorway tile is
-##          walled up, and doorways not listed are walled up entirely
-##   links: Array of [a, b, added: bool]  the links that got a corridor
-##   skipped: Array of room ids left out this match (their chance)
-##   spread: float  how far the rooms were spread (1 = as painted)
-##   longest: int  the longest corridor, in tiles; too_long: how many
-##          corridors are longer than max_length (only where nothing else fit)
+##   doors: {"id:index": {state: OPEN or GATE, open: Array[int]}}  doorway tiles
+##          corridors use; everything else is walled up
+##   links: Array of [a, b, added: bool, length: int]
+##   skipped: Array of room ids left out this match
+##   spread: float
+##   longest: int, too_long: int  corridors over max_length
 ##   ok: bool, problems: PackedStringArray
 
 const STEPS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -45,6 +44,10 @@ const SWAP_ATTEMPTS := 25
 const MAX_STEPS := 120000
 ## Extra tiles on top of max_detour, so short corridors can still turn a corner.
 const DETOUR_SLACK := 6
+## STRICT: Max Detour and Max Length. LENGTH_ONLY: for rooms nothing else reaches. ANY: whatever fits.
+const STRICT := 2
+const LENGTH_ONLY := 1
+const ANY := 0
 
 class Work:
 	var width := 3 # default corridor width
@@ -53,6 +56,7 @@ class Work:
 	var max_length := 0 # tiles; 0 = no limit
 	var longest := 0
 	var too_long := 0
+	var last_length := 0 # the corridor _connect carved last
 	var rooms := {} # id -> {id, gated, cells, doors}
 	var owner := {} # cell -> room id
 	var bounds := Rect2i()
@@ -125,7 +129,8 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 	var spread_max := float(settings.get("spread_max", 1.0))
 	var spread := 1.0
 	if not (is_equal_approx(spread_min, 1.0) and is_equal_approx(spread_max, 1.0)):
-		spread = _spread(rooms, offsets, rng.randf_range(minf(spread_min, spread_max), maxf(spread_min, spread_max)))
+		spread = _spread(rooms, offsets, rng.randf_range(minf(spread_min, spread_max), maxf(spread_min, spread_max)),
+			int(settings.get("min_gap", 4)))
 
 	_place(w, rooms, offsets)
 	var widest := w.width
@@ -151,8 +156,8 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 		if rng.randf() >= float(link.chance):
 			continue
 		var width: int = link.get("width", 0) if int(link.get("width", 0)) > 0 else w.width
-		if _connect(w, link.a, link.b, width, true):
-			w.made.append([link.a, link.b, false])
+		if _connect(w, link.a, link.b, width, STRICT):
+			w.made.append([link.a, link.b, false, w.last_length])
 		else:
 			dropped.append(link)
 	# Each room of a dropped link joins its nearest unjoined room instead.
@@ -166,8 +171,8 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 					near.append([_room_distance(w, id, other), other])
 			near.sort()
 			for pair in near.slice(0, 3):
-				if _connect(w, id, pair[1], w.width, true):
-					w.made.append([id, pair[1], true])
+				if _connect(w, id, pair[1], w.width, STRICT):
+					w.made.append([id, pair[1], true, w.last_length])
 					break
 
 	# Extra corridors between nearby unjoined rooms.
@@ -188,8 +193,8 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 		for pair in pairs:
 			if made >= count:
 				break
-			if _connect(w, pair[1], pair[2], w.width, true):
-				w.made.append([pair[1], pair[2], true])
+			if _connect(w, pair[1], pair[2], w.width, STRICT):
+				w.made.append([pair[1], pair[2], true, w.last_length])
 				made += 1
 
 	# Unreachable rooms get the closest corridor that fits, long only as a last resort.
@@ -210,10 +215,10 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 		pairs.sort()
 		pairs = pairs.slice(0, PAIRS_PER_REPAIR)
 		var joined := false
-		for limited in [true, false]:
+		for limit in _fallbacks(w):
 			for pair in pairs:
-				if _connect(w, pair[1], pair[2], w.width, limited):
-					w.made.append([pair[1], pair[2], true])
+				if _connect(w, pair[1], pair[2], w.width, limit):
+					w.made.append([pair[1], pair[2], true, w.last_length])
 					joined = true
 					break
 			if joined:
@@ -233,10 +238,10 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 			pairs.append([_room_distance(w, room.id, other), other])
 		pairs.sort()
 		var joined := false
-		for limited in [true, false]:
+		for limit in _fallbacks(w):
 			for pair in pairs.slice(0, PAIRS_PER_REPAIR):
-				if _connect(w, room.id, pair[1], w.width, limited):
-					w.made.append([room.id, pair[1], true])
+				if _connect(w, room.id, pair[1], w.width, limit):
+					w.made.append([room.id, pair[1], true, w.last_length])
 					joined = true
 					break
 			if joined:
@@ -263,26 +268,73 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 		"ok": w.problems.is_empty(), "problems": w.problems}
 
 ## Moves every room's centre `factor` times as far from the middle of them
-## all; returns the factor used. Pulling them together stops short of rooms
-## overlapping.
-static func _spread(rooms: Array, offsets: Dictionary, factor: float) -> float:
+## all. Spreading out (above 1) moves them all at once. Pulling together goes
+## room by room from the middle out: each comes as close as asked, or stops
+## where it would come nearer than `gap` tiles to a room already in place.
+## Returns the factor asked for.
+static func _spread(rooms: Array, offsets: Dictionary, factor: float, gap: int) -> float:
 	if rooms.size() < 2:
 		return 1.0
 	var middle := Vector2.ZERO
 	for room in rooms:
 		middle += Vector2(room.anchor + offsets[room.id])
 	middle /= rooms.size()
-	var f := factor
-	while true:
+	var target := func(r: Dictionary, f: float) -> Vector2i:
+		var at := Vector2(r.anchor + offsets[r.id])
+		return offsets[r.id] + Vector2i(((at - middle) * (f - 1.0)).round())
+	if factor >= 1.0:
 		var moved := {}
 		for room in rooms:
-			var at := Vector2(room.anchor + offsets[room.id])
-			moved[room.id] = offsets[room.id] + Vector2i(((at - middle) * (f - 1.0)).round())
-		if not _overlaps(rooms, moved) or is_equal_approx(f, 1.0):
+			moved[room.id] = target.call(room, factor)
+		if not _overlaps(rooms, moved):
 			offsets.merge(moved, true)
-			return f
-		f = move_toward(f, 1.0, 0.05)
-	return 1.0
+		return factor
+	var order := rooms.duplicate()
+	order.sort_custom(func(x, y):
+		var dx := Vector2(x.anchor + offsets[x.id]).distance_squared_to(middle)
+		var dy := Vector2(y.anchor + offsets[y.id]).distance_squared_to(middle)
+		return dx < dy if not is_equal_approx(dx, dy) else x.id < y.id)
+	var placed: Array = [] # [{rect: Rect2i, cells: {cell: true}}]
+	var result := {}
+	for room in order:
+		var f := factor
+		var offset: Vector2i = target.call(room, f)
+		while not is_equal_approx(f, 1.0) and _too_close(room, offset, placed, gap):
+			f = move_toward(f, 1.0, 0.05)
+			offset = target.call(room, f)
+		result[room.id] = offset
+		var cells := {}
+		var rect := Rect2i()
+		for cell: Vector2i in room.cells:
+			var at: Vector2i = cell + offset
+			cells[at] = true
+			rect = Rect2i(at, Vector2i.ONE) if rect.size == Vector2i.ZERO else rect.expand(at).expand(at + Vector2i.ONE)
+		placed.append({"rect": rect, "cells": cells})
+	offsets.merge(result, true)
+	return factor
+
+static func _too_close(room: Dictionary, offset: Vector2i, placed: Array, gap: int) -> bool:
+	var rect := Rect2i()
+	for cell: Vector2i in room.cells:
+		var at: Vector2i = cell + offset
+		rect = Rect2i(at, Vector2i.ONE) if rect.size == Vector2i.ZERO else rect.expand(at).expand(at + Vector2i.ONE)
+	for other in placed:
+		if not rect.grow(gap).intersects(other.rect):
+			continue
+		var near: Rect2i = other.rect.grow(gap)
+		for cell: Vector2i in room.cells:
+			var at: Vector2i = cell + offset
+			if not near.has_point(at):
+				continue
+			for dx in range(-gap, gap + 1):
+				for dy in range(-gap, gap + 1):
+					if other.cells.has(at + Vector2i(dx, dy)):
+						return true
+	return false
+
+## Tries STRICT, then LENGTH_ONLY, then ANY.
+static func _fallbacks(w: Work) -> Array[int]:
+	return [STRICT, LENGTH_ONLY, ANY] if w.max_length > 0 else [STRICT, ANY]
 
 static func _joined_directly(w: Work, x: String, y: String) -> bool:
 	return w.made.any(func(l): return (l[0] == x and l[1] == y) or (l[0] == y and l[1] == x))
@@ -330,9 +382,8 @@ static func _halves(width: int) -> Array[int]:
 	var before := (width - 1) / 2
 	return [before, width - 1 - before]
 
-## Carves a corridor of `width` between two rooms through their best free
-## doorways. `limited`: refuse corridors much longer than the straight distance.
-static func _connect(w: Work, x: String, y: String, width: int, limited: bool) -> bool:
+## Carves a corridor between two rooms through their best free doorways.
+static func _connect(w: Work, x: String, y: String, width: int, limit: int) -> bool:
 	var pairs: Array = []
 	var doors_x: Array = w.rooms[x].doors
 	var doors_y: Array = w.rooms[y].doors
@@ -343,21 +394,22 @@ static func _connect(w: Work, x: String, y: String, width: int, limited: bool) -
 			pairs.append([used, distance, i, j])
 	pairs.sort()
 	for pair in pairs.slice(0, PAIRS_PER_LINK):
-		if limited and w.max_length > 0 and pair[1] > w.max_length:
+		if limit >= LENGTH_ONLY and w.max_length > 0 and pair[1] > w.max_length:
 			continue # too far apart for max_length
 		var a: Dictionary = doors_x[pair[2]]
 		var b: Dictionary = doors_y[pair[3]]
 		var cells: Variant = _straight(w, a, b, width)
 		if cells == null:
-			cells = _route(w, a, b, width, limited)
+			cells = _route(w, a, b, width, limit)
 		if cells == null:
 			continue
 		var length := _length(cells, width)
 		if w.max_length > 0 and length > w.max_length:
-			if limited:
+			if limit >= LENGTH_ONLY:
 				continue
 			w.too_long += 1
 		w.longest = maxi(w.longest, length)
+		w.last_length = length
 		for cell: Vector2i in cells:
 			if not w.owner.has(cell):
 				w.floor_cells[cell] = true
@@ -428,11 +480,9 @@ static func _straight(w: Work, a: Dictionary, b: Dictionary, width: int) -> Vari
 			out.append(next)
 	return out
 
-## A corridor around rooms from one doorway to another, or null.
-## Searches the corridor's centre line, preferring straight runs and corridors
-## already carved, then widens it to `width`. `limited`: null when the
-## corridor would be much longer than the straight distance (max_detour).
-static func _route(w: Work, a: Dictionary, b: Dictionary, width: int, limited: bool) -> Variant:
+## Searches the centre line (prefers straight runs and reusing corridors),
+## then widens it. Null when none fits `limit`.
+static func _route(w: Work, a: Dictionary, b: Dictionary, width: int, limit: int) -> Variant:
 	var start := _start(a, width)
 	var goal := _start(b, width)
 	var stubs := _stub(a, width) + _stub(b, width)
@@ -447,12 +497,12 @@ static func _route(w: Work, a: Dictionary, b: Dictionary, width: int, limited: b
 	var halves := _halves(width)
 	# With max_length, only search where a corridor that short can reach.
 	var reach := 0
-	if limited and w.max_length > 0:
+	if limit >= LENGTH_ONLY and w.max_length > 0:
 		reach = maxi(w.max_length - 2 * (halves[0] + 1), 1)
 	var line := _search(w, blocked, start, int(a.facing), goal, reach)
 	if line.is_empty():
 		return null
-	if limited:
+	if limit >= STRICT:
 		var length := line.size() + 2 * (halves[0] + 1)
 		if length > _manhattan(_centre(a), _centre(b)) * w.max_detour + DETOUR_SLACK:
 			return null

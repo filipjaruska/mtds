@@ -209,8 +209,23 @@ func test_spread_moves_rooms_apart_or_together() -> void:
 	var squeezed := _input(_row(), [_link("a", "b"), _link("b", "c")])
 	squeezed.settings.spread_min = 0.1
 	squeezed.settings.spread_max = 0.1
+	squeezed.settings.min_gap = 4
 	var tight := LayoutPlanner.plan(squeezed, 1)
-	check(tight.ok and tight.spread > 0.1, "squeezed harder than fits: stops where they would touch (x%.2f) %s" % [tight.spread, tight.problems])
+	check(tight.ok, str(tight.problems))
+	check_eq(_gap(squeezed.rooms, tight.offsets), 4, "squeezed harder than fits: each stops 4 tiles from the next")
+	squeezed.settings.min_gap = 8
+	check_eq(_gap(squeezed.rooms, LayoutPlanner.plan(squeezed, 1).offsets), 8, "or as far as the map asks")
+
+## The fewest empty tiles between any two rooms (as offset).
+func _gap(rooms: Array, offsets: Dictionary) -> int:
+	var best := 1 << 20
+	for i in range(rooms.size()):
+		for j in range(i + 1, rooms.size()):
+			for a in rooms[i].cells:
+				for b in rooms[j].cells:
+					var d: Vector2i = (b + offsets[rooms[j].id]) - (a + offsets[rooms[i].id])
+					best = mini(best, maxi(absi(d.x), absi(d.y)) - 1)
+	return best
 
 func test_max_corridor_length() -> void:
 	# a-c is linked; their corridor would be about 30 tiles, a-b and b-c 10.
