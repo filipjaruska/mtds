@@ -112,9 +112,9 @@ func test_link_chance() -> void:
 
 func test_swap_group_trades_places() -> void:
 	var rooms := [
-		_room("a", Vector2i(0, 0), Vector2i(9, 9), [E], {"group": &"g"}),
-		_room("b", Vector2i(30, 0), Vector2i(9, 9), [W], {"group": &"g"}),
-		_room("hub", Vector2i(15, 0), Vector2i(9, 9), [E, W]),
+		_room("a", Vector2i(0, 0), Vector2i(9, 9), [E, W, N], {"group": &"g"}),
+		_room("b", Vector2i(30, 0), Vector2i(9, 9), [W, E, N], {"group": &"g"}),
+		_room("hub", Vector2i(15, 0), Vector2i(9, 9), [E, W, S]),
 	]
 	var input := _input(rooms, [_link("a", "hub"), _link("b", "hub")], {&"g": [Vector2i(19, 25)]})
 	var moved := {}
@@ -286,3 +286,30 @@ func test_shuffle_off_keeps_painted_places() -> void:
 	for seed_value in range(1, 11):
 		var plan := LayoutPlanner.plan(input, seed_value)
 		check(plan.offsets.a == Vector2i.ZERO and plan.offsets.b == Vector2i.ZERO, "seed %d: stays put" % seed_value)
+
+## A room never trades into a place where all its doorways face off the map.
+func test_shuffle_keeps_doorways_facing_in() -> void:
+	var rooms := [
+		_room("a", Vector2i(0, 0), Vector2i(9, 9), [E], {"group": &"g"}),
+		_room("b", Vector2i(30, 0), Vector2i(9, 9), [W, E], {"group": &"g"}),
+		_room("hub", Vector2i(15, 0), Vector2i(9, 9), [E, W]),
+	]
+	var input := _input(rooms, [_link("a", "hub"), _link("b", "hub")])
+	for seed_value in range(20):
+		var plan := LayoutPlanner.plan(input, seed_value)
+		check_eq(plan.offsets["a"], Vector2i.ZERO, "seed %d: a (one doorway, east) never goes to the east end" % seed_value)
+
+## Links join places: rooms that trade places take over the links drawn there.
+func test_links_follow_the_places() -> void:
+	var rooms := [
+		_room("a", Vector2i(0, 0), Vector2i(9, 9), [E, W, N, S], {"group": &"g"}),
+		_room("b", Vector2i(40, 0), Vector2i(9, 9), [E, W, N, S], {"group": &"g"}),
+		_room("hub", Vector2i(14, 0), Vector2i(9, 9), [E, W]),
+	]
+	var input := _input(rooms, [_link("a", "hub")]) # only the west place is linked to the hub
+	input.settings.max_detour = 1.0
+	for seed_value in range(20):
+		var plan := LayoutPlanner.plan(input, seed_value)
+		var west: String = "a" if plan.offsets["a"] == Vector2i.ZERO else "b"
+		check(plan.links.any(func(l): return not l[2] and west in [l[0], l[1]] and "hub" in [l[0], l[1]]),
+			"seed %d: the drawn corridor joins the hub to the room in the west place (%s): %s" % [seed_value, west, plan.links])

@@ -7,7 +7,9 @@ class_name MapRoom
 
 const TILE := 64
 
-## Rooms with the same swap group trade places each match. Empty: stays put.
+## Rooms with the same swap group trade places each match. Empty = stays put.
+## Give swapping rooms doorways on several sides: a room only goes where a
+## doorway faces the rest of the map.
 @export var swap_group: StringName = &"":
 	set(value):
 		swap_group = value

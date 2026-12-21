@@ -12,12 +12,9 @@ class_name LayoutPlanner
 ##          order along the wall), facing: int (0 north, 1 east, 2 south, 3 west)}}
 ##   spots: {group: Array[Vector2i]}  more places a swap group's rooms may take
 ##   links: Array of {a: String, b: String, chance: float, width: int (0 = default)}
-##   settings: {width: int (default corridor width in tiles), turn_cost: float,
-##              padding: int, max_detour: float, max_length: int (tiles, 0 =
-##              no limit), spread_min, spread_max: float (rooms spread from the
-##              middle, 1 = as painted), min_gap: int (tiles kept between
-##              rooms pulled together), extra_min, extra_max: int (extra
-##              corridors between nearby rooms), shuffle: bool (swap groups)}
+##   settings: {width, turn_cost, padding, max_detour, max_length, spread_min,
+##              spread_max, min_gap, extra_min, extra_max, shuffle}
+##              (same meaning as in MapLayoutRules)
 ## Result:
 ##   offsets: {id: Vector2i}  how far each room moved
 ##   floor, walls: {cell: true}  corridor tiles to paint
@@ -42,6 +39,8 @@ const PLAN_ATTEMPTS := 6
 const SWAP_ATTEMPTS := 25
 ## A corridor search gives up after this many steps.
 const MAX_STEPS := 120000
+## How far a room may be pushed out to keep the gap (times its distance from the middle).
+const MAX_PUSH := 4.0
 ## Extra tiles on top of max_detour, so short corridors can still turn a corner.
 const DETOUR_SLACK := 6
 ## STRICT: Max Detour and Max Length. LENGTH_ONLY: for rooms nothing else reaches. ANY: whatever fits.
@@ -92,6 +91,7 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 	var rooms: Array = input.get("rooms", []).duplicate()
 	rooms.sort_custom(func(x, y): return x.id < y.id)
 	# Only rooms below 100% roll, so maps without optional rooms keep their layouts.
+	var painted: Array = rooms.duplicate() # every room, where it is painted
 	var skipped: Array = []
 	var kept: Array = []
 	for room in rooms:
@@ -123,14 +123,18 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 				_shuffle(places, rng)
 			for i in range(members.size()):
 				offsets[members[i].id] = places[i] - members[i].anchor
-		if not swaps or attempt == SWAP_ATTEMPTS or not _overlaps(rooms, offsets):
+		if not swaps or attempt == SWAP_ATTEMPTS or (not _overlaps(rooms, offsets) and _faces_in(rooms, offsets)):
 			break
+	# Links join places, not rooms.
+	var at_place := _rooms_at_places(painted, rooms, offsets)
 	var spread_min := float(settings.get("spread_min", 1.0))
 	var spread_max := float(settings.get("spread_max", 1.0))
 	var spread := 1.0
+	var min_gap := int(settings.get("min_gap", 0))
 	if not (is_equal_approx(spread_min, 1.0) and is_equal_approx(spread_max, 1.0)):
-		spread = _spread(rooms, offsets, rng.randf_range(minf(spread_min, spread_max), maxf(spread_min, spread_max)),
-			int(settings.get("min_gap", 4)))
+		spread = rng.randf_range(minf(spread_min, spread_max), maxf(spread_min, spread_max))
+	if not is_equal_approx(spread, 1.0) or min_gap > 0:
+		_spread(rooms, offsets, spread, min_gap)
 
 	_place(w, rooms, offsets)
 	var widest := w.width
@@ -147,7 +151,10 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 
 	# Drawn links roll their chance; too-long ones are dropped.
 	var dropped: Array = []
-	for link in links:
+	for drawn in links:
+		var link: Dictionary = drawn.duplicate()
+		link.a = at_place.get(drawn.a, drawn.a)
+		link.b = at_place.get(drawn.b, drawn.b)
 		if skipped.has(link.a) or skipped.has(link.b):
 			continue # room left out
 		if not (w.rooms.has(link.a) and w.rooms.has(link.b)) or link.a == link.b:
@@ -267,14 +274,39 @@ static func _plan_once(input: Dictionary, rng: RandomNumberGenerator, swaps: boo
 		"skipped": skipped, "spread": spread, "longest": w.longest, "too_long": w.too_long,
 		"ok": w.problems.is_empty(), "problems": w.problems}
 
-## Moves every room's centre `factor` times as far from the middle of them
-## all. Spreading out (above 1) moves them all at once. Pulling together goes
-## room by room from the middle out: each comes as close as asked, or stops
-## where it would come nearer than `gap` tiles to a room already in place.
-## Returns the factor asked for.
-static func _spread(rooms: Array, offsets: Dictionary, factor: float, gap: int) -> float:
+## Painted room id -> id of the room standing there now.
+static func _rooms_at_places(painted: Array, placed: Array, offsets: Dictionary) -> Dictionary:
+	var out := {}
+	for room in painted:
+		if room.group == &"":
+			continue
+		for other in placed:
+			if other.group == room.group and other.anchor + offsets[other.id] == room.anchor:
+				out[room.id] = other.id
+	return out
+
+## Every moved room has a doorway not facing away from the middle (sideways is fine).
+static func _faces_in(rooms: Array, offsets: Dictionary) -> bool:
+	var middle := Vector2.ZERO
+	for room in rooms:
+		middle += Vector2(room.anchor + offsets[room.id])
+	middle /= maxf(rooms.size(), 1)
+	for room in rooms:
+		if room.group == &"" or room.doors.is_empty():
+			continue
+		var inward := middle - Vector2(room.anchor + offsets[room.id])
+		if inward.length() < 1.0:
+			continue
+		var towards := inward.normalized()
+		if not room.doors.any(func(door): return Vector2(STEPS[door.facing]).dot(towards) > -0.25):
+			return false
+	return true
+
+## Scales each room's distance from the middle by `factor`, from the middle
+## out. Rooms that come within `gap` of a placed one are pushed further out.
+static func _spread(rooms: Array, offsets: Dictionary, factor: float, gap: int) -> void:
 	if rooms.size() < 2:
-		return 1.0
+		return
 	var middle := Vector2.ZERO
 	for room in rooms:
 		middle += Vector2(room.anchor + offsets[room.id])
@@ -282,13 +314,6 @@ static func _spread(rooms: Array, offsets: Dictionary, factor: float, gap: int) 
 	var target := func(r: Dictionary, f: float) -> Vector2i:
 		var at := Vector2(r.anchor + offsets[r.id])
 		return offsets[r.id] + Vector2i(((at - middle) * (f - 1.0)).round())
-	if factor >= 1.0:
-		var moved := {}
-		for room in rooms:
-			moved[room.id] = target.call(room, factor)
-		if not _overlaps(rooms, moved):
-			offsets.merge(moved, true)
-		return factor
 	var order := rooms.duplicate()
 	order.sort_custom(func(x, y):
 		var dx := Vector2(x.anchor + offsets[x.id]).distance_squared_to(middle)
@@ -299,8 +324,8 @@ static func _spread(rooms: Array, offsets: Dictionary, factor: float, gap: int) 
 	for room in order:
 		var f := factor
 		var offset: Vector2i = target.call(room, f)
-		while not is_equal_approx(f, 1.0) and _too_close(room, offset, placed, gap):
-			f = move_toward(f, 1.0, 0.05)
+		while f < MAX_PUSH and _too_close(room, offset, placed, gap):
+			f += 0.05
 			offset = target.call(room, f)
 		result[room.id] = offset
 		var cells := {}
@@ -311,7 +336,6 @@ static func _spread(rooms: Array, offsets: Dictionary, factor: float, gap: int) 
 			rect = Rect2i(at, Vector2i.ONE) if rect.size == Vector2i.ZERO else rect.expand(at).expand(at + Vector2i.ONE)
 		placed.append({"rect": rect, "cells": cells})
 	offsets.merge(result, true)
-	return factor
 
 static func _too_close(room: Dictionary, offset: Vector2i, placed: Array, gap: int) -> bool:
 	var rect := Rect2i()

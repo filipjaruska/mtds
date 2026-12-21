@@ -1,11 +1,9 @@
 @tool
 extends Node2D
 class_name RoomLink
-## A corridor between two rooms, always or with a chance, of the map's width or
-## its own. A link whose corridor would be a long way round is dropped for the
-## match (Layout Rules: Max Detour). The game adds more corridors only when a
-## room would otherwise be unreachable. In the editor it shows as a line
-## between the rooms (dashed below 100%, thicker when wider).
+## A corridor between two rooms. It joins places, not rooms: after a shuffle it
+## joins whatever room stands where From or To is painted.
+## Dropped when too long (see the map's Layout Rules).
 
 @export var from: NodePath:
 	set(value):

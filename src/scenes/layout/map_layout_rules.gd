@@ -23,8 +23,7 @@ class_name MapLayoutRules
 ## Spreads rooms out (above 1) or pulls them in (below 1) each match. 1 = as painted.
 @export_range(0.5, 3.0, 0.05) var spread_min: float = 1.0
 @export_range(0.5, 3.0, 0.05) var spread_max: float = 1.0
-## Pulling rooms together stops this many tiles from the rooms nearer the
-## middle, so corridors still fit between them.
+## Minimum tiles between rooms, so corridors fit. 0 = off.
 @export_range(0, 20) var room_gap_min: int = 4
 ## Rooms in a swap group trade places each match. Turn off while building.
 @export var shuffle_rooms: bool = true
