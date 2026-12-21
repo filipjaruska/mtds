@@ -1,13 +1,10 @@
 @tool
 extends Resource
 class_name MapLayoutRules
-## How a map's rooms are put together each match (set on the map's root node):
-## the corridors carved between rooms and what they are made of.
-##
-## Indoors (catacombs) corridors are tunnels with walls, and the space between
-## them is solid. Outdoors corridors are roads without walls, the ground between
-## rooms is filled in (grass) and a wall runs round the whole map, so the map is
-## one rectangle with the rooms as buildings in it.
+## How a map's rooms are joined each match. Set on the map's root node; use
+## "Check 20 layouts" there to see the result.
+## Indoors: corridors are tunnels in solid rock. Outdoors: roads on open ground
+## with a wall around the whole map.
 
 ## Corridor width in tiles, and doorway width, unless a link or doorway sets its own.
 @export_range(1, 8) var corridor_tiles: int = 3
@@ -17,6 +14,17 @@ class_name MapLayoutRules
 @export_range(0.0, 20.0, 0.5) var turn_cost: float = 3.0
 ## How far outside the rooms corridors may wander, in tiles.
 @export_range(2, 60) var padding_tiles: int = 12
+## Longest corridor allowed in tiles, unless it's the only way in (0 = no limit).
+@export_range(0, 300) var max_corridor_tiles: int = 0
+## Extra corridors between nearby rooms each match (loops, flanks).
+@export_range(0, 20) var extra_corridors_min: int = 0
+@export_range(0, 20) var extra_corridors_max: int = 0
+@export_group("Room placement")
+## Spreads rooms out (above 1) or pulls them in (below 1) each match. 1 = as painted.
+@export_range(0.5, 3.0, 0.05) var spread_min: float = 1.0
+@export_range(0.5, 3.0, 0.05) var spread_max: float = 1.0
+## Rooms in a swap group trade places each match. Turn off while building.
+@export var shuffle_rooms: bool = true
 @export_group("Corridor tiles")
 ## Its physics must be on layer 3 "walls".
 @export var tile_set: TileSet

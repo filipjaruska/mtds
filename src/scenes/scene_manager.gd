@@ -1,35 +1,17 @@
 @tool
 extends Node2D
 class_name GameMap
-## Root of a playable map: puts its rooms together, spawns the players and
-## owns map-level network objects such as dropped weapon pickups.
-##
-## Making a map: duplicate res://src/scenes/map_template.tscn and follow the
-## notes on its root (Editor Description). A map is one scene with its rooms
-## painted in place:
-##   - MapRoom nodes, each with its own Floor and Walls tile layers (any size
-##     and shape) and RoomDoor nodes at the gaps in its walls
-##   - RoomLink nodes: which rooms get a corridor between them (with a chance)
-##   - swap groups and RoomSpot nodes: rooms that trade places each match
-##   - spawn points, weapon spots and card areas, next to the rooms (in
-##     SpawnLocations, WeaponDrops, CardDrops) or inside them: each belongs to
-##     the room it stands in and moves with it
-## Each match the corridors are carved between doorways around the rooms, by the
-## Layout Rules on this node; "Reroll layout preview" shows a layout in the
-## editor. Maps without rooms (tutorial, debug arena) are used as painted.
-## Either way a map needs:
-##   - spawn points (SpawnPoint nodes), one per player at least
-##   - walls painted with a tile set whose physics layer is on layer 3
-##     "walls", so shots and players stop at them
-##   - weapon spots (WeaponSpawner) and card areas (PowerupSpawner), optional;
-##     weapons marked "one location" (the katana) exactly once
-## The scene tree shows a warning on this node while something is missing.
+## GameMap: root of a playable map. Builds the room layout each match, spawns
+## players and owns map-wide network objects (dropped pickups).
+## New map: duplicate map_template.tscn and follow the notes on its root.
 
 const RULES: GameRules = preload("res://src/game_rules.tres")
 
 const WEAPON_PICKUP_SCENE := preload("res://src/entities/weapons/weapon_pickup.tscn")
 ## Rejects drop requests farther than this from the player.
 const MAX_DROP_DISTANCE := 200.0
+## Respawn away from enemies: best of this many random spawn points.
+const RESPAWN_PICKS := 3
 
 @export var playerScene: PackedScene
 ## Spawn points this map must have. 0 = the max players in game_rules.tres.
@@ -47,8 +29,12 @@ const MAX_DROP_DISTANCE := 200.0
 @export var music: AudioStream
 ## Music in layers that follow the fight (see Soundtrack); wins over Music.
 @export var soundtrack: Soundtrack
+## Respawn at a spawn point far from enemies instead of a random one.
+@export var respawn_away_from_enemies: bool = false
 @export_tool_button("Reroll layout preview", "RandomNumberGenerator") var reroll_preview := _preview_layout
 @export_tool_button("Clear layout preview", "Remove") var clear_preview := _clear_preview
+## Prints a summary of 20 layouts to the Output panel.
+@export_tool_button("Check 20 layouts", "Search") var check_layouts := _print_layout_report
 
 var rooms: Array[MapRoom] = []
 ## Spots placed next to rooms (not inside) -> the room they move with.
@@ -202,7 +188,7 @@ func layout_input() -> Dictionary:
 				door_cells.append(cell + origin)
 			doors.append({"cells": door_cells, "facing": int(door.facing)})
 		rooms_in.append({"id": String(get_path_to(room)), "cells": cells, "anchor": origin + rect.get_center(),
-			"group": room.swap_group, "gated": room.gated, "doors": doors})
+			"group": room.swap_group, "gated": room.gated, "chance": room.chance, "doors": doors})
 	var spots := {}
 	for spot in find_children("*", "RoomSpot", true, false):
 		if spot.group != &"":
@@ -218,6 +204,12 @@ func layout_input() -> Dictionary:
 		settings["turn_cost"] = layout_rules.turn_cost
 		settings["max_detour"] = layout_rules.max_detour
 		settings["padding"] = layout_rules.padding_tiles
+		settings["max_length"] = layout_rules.max_corridor_tiles
+		settings["extra_min"] = layout_rules.extra_corridors_min
+		settings["extra_max"] = layout_rules.extra_corridors_max
+		settings["spread_min"] = layout_rules.spread_min
+		settings["spread_max"] = layout_rules.spread_max
+		settings["shuffle"] = layout_rules.shuffle_rooms
 	return {"rooms": rooms_in, "spots": spots, "links": links, "settings": settings}
 
 func plan_layout(seed_value: int) -> Dictionary:
@@ -231,8 +223,19 @@ func build_layout(seed_value: int) -> Dictionary:
 	var plan := plan_layout(seed_value)
 	if not plan.ok:
 		push_warning("Map %s, layout %d: %s" % [name, seed_value, "; ".join(plan.problems)])
-	rooms = map_rooms()
+	var left_out := {}
+	for id in plan.get("skipped", []):
+		var room := get_node_or_null(NodePath(id)) as MapRoom
+		if room:
+			left_out[room] = true
 	_room_of = _rooms_under_loose_things()
+	for node in _room_of.keys():
+		if left_out.has(_room_of[node]):
+			_room_of.erase(node)
+			_take_out(node)
+	for room in left_out:
+		_take_out(room)
+	rooms = map_rooms()
 	for node in _room_of:
 		var moved: Vector2i = plan.offsets.get(String(get_path_to(_room_of[node])), Vector2i.ZERO)
 		node.position += Vector2(moved) * MapRoom.TILE
@@ -273,6 +276,11 @@ func build_layout(seed_value: int) -> Dictionary:
 				walls.set_cell(cell, layout_rules.wall_source_id, layout_rules.wall_atlas_coords)
 	return plan
 
+## Removed from the tree now so find_children skips it, freed later.
+func _take_out(node: Node) -> void:
+	node.get_parent().remove_child(node)
+	node.queue_free()
+
 func _tile_layer(parent: Node, layer_name: String, z: int) -> TileMapLayer:
 	var layer := TileMapLayer.new()
 	layer.name = layer_name
@@ -285,7 +293,10 @@ func _tile_layer(parent: Node, layer_name: String, z: int) -> TileMapLayer:
 func outdoor_area(plan: Dictionary) -> Rect2i:
 	var rect := Rect2i()
 	var first := true
+	var skipped: Array = plan.get("skipped", [])
 	for room in map_rooms():
+		if skipped.has(String(get_path_to(room))):
+			continue
 		var used := room.used_rect()
 		var offset: Vector2i = plan.offsets.get(String(get_path_to(room)), Vector2i.ZERO)
 		var placed := Rect2i(used.position + _painted_origin(room) + offset, used.size)
@@ -369,7 +380,10 @@ func _preview_layout() -> void:
 		var offset: Vector2i = plan.offsets.get(id, Vector2i.ZERO)
 		var cells: Array = room.cells().keys().map(func(c): return c + origin)
 		var rect := room.used_rect()
-		preview.placed.append({"room": room, "offset": offset, "cells": cells, "rect": Rect2i(rect.position + origin, rect.size)})
+		var left_out: bool = plan.get("skipped", []).has(id)
+		preview.placed.append({"room": room, "offset": offset, "cells": cells, "rect": Rect2i(rect.position + origin, rect.size), "left_out": left_out})
+		if left_out:
+			continue
 		var doors := room.doors()
 		for i in range(doors.size()):
 			var used: Dictionary = plan.doors.get(LayoutPlanner.door_key(id, i), {})
@@ -378,8 +392,80 @@ func _preview_layout() -> void:
 				var state: String = used.state if not used.is_empty() and used.open.has(k) else ""
 				preview.doors.append({"cell": gap[k] + origin + offset, "state": state})
 	add_child(preview) # no owner, so it's never saved
-	print("Layout preview of %s, seed %d: %d corridors%s" % [name, seed_value, plan.links.size(),
+	var size := layout_size(plan)
+	print("Layout preview of %s, seed %d: %d corridors (%d tiles, longest %d), %d x %d tiles, rooms spread x%.2f%s%s" % [
+		name, seed_value, plan.links.size(), plan.floor.size(), plan.get("longest", 0), size.x, size.y, plan.get("spread", 1.0),
+		"" if plan.get("skipped", []).is_empty() else ", left out: " + ", ".join(plan.skipped.map(func(id): return String(id).get_file())),
 		"" if plan.ok else ". Problems: " + "; ".join(plan.problems)])
+
+## Layout bounds in tiles.
+func layout_size(plan: Dictionary) -> Vector2i:
+	if layout_rules and layout_rules.outdoors:
+		return outdoor_area(plan).size
+	var rect := Rect2i()
+	var first := true
+	var skipped: Array = plan.get("skipped", [])
+	for room in map_rooms():
+		var id := String(get_path_to(room))
+		if skipped.has(id):
+			continue
+		var used := room.used_rect()
+		var placed := Rect2i(used.position + _painted_origin(room) + plan.offsets.get(id, Vector2i.ZERO), used.size)
+		rect = placed if first else rect.merge(placed)
+		first = false
+	for cell in plan.floor:
+		rect = rect.expand(cell).expand(cell + Vector2i.ONE)
+	return rect.size
+
+func layout_report(seeds: Array) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if not has_layout():
+		lines.append("%s has no rooms: it is used as painted." % name)
+		return lines
+	var sizes: Array[int] = []
+	var widths: Array[int] = []
+	var heights: Array[int] = []
+	var tiles: Array[int] = []
+	var longest := 0
+	var too_long := 0
+	var extra := 0
+	var with_problems := 0
+	var left_out := {}
+	var problems := {}
+	for seed_value in seeds:
+		var plan := plan_layout(seed_value)
+		var size := layout_size(plan)
+		widths.append(size.x)
+		heights.append(size.y)
+		sizes.append(size.x * size.y)
+		tiles.append(plan.floor.size())
+		longest = maxi(longest, plan.get("longest", 0))
+		too_long += int(plan.get("too_long", 0))
+		extra += plan.links.filter(func(l): return l[2]).size()
+		for id in plan.get("skipped", []):
+			left_out[id] = left_out.get(id, 0) + 1
+		if not plan.ok:
+			with_problems += 1
+			for problem in plan.problems:
+				problems[problem] = true
+	var n := seeds.size()
+	lines.append("%s, %d layouts:" % [name, n])
+	lines.append("  size %d-%d x %d-%d tiles" % [widths.min(), widths.max(), heights.min(), heights.max()])
+	lines.append("  corridors %d-%d tiles in all, the longest %d%s" % [tiles.min(), tiles.max(), longest,
+		"" if layout_rules == null or layout_rules.max_corridor_tiles <= 0 else " (max %d; longer only where nothing else fit: %d)" % [layout_rules.max_corridor_tiles, too_long]])
+	lines.append("  added corridors (extra, or to reach a room): %.1f a layout" % (float(extra) / n))
+	for room in map_rooms():
+		if room.chance < 1.0:
+			var id := String(get_path_to(room))
+			lines.append("  %s: there in %d%% (chance %d%%)" % [room.name, roundi(100.0 * (n - left_out.get(id, 0)) / n), roundi(room.chance * 100.0)])
+	if with_problems == 0:
+		lines.append("  no problems")
+	else:
+		lines.append("  %d with problems: %s" % [with_problems, "; ".join(problems.keys())])
+	return lines
+
+func _print_layout_report() -> void:
+	print("\n".join(layout_report(range(1, 21))))
 
 func _clear_preview() -> void:
 	var holder := get_node_or_null("LayoutPreview")
@@ -541,7 +627,27 @@ func random_spawn_position(player_id: int) -> Vector2:
 	if spawns.is_empty():
 		return Vector2.ZERO
 	var choices := TeamRules.respawn_choices(GameManager.get_team(player_id), spawn_teams_of(spawns), GameManager.is_team_mode())
-	return spawns[choices.pick_random()].global_position
+	var pick: int = choices.pick_random()
+	if respawn_away_from_enemies:
+		var best := _enemy_distance(spawns[pick].global_position, player_id)
+		for attempt in range(RESPAWN_PICKS - 1):
+			var other: int = choices.pick_random()
+			var distance := _enemy_distance(spawns[other].global_position, player_id)
+			if distance > best:
+				best = distance
+				pick = other
+	return spawns[pick].global_position
+
+## INF when there are no enemies.
+func _enemy_distance(at: Vector2, player_id: int) -> float:
+	var nearest := INF
+	for player in get_tree().get_nodes_in_group("Player"):
+		var id := str(player.name).to_int()
+		var health = player.get_node_or_null("HealthComponent")
+		if id == player_id or GameManager.are_teammates(id, player_id) or health == null or not health.in_play():
+			continue
+		nearest = minf(nearest, at.distance_to(player.global_position))
+	return nearest
 
 func _in_closed_room(node: Node) -> bool:
 	var room := room_of(node)
@@ -629,7 +735,7 @@ func _spawn_count() -> int:
 
 func _in_gated_room(node: Node) -> bool:
 	var room := room_of(node)
-	return room != null and room.gated
+	return room != null and (room.gated or room.chance < 1.0)
 
 func layout_problems(seeds: Array) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -671,7 +777,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 	var needed := _spawns_needed()
 	var count := _spawn_count()
 	if count < needed:
-		warnings.append("Needs at least %d spawn points (SpawnPoint nodes) outside semi-permanent rooms, has %d." % [needed, count])
+		warnings.append("Needs at least %d spawn points (SpawnPoint nodes) outside semi-permanent and optional rooms, has %d." % [needed, count])
 	if not _has_walls():
 		warnings.append("No walls: paint walls with a tile set whose physics layer is on layer 3 \"walls\" (like src/assets/maps/catacombs/tiles.tres), or shots and players pass through.")
 	# Only two layouts: runs after every edit, must stay quick.

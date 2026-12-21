@@ -1,21 +1,9 @@
 @tool
 extends Node2D
 class_name MapRoom
-## A room of a map, painted in place inside the map scene: its own Floor and
-## Walls tile layers, of any size and shape, plus anything a map can hold
-## (SpawnPoints, WeaponSpawners, PowerupSpawners...). Put the node on the tile
-## grid (a position that is a multiple of 64).
-##
-## Each match the map (GameMap) may move it and carves corridors to it:
-##   - RoomDoor children mark its doorways: gaps in its border wall where a
-##     corridor may attach. Doorways no corridor uses are walled up.
-##   - Rooms with the same swap group trade places with each other (and with
-##     the group's RoomSpots).
-##   - RoomLinks between rooms say which ones get a corridor between them.
-##
-## Semi-permanent rooms (`gated`) start closed: their used doorways get gates
-## that open when an event calls GameMap.set_gate_open(gate, true). Nobody
-## spawns in them while they are closed.
+## A room with its own Floor and Walls tile layers. Keep it on the 64 px grid.
+## RoomDoor children mark doorways; unused ones are walled up each match.
+## Gated rooms stay closed (no spawning) until an event opens them.
 
 const TILE := 64
 
@@ -23,6 +11,13 @@ const TILE := 64
 @export var swap_group: StringName = &"":
 	set(value):
 		swap_group = value
+		_changed()
+@export_group("Optional")
+## How often this room is in the map (1 = every match). Its spawn points don't
+## count toward the map's minimum.
+@export_range(0.0, 1.0, 0.05) var chance: float = 1.0:
+	set(value):
+		chance = value
 		_changed()
 @export_group("Semi-permanent")
 ## Closed until an event opens it.
@@ -139,6 +134,8 @@ func _draw() -> void:
 		label += "  ⇄ " + swap_group
 	if gated:
 		label += "  ·  semi-permanent (%s)" % gate
+	if chance < 1.0:
+		label += "  ·  %d%% of matches" % roundi(chance * 100.0)
 	draw_string(ThemeDB.fallback_font, box.position + Vector2(8, -12), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, color)
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -151,4 +148,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("No doorways: add RoomDoor nodes where corridors may attach.")
 	if gated and gate == &"":
 		warnings.append("Semi-permanent rooms need a gate name, which events use to open them.")
+	if chance < 1.0 and (gate != &"" or not find_children("*", "BossLair", true, false).is_empty() \
+			or not find_children("*", "RoomGameTable", true, false).is_empty()):
+		warnings.append("An event uses this room (a gate, a boss's lair or a game table): keep its Chance at 1, or the event has nowhere to happen in matches without it.")
 	return warnings

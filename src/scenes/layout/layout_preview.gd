@@ -5,7 +5,7 @@ extends Node2D
 
 const TILE := 64
 
-## {room: MapRoom, offset: Vector2i}
+## {room, offset, cells, rect, left_out}
 var placed: Array = []
 var plan: Dictionary = {}
 ## [{cell: Vector2i, state: String}] doorway tiles in map cells
@@ -22,6 +22,8 @@ func _draw() -> void:
 	var shade := Color(0.05, 0.05, 0.08, 0.82)
 	var bounds := Rect2()
 	for entry in placed:
+		if entry.get("left_out", false):
+			continue
 		var rect: Rect2i = entry.rect
 		var box := Rect2(Vector2(rect.position + entry.offset) * TILE, Vector2(rect.size) * TILE)
 		bounds = box if bounds.size == Vector2.ZERO else bounds.merge(box)
@@ -40,6 +42,12 @@ func _draw() -> void:
 		for cell in plan.walls:
 			draw_rect(Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE)), Color(0.18, 0.16, 0.2))
 	for entry in placed:
+		if entry.get("left_out", false):
+			var rect_out: Rect2i = entry.rect
+			var gone := Rect2(Vector2(rect_out.position + entry.offset) * TILE, Vector2(rect_out.size) * TILE)
+			draw_rect(gone, Color(0.6, 0.6, 0.6, 0.6), false, 4.0)
+			draw_string(ThemeDB.fallback_font, gone.position + Vector2(12, 44), "%s (left out)" % entry.room.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(0.7, 0.7, 0.7))
+			continue
 		var color := Color(1.0, 0.6, 0.15) if entry.room.gated else Color(0.55, 0.75, 1.0)
 		for cell in entry.cells:
 			draw_rect(Rect2(Vector2(cell + entry.offset) * TILE, Vector2(TILE, TILE)), Color(color, 0.35))

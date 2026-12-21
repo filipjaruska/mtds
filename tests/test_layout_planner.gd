@@ -180,3 +180,94 @@ func test_swap_groups_in_alphabetical_order() -> void:
 	var sorted := LayoutPlanner.sorted_names(names)
 	check(String(sorted[0]).begins_with("aa_") and String(sorted[1]) == "mm_table" and String(sorted[2]).begins_with("zz_"), "alphabetical: %s" % [sorted])
 
+
+# --- Map-wide tools ------------------------------------------------------------------
+
+## Three rooms in a row, b in the middle.
+func _row() -> Array:
+	return [
+		_room("a", Vector2i(-20, 0), Vector2i(9, 9), [E, N, S]),
+		_room("b", Vector2i(0, 0), Vector2i(9, 9), [W, E, N, S]),
+		_room("c", Vector2i(20, 0), Vector2i(9, 9), [W, N, S]),
+	]
+
+func test_spread_moves_rooms_apart_or_together() -> void:
+	var input := _input(_row(), [_link("a", "b"), _link("b", "c")])
+	input.settings.spread_min = 1.5
+	input.settings.spread_max = 1.5
+	var plan := LayoutPlanner.plan(input, 1)
+	check(plan.ok, str(plan.problems))
+	check_eq(plan.spread, 1.5, "spread as asked")
+	check_eq(plan.offsets.a, Vector2i(-10, 0), "a moves out: 20 tiles from the middle become 30")
+	check_eq(plan.offsets.c, Vector2i(10, 0), "and c the other way")
+	check_eq(plan.offsets.b, Vector2i.ZERO, "the middle room stays")
+	input.settings.spread_min = 0.5
+	input.settings.spread_max = 0.5
+	var pulled := LayoutPlanner.plan(input, 1)
+	check(pulled.ok, "pulled together but never into each other: %s" % [pulled.problems])
+	check(pulled.offsets.a.x > 0 and pulled.offsets.c.x < 0, "a and c come closer (%s, %s)" % [pulled.offsets.a, pulled.offsets.c])
+	var squeezed := _input(_row(), [_link("a", "b"), _link("b", "c")])
+	squeezed.settings.spread_min = 0.1
+	squeezed.settings.spread_max = 0.1
+	var tight := LayoutPlanner.plan(squeezed, 1)
+	check(tight.ok and tight.spread > 0.1, "squeezed harder than fits: stops where they would touch (x%.2f) %s" % [tight.spread, tight.problems])
+
+func test_max_corridor_length() -> void:
+	# a-c is linked; their corridor would be about 30 tiles, a-b and b-c 10.
+	var input := _input(_row(), [_link("a", "c")])
+	input.settings.max_detour = 5.0
+	var free := LayoutPlanner.plan(input, 1)
+	check(free.links.any(func(l): return l[0] == "a" and l[1] == "c"), "no limit: the long a-c corridor")
+	check(free.longest >= 25, "longest %d" % free.longest)
+	input.settings.max_length = 15
+	var capped := LayoutPlanner.plan(input, 1)
+	check(capped.ok, str(capped.problems))
+	check(not capped.links.any(func(l): return "a" in [l[0], l[1]] and "c" in [l[0], l[1]]), "capped: no a-c corridor: %s" % [capped.links])
+	check(capped.longest <= 15, "nothing longer than 15 (%d)" % capped.longest)
+	check_eq(_reachable(input, capped, "a").size(), 3, "every room still reachable")
+	check_eq(capped.too_long, 0, "none had to be longer")
+
+func test_extra_corridors_add_loops() -> void:
+	var rooms := [
+		_room("a", Vector2i(0, 0), Vector2i(9, 9), [E, S]),
+		_room("b", Vector2i(15, 0), Vector2i(9, 9), [W, S]),
+		_room("c", Vector2i(0, 15), Vector2i(9, 9), [N, E]),
+		_room("d", Vector2i(15, 15), Vector2i(9, 9), [N, W]),
+	]
+	var input := _input(rooms, [_link("a", "b"), _link("b", "d"), _link("d", "c")])
+	var plain := LayoutPlanner.plan(input, 3)
+	check_eq(plain.links.size(), 3, "just the links")
+	input.settings.extra_min = 1
+	input.settings.extra_max = 1
+	var looped := LayoutPlanner.plan(input, 3)
+	check(looped.ok, str(looped.problems))
+	check_eq(looped.links.size(), 4, "one extra corridor: %s" % [looped.links])
+	var added: Array = looped.links.filter(func(l): return l[2])
+	check(added.size() == 1 and not plain.links.any(func(l): return l[0] in added[0] and l[1] in added[0]), "between rooms not joined before: %s" % [looped.links])
+
+func test_optional_rooms() -> void:
+	var rooms := _row()
+	rooms[2].chance = 0.0
+	var input := _input(rooms, [_link("a", "b"), _link("b", "c")])
+	var plan := LayoutPlanner.plan(input, 1)
+	check(plan.ok, "a link to a left-out room is no problem: %s" % [plan.problems])
+	check_eq(plan.skipped, ["c"], "chance 0: always left out")
+	check(not plan.links.any(func(l): return "c" in [l[0], l[1]]), "no corridor to it")
+	check(not plan.doors.keys().any(func(k): return k.begins_with("c:")), "nor doorways")
+	var seen := 0
+	rooms[2].chance = 0.5
+	for seed_value in range(1, 101):
+		if not LayoutPlanner.plan(_input(rooms, [_link("a", "b"), _link("b", "c")]), seed_value).skipped.has("c"):
+			seen += 1
+	check(seen > 30 and seen < 70, "chance 0.5: there in about half (%d of 100)" % seen)
+
+func test_shuffle_off_keeps_painted_places() -> void:
+	var rooms := [
+		_room("a", Vector2i(0, 0), Vector2i(9, 9), [E], {"group": &"g"}),
+		_room("b", Vector2i(20, 0), Vector2i(9, 9), [W], {"group": &"g"}),
+	]
+	var input := _input(rooms, [_link("a", "b")])
+	input.settings.shuffle = false
+	for seed_value in range(1, 11):
+		var plan := LayoutPlanner.plan(input, seed_value)
+		check(plan.offsets.a == Vector2i.ZERO and plan.offsets.b == Vector2i.ZERO, "seed %d: stays put" % seed_value)

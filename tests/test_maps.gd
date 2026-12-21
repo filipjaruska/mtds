@@ -167,3 +167,41 @@ func test_shrine_variants_and_sanctum() -> void:
 		map.free()
 	check_eq(picked.size(), 2, "both first rooms come up")
 
+
+## Map-wide tools on a real map: an optional room left out goes with what
+## stands in it; spread and extra corridors still give working layouts; the
+## layout check sums them up.
+func test_map_wide_tools() -> void:
+	var map: GameMap = load(MAPS_DIR + "catacombs.tscn").instantiate()
+	var room: MapRoom = null
+	for candidate in map.map_rooms():
+		if not candidate.gated and candidate.find_children("*", "BossLair", true, false).is_empty() \
+				and candidate.find_children("*", "RoomGameTable", true, false).is_empty():
+			var inside := map._loose_things().filter(func(n): return map.room_of(n) == candidate)
+			if not inside.is_empty():
+				room = candidate
+				break
+	check(room != null, "a plain room with things standing in it")
+	if room == null:
+		map.free()
+		return
+	var things: Array = map._loose_things().filter(func(n): return map.room_of(n) == room)
+	room.chance = 0.0
+	var plan := map.build_layout(3)
+	check(plan.ok, str(plan.problems))
+	check(not is_instance_valid(room) or not room.is_inside_tree(), "the left-out room is gone")
+	check(things.all(func(n): return not is_instance_valid(n) or not n.is_inside_tree()), "with what stood in it")
+	check(not map.rooms.has(room), "and is not one of the match's rooms")
+	map.free()
+	map = load(MAPS_DIR + "catacombs.tscn").instantiate()
+	map.layout_rules = map.layout_rules.duplicate()
+	map.layout_rules.spread_min = 1.2
+	map.layout_rules.spread_max = 1.4
+	map.layout_rules.extra_corridors_min = 1
+	map.layout_rules.extra_corridors_max = 2
+	map.layout_rules.max_corridor_tiles = 40
+	var problems := map.layout_problems(range(1, 11))
+	check(problems.is_empty(), "spread out, looped and capped: %s" % " / ".join(problems))
+	var report := map.layout_report(range(1, 11))
+	check(" ".join(report).contains("no problems") and " ".join(report).contains("tiles"), "the layout check: %s" % "\n".join(report))
+	map.free()
