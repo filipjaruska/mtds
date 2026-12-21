@@ -40,6 +40,10 @@ wall_source_id = 2
 outdoors = true
 ground_source_id = 3
 border_tiles = 4
+max_corridor_tiles = 30
+extra_corridors_max = 1
+spread_min = 0.6
+spread_max = 0.7
 
 [node name="TokyoRuins" type="Node2D"]
 script = ExtResource("1_map")

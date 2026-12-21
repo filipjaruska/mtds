@@ -27,6 +27,10 @@
 [sub_resource type="Resource" id="Resource_xbxl2"]
 script = ExtResource("3_vg5cl")
 tile_set = ExtResource("3_e3lsi")
+max_corridor_tiles = 30
+extra_corridors_min = 1
+extra_corridors_max = 1
+shuffle_rooms = false
 
 [node name="Catacombs" type="Node2D" unique_id=246489629]
 script = ExtResource("1_ed704")
