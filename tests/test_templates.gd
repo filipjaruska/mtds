@@ -6,11 +6,11 @@ const RESOURCE_TEMPLATES := [
 	"res://src/entities/weapons/defs/_template.tres",
 	"res://src/entities/powerups/defs/_template.tres",
 	"res://src/assets/sounds/_template.tres",
-	"res://src/assets/music/_template.tres",
 	"res://src/entities/events/_templates/event_spec.tres",
 ]
 const SCENE_TEMPLATES := [
 	"res://src/scenes/map_template.tscn",
+	"res://src/assets/music/_template.tscn",
 	"res://src/entities/events/_templates/roaming_npc.tscn",
 	"res://src/entities/events/_templates/boss.tscn",
 	"res://src/entities/events/_templates/boss_lair.tscn",

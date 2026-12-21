@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/systems/music/map_music.gd" id="1_music"]
+[ext_resource type="Script" path="res://src/systems/music/music_stem.gd" id="2_stem"]
+
+[node name="MapMusic" type="Node"]
+editor_description = "A map's music in layers:
+1. Export the stems: one loop, all the same length (whole bars), all starting together, as .ogg. Put them in a folder here named after the map.
+2. Duplicate this scene into that folder, named after the map.
+3. BPM and Beats Per Bar: the music's own.
+4. A MusicStem child per recording (duplicate one): name it, drag the .ogg into Stream, set its volume in each mood.
+5. Play preview (in the inspector); pick a Preview Mood while it plays to hear the change.
+6. Drag the scene into the map. Clear these notes."
+script = ExtResource("1_music")
+
+[node name="bed" type="Node" parent="."]
+script = ExtResource("2_stem")
+spawn = 1.0
+normal = 1.0
+fight = 1.0
+streak = 1.0
+final_minute = 1.0
+results = 1.0
+
+[node name="drums" type="Node" parent="."]
+script = ExtResource("2_stem")
+fight = 1.0
+streak = 1.0
+final_minute = 1.0

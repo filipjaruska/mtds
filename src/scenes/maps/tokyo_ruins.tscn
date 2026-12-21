@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/scenes/scene_manager.gd" id="1_map"]
-[ext_resource type="Resource" path="res://src/assets/music/tokyo_ruins/tokyo_ruins.tres" id="soundtrack"]
+[ext_resource type="PackedScene" path="res://src/assets/music/tokyo_ruins/tokyo_ruins_music.tscn" id="music"]
 [ext_resource type="PackedScene" path="res://src/entities/player/player.tscn" id="2_player"]
 [ext_resource type="TileSet" path="res://src/assets/maps/tokyo_ruins/tiles.tres" id="3_tiles"]
 [ext_resource type="Script" path="res://src/scenes/layout/map_layout_rules.gd" id="4_rules"]
@@ -50,7 +50,6 @@ script = ExtResource("1_map")
 playerScene = ExtResource("2_player")
 layout_rules = SubResource("Resource_rules")
 events = Array[Resource]([ExtResource("12_shady"), ExtResource("13_weeb"), ExtResource("17_pachinko")])
-soundtrack = ExtResource("soundtrack")
 
 [node name="Rooms" type="Node2D" parent="."]
 
@@ -492,3 +491,5 @@ script = ExtResource("7_link")
 from = NodePath("../../Rooms/Convenience")
 to = NodePath("../../Rooms/PachinkoParlor")
 chance = 0.6
+
+[node name="Music" parent="." instance=ExtResource("music")]

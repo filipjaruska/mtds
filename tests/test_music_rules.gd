@@ -2,7 +2,14 @@ extends "res://tests/test_case.gd"
 ## Soundtracks: which mood plays when, how stems move on the bar line, and
 ## that every map's soundtrack is put together right.
 
-const TOKYO: Soundtrack = preload("res://src/assets/music/tokyo_ruins/tokyo_ruins.tres")
+var TOKYO: Soundtrack = _soundtrack_of("res://src/assets/music/tokyo_ruins/tokyo_ruins_music.tscn")
+
+## The soundtrack a music scene (a MapMusic node and its stems) builds.
+static func _soundtrack_of(path: String) -> Soundtrack:
+	var node: MapMusic = load(path).instantiate()
+	var music := node.soundtrack()
+	node.free()
+	return music
 const MAPS := ["res://src/scenes/maps/tokyo_ruins.tscn", "res://src/scenes/maps/catacombs.tscn"]
 
 func _mood(results := false, left := 300.0, in_play := 30.0, since_combat := INF, streak := 0) -> StringName:
@@ -65,16 +72,17 @@ func test_a_ramp_eases_between_its_ends() -> void:
 
 func test_every_map_soundtrack_fits_together() -> void:
 	for path: String in MAPS:
-		var scene: PackedScene = load(path)
-		var state := scene.get_state()
-		var music: Soundtrack = null
-		for i in range(state.get_node_property_count(0)):
-			if state.get_node_property_name(0, i) == "soundtrack":
-				music = state.get_node_property_value(0, i)
+		var map: GameMap = load(path).instantiate()
+		var music := map.get_soundtrack()
+		for node in map.find_children("*", "MapMusic", true, false):
+			check(node.editor_description.is_empty(), "%s: template notes cleared on %s" % [path.get_file(), node.name])
+			check(node._get_configuration_warnings().is_empty(), "%s: %s" % [path.get_file(), node._get_configuration_warnings()])
+		map.free()
+		if path.ends_with("tokyo_ruins.tscn"):
+			check(music != null and music.stems.size() == 10, "Tokyo Ruins plays its ten stems")
 		if music == null:
 			continue
 		var name: String = path.get_file()
-		check(music.template_notes.is_empty(), "%s: template notes cleared" % name)
 		var length := -1.0
 		for stem in music.stems:
 			var stream: AudioStream = music.stems[stem]
@@ -95,3 +103,33 @@ func test_every_map_soundtrack_fits_together() -> void:
 				check(music.stems.has(stem), "%s: %s plays %s, a stem it has" % [name, mood_name, stem])
 			for stem in mood.late_stems:
 				check(mood.stems.has(stem), "%s: %s's late %s is one it plays" % [name, mood_name, stem])
+
+## The Music node: each stem's sliders make the moods the game plays.
+func test_music_node_builds_the_soundtrack() -> void:
+	var node := MapMusic.new()
+	node.bpm = 140.0
+	node.normal_fade_in = 4.0
+	var bed := MusicStem.new()
+	bed.name = "bed"
+	bed.stream = AudioStreamWAV.new()
+	bed.spawn = 1.0
+	bed.normal = 0.8
+	var drums := MusicStem.new()
+	drums.name = "drums"
+	drums.stream = AudioStreamWAV.new()
+	drums.normal = 1.0
+	drums.normal_late = 2
+	var silent := MusicStem.new()
+	silent.name = "empty" # no recording: left out
+	silent.normal = 1.0
+	for stem in [bed, drums, silent]:
+		node.add_child(stem)
+	var music := node.soundtrack()
+	check_eq(music.stems.keys(), [&"bed", &"drums"], "the stems with a recording")
+	check_eq(music.spawn.stems, {&"bed": 1.0}, "spawn: only the bed")
+	check_eq(music.normal.stems, {&"bed": 0.8, &"drums": 1.0}, "normal: both, at their volumes")
+	check_eq(music.normal.late_stems, {&"drums": 2}, "drums come in 2 bars late")
+	check_eq(music.normal.fade_in_beats, 4.0, "the mood's fade")
+	check(music.fight.stems.is_empty(), "nothing set for fight")
+	check_eq(music.bpm, 140.0, "the tempo")
+	node.free()

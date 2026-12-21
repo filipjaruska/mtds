@@ -28,7 +28,7 @@ editor_description = "A new map:
 5. Spawns, weapons, cards: SpawnPoint, WeaponSpawner, PowerupSpawner next to Rooms; each moves with the room it stands in.
 6. Optional: Swap Group (rooms trade places), RoomSpot (more places to trade), Chance on a room (left out of some matches), Gated (closed until an event opens it), EventGate (a door inside a room), RoomVariants (one child kept per match), FishingSpot (by water).
 7. The whole map, under Layout Rules: room spread (gaps between rooms), max corridor length, extra corridors (loops), shuffle on/off, Outdoors. On the root: respawn away from enemies.
-8. Events: add their specs to Events on the root (see src/entities/events/_templates/).
+8. Events: add their specs to Events on the root (see src/entities/events/_templates/). Music: drag a music scene into the map (see src/assets/music/_template.tscn).
 9. \"Reroll layout preview\" on the root shows a layout, \"Check 20 layouts\" sums many up (Output panel); yellow warnings say what is missing. Then clear these notes."
 playerScene = ExtResource("2_l3vd8")
 layout_rules = SubResource("Resource_jmx84")

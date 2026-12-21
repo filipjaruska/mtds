@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/systems/music/map_music.gd" id="1_q3ayt"]
+[ext_resource type="Script" path="res://src/systems/music/music_stem.gd" id="2_c2clm"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_bed.ogg" id="3_tblh1"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_bed_piano.ogg" id="4_ohqpo"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_theme_voice.ogg" id="5_xukuo"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_theme_piano.ogg" id="6_ru0q7"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_theme_drums.ogg" id="7_6bbbv"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_drums.ogg" id="8_m8ff1"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_bass.ogg" id="9_fxxbh"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_sparkle.ogg" id="10_t2j4v"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_sparkle_groove.ogg" id="11_iplpa"]
+[ext_resource type="AudioStream" path="res://src/assets/music/tokyo_ruins/tokyo_lead.ogg" id="12_cx2fq"]
+
+[node name="TokyoRuinsMusic" type="Node" unique_id=1119153861]
+script = ExtResource("1_q3ayt")
+bpm = 140.0
+spawn_fade_in = 4.0
+spawn_fade_out = 4.0
+normal_fade_in = 4.0
+normal_fade_out = 4.0
+results_fade_out = 1.0
+results_fade_out_after = 0.5
+
+[node name="bed" type="Node" parent="." unique_id=586660961]
+script = ExtResource("2_c2clm")
+stream = ExtResource("3_tblh1")
+spawn = 1.0
+normal = 1.0
+fight = 1.0
+streak = 1.0
+final_minute = 1.0
+results = 1.0
+
+[node name="bed_piano" type="Node" parent="." unique_id=761428420]
+script = ExtResource("2_c2clm")
+stream = ExtResource("4_ohqpo")
+spawn = 1.0
+normal = 1.0
+
+[node name="theme_voice" type="Node" parent="." unique_id=342030934]
+script = ExtResource("2_c2clm")
+stream = ExtResource("5_xukuo")
+normal = 1.0
+streak = 0.7
+
+[node name="theme_piano" type="Node" parent="." unique_id=2731411]
+script = ExtResource("2_c2clm")
+stream = ExtResource("6_ru0q7")
+normal = 1.0
+streak = 0.7
+normal_late = 2
+
+[node name="theme_drums" type="Node" parent="." unique_id=620548658]
+script = ExtResource("2_c2clm")
+stream = ExtResource("7_6bbbv")
+normal = 1.0
+streak = 0.7
+normal_late = 4
+
+[node name="drums" type="Node" parent="." unique_id=1180361123]
+script = ExtResource("2_c2clm")
+stream = ExtResource("8_m8ff1")
+fight = 1.0
+streak = 1.0
+final_minute = 1.0
+
+[node name="bass" type="Node" parent="." unique_id=1560829432]
+script = ExtResource("2_c2clm")
+stream = ExtResource("9_fxxbh")
+fight = 1.0
+streak = 1.0
+final_minute = 1.0
+
+[node name="sparkle" type="Node" parent="." unique_id=1968153683]
+script = ExtResource("2_c2clm")
+stream = ExtResource("10_t2j4v")
+streak = 1.0
+final_minute = 1.0
+
+[node name="sparkle_groove" type="Node" parent="." unique_id=1068698706]
+script = ExtResource("2_c2clm")
+stream = ExtResource("11_iplpa")
+streak = 1.0
+
+[node name="lead" type="Node" parent="." unique_id=1131867018]
+script = ExtResource("2_c2clm")
+stream = ExtResource("12_cx2fq")
+final_minute = 1.0

@@ -25,10 +25,8 @@ const RESPAWN_PICKS := 3
 @export var events: Array[EventSpec] = []
 ## Match length. 0 = Match Seconds in game_rules.tres.
 @export_range(0.0, 36000.0, 10.0, "suffix:s") var match_seconds: float = 0.0
-## Plays during a match here (loops). Empty: Match Music in res://src/sounds.tres.
+## Used only without a Music node. Empty = Match Music in sounds.tres.
 @export var music: AudioStream
-## Music in layers that follow the fight (see Soundtrack); wins over Music.
-@export var soundtrack: Soundtrack
 ## Respawn at a spawn point far from enemies instead of a random one.
 @export var respawn_away_from_enemies: bool = false
 @export_tool_button("Reroll layout preview", "RandomNumberGenerator") var reroll_preview := _preview_layout
@@ -83,6 +81,17 @@ func _ready():
 			currentPlayer.global_position = spawns[index].global_position
 
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+
+var _soundtrack: Soundtrack = null
+
+## The map's Music node, or null.
+func get_soundtrack() -> Soundtrack:
+	if _soundtrack == null:
+		for node in find_children("*", "MapMusic", true, false):
+			if not _in_preview(node):
+				_soundtrack = node.soundtrack()
+				break
+	return _soundtrack
 
 func _on_peer_disconnected(id: int) -> void:
 	var player_node := get_node_or_null(str(id))

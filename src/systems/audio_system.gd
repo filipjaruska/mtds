@@ -1,23 +1,9 @@
 extends Node
-## Plays every sound in the game. Anything may call it:
-##   AudioManager.play_at(stream, position)  in the world: fades and pans with
-##                                            distance from the camera (SFX bus)
-##   AudioManager.play_flat(stream)           the same everywhere: what happens to
-##                                            you (SFX bus)
-##   AudioManager.play_ui(stream)             menus (UI bus)
-## Music follows what is on by itself (SoundRules.music_for): the menu's out of
-## a match, the map's in one, and an event's own while it runs (a boss theme).
-## A map's Soundtrack (stems in layers) wins over its Music: MusicConductor
-## plays it, and an event's own music only holds it, silent and in time.
-## Being handed the starting weapon and cards makes no sound: pickups in a
-## match's first QUIET_START seconds are silent. Everything else (shots, hits,
-## dashes) sounds from the first frame.
-##
-## Which sound plays when is data: res://src/sounds.tres, each WeaponDef's
-## Sounds, Music on maps and events. This script listens to EventManager for
-## deaths, pickups, cards and the like; weapons and impacts call it directly.
-## An empty slot plays nothing; a dedicated server plays nothing at all.
-## Sounds from players hidden by fog of war are heard too.
+## AudioManager (autoload): plays all sounds and the music.
+##   play_at(stream, position)  positional, fades with distance
+##   play_flat(stream)          same volume everywhere
+##   play_ui(stream)            menu sounds
+## Music switches by itself between menu, map and event music.
 
 const BANK: SoundBank = preload("res://src/sounds.tres")
 
@@ -219,7 +205,7 @@ func _refresh_music() -> void:
 			event_music.append(event.music)
 	var stream := SoundRules.music_for(in_match, event_music, _map.music if in_match else null,
 		BANK.match_music, BANK.menu_music)
-	var soundtrack: Soundtrack = _map.soundtrack if in_match else null
+	var soundtrack: Soundtrack = _map.get_soundtrack() if in_match else null
 	if soundtrack == null or _silent():
 		_conductor.stop(MUSIC_FADE)
 		play_music(stream)

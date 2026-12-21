@@ -1,10 +1,6 @@
 extends Resource
 class_name Soundtrack
-## A map's music in layers: stems that all play together from the start, in a
-## loop, and only change volume with what happens to you (MusicRules.mood_for).
-## Set on a map's root (Soundtrack); AudioManager plays it.
-
-@export_multiline var template_notes: String = ""
+## Layered map music as data. Built from a map's MapMusic node (edit that instead).
 
 @export var bpm: float = 120.0
 ## Overall volume at 100% music volume.
@@ -26,11 +22,6 @@ class_name Soundtrack
 @export_range(1, 20) var streak_kills: int = 3
 @export_range(0.0, 600.0, 5.0, "suffix:s") var final_seconds: float = 60.0
 @export_range(0, 64) var build_up_bars: int = 8
-
-
-func _validate_property(property: Dictionary) -> void:
-	if property.name == "template_notes" and template_notes.is_empty():
-		property.usage = PROPERTY_USAGE_STORAGE
 
 
 func beat_seconds() -> float:
