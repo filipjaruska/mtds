@@ -6,7 +6,7 @@ class_name WeaponSpawner
 
 const WEAPON_PICKUP_SCENE := preload("res://src/entities/weapons/weapon_pickup.tscn")
 
-## The weapon placed here (a file from src/entities/weapons/defs).
+## A file from src/entities/weapons/defs.
 @export var weapon_def: WeaponDef:
 	set(value):
 		weapon_def = value
@@ -59,8 +59,7 @@ func _draw() -> void:
 		return
 	var color := Color(1.0, 0.6, 0.15) if weapon_def else Color.RED
 	draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 32, color, 3.0)
-	# Properties only: in the editor the WeaponDef script is not running, so its
-	# functions can't be called here.
+	# WeaponDef's script doesn't run in the editor, so only read properties.
 	var label := "no weapon"
 	if weapon_def:
 		label = str(weapon_def.get("display_name"))
@@ -72,3 +71,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if weapon_def == null:
 		return PackedStringArray(["Pick a weapon in Weapon Def (a file from src/entities/weapons/defs)."])
 	return PackedStringArray()
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

@@ -12,7 +12,7 @@ class_name PowerupSpawner
 ## Off = no cards until an event turns it on.
 @export var enabled: bool = true
 @export_group("Spawn Area")
-## Off: every card appears exactly at this node.
+## Off = cards appear exactly at this node.
 @export var use_spawn_area: bool = true:
 	set(value):
 		use_spawn_area = value
@@ -79,3 +79,6 @@ func _draw() -> void:
 	var half_size := spawn_area_size / 2
 	draw_rect(Rect2(-half_size, spawn_area_size), Color(0, 1, 0, 0.2), true)
 	draw_rect(Rect2(-half_size, spawn_area_size), Color(0, 1, 0, 0.8), false, 3.0)
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

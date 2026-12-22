@@ -811,3 +811,6 @@ func _has_walls() -> bool:
 				if data and data.get_collision_polygons_count(i) > 0:
 					return true
 	return false
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

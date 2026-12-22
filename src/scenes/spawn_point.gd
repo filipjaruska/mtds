@@ -30,3 +30,6 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 32, color, 3.0)
 	var label := String(name) if String(name).length() <= 2 else "S"
 	draw_string(ThemeDB.fallback_font, Vector2(-RADIUS, 7), label, HORIZONTAL_ALIGNMENT_CENTER, RADIUS * 2.0, 20, Color.WHITE)
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

@@ -48,3 +48,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if room == null:
 		warnings.append("Put it in a room (MapRoom): that room is his lair.")
 	return warnings
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

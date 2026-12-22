@@ -76,3 +76,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	elif from_room() == to_room():
 		warnings.append("From and To are the same room.")
 	return warnings
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

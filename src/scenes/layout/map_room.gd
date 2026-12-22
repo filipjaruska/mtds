@@ -154,3 +154,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 			or not find_children("*", "RoomGameTable", true, false).is_empty()):
 		warnings.append("An event uses this room (a gate, a boss's lair or a game table): keep its Chance at 1, or the event has nowhere to happen in matches without it.")
 	return warnings
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

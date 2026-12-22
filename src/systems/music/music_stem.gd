@@ -87,3 +87,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if not get_parent() is MapMusic:
 		warnings.append("Put it under a MapMusic node.")
 	return warnings
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

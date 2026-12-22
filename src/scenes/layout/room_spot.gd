@@ -58,3 +58,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if members().is_empty():
 		return ["No room has the swap group \"%s\"." % group]
 	return []
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

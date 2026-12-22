@@ -9,6 +9,17 @@ const MOODS: Array[StringName] = [MusicRules.SPAWN, MusicRules.NORMAL, MusicRule
 	MusicRules.STREAK, MusicRules.FINAL_MINUTE, MusicRules.RESULTS]
 const SILENT_DB := -80.0
 
+@export_group("Preview (editor)")
+@export_enum("spawn", "normal", "fight", "streak", "final_minute", "results") var preview_mood: String = "normal":
+	set(value):
+		preview_mood = value
+		if _player and _player.playing:
+			_pending = StringName(value)
+			_pending_at = MusicRules.next_bar(_clock(), _music.bar_seconds())
+@export_tool_button("Play preview", "Play") var play_preview := start_preview
+@export_tool_button("Stop preview", "Stop") var stop_preview_button := stop_preview
+@export_group("")
+
 @export var bpm: float = 120.0:
 	set(value):
 		bpm = value
@@ -62,17 +73,6 @@ const SILENT_DB := -80.0
 @export_range(0.0, 16.0, 0.25) var results_fade_in: float = 0.0
 @export_range(0.0, 16.0, 0.25) var results_fade_out: float = 0.5
 @export_range(0.0, 16.0, 0.25) var results_fade_out_after: float = 0.0
-
-@export_group("Preview (editor)")
-## The mood the preview plays; change it while it plays to hear the switch.
-@export_enum("spawn", "normal", "fight", "streak", "final_minute", "results") var preview_mood: String = "normal":
-	set(value):
-		preview_mood = value
-		if _player and _player.playing:
-			_pending = StringName(value)
-			_pending_at = MusicRules.next_bar(_clock(), _music.bar_seconds())
-@export_tool_button("Play preview", "Play") var play_preview := start_preview
-@export_tool_button("Stop preview", "Stop") var stop_preview_button := stop_preview
 
 # editor preview
 var _player: AudioStreamPlayer
@@ -246,3 +246,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 		if not playing.any(func(s: MusicStem) -> bool: return s.level(mood_name) > 0.0):
 			warnings.append("Nothing plays in %s: give some stem a volume there." % mood_name)
 	return warnings
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

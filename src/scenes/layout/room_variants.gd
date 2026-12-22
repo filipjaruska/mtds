@@ -33,3 +33,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if get_child_count() < 2:
 		return ["Add at least two variants (children); one is kept each match."]
 	return []
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

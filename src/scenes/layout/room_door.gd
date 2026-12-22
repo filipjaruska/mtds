@@ -104,3 +104,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	elif blocked_by_walls():
 		warnings.append("Walls in the doorway: leave the %d border tiles shown in red empty." % gap_width())
 	return warnings
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)

@@ -37,3 +37,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if room == null or not room.gated:
 		warnings.append("Put it in a semi-permanent room (a MapRoom with Gated on and the gate its event opens).")
 	return warnings
+
+func _validate_property(property: Dictionary) -> void:
+	InspectorTidy.hide_builtin(property)
