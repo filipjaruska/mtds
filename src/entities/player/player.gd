@@ -12,8 +12,28 @@ var player_name: String = "Player":
 		if name_label:
 			name_label.text = value
 
+## Where it has been lately, on the match clock (drawn by VisualSmoother, rewound by Rewind).
+var motion := NetMotion.new()
+## Match time of the synced position and aim. Synced after them, so they are
+## already set when it arrives.
+var net_stamp := 0.0:
+	set(value):
+		net_stamp = value
+		_record_motion()
+
 func _ready() -> void:
 	name_label.text = player_name
+
+## Owner, every frame after moving: stamps where it is now.
+func stamp_motion() -> void:
+	net_stamp = NetClock.now()
+
+func _record_motion() -> void:
+	var before := motion.latest_time()
+	if not motion.add(net_stamp, global_position, player_controller.rotation if player_controller else 0.0):
+		return
+	if not is_multiplayer_authority() and before > -INF:
+		NetClock.note_update(net_stamp, net_stamp - before)
 
 func get_weapon_holder() -> WeaponHolder:
 	if player_controller:

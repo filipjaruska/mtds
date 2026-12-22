@@ -1,0 +1,106 @@
+extends "res://tests/test_case.gd"
+## NetMotion and NetClock: other players drawn a little in the past along
+## their stamped path, and the delay chosen from the updates that arrive.
+
+const SPEED := 200.0
+
+func test_between_updates_it_is_where_it_was() -> void:
+	var m := NetMotion.new()
+	m.add(1.0, Vector2(0, 0), 0.0)
+	m.add(1.1, Vector2(20, 0), PI / 2.0)
+	check_eq(m.position_at(1.05).x, 10.0, "halfway")
+	check_eq(m.position_at(0.5).x, 0.0, "before the first update: the first")
+	check_eq(m.turn_at(1.05), PI / 4.0, "aim halfway")
+
+func test_late_updates_are_guessed_briefly() -> void:
+	var m := NetMotion.new()
+	m.add(1.0, Vector2(0, 0), 0.0)
+	m.add(1.01, Vector2(2, 0), 0.0)
+	check_eq(m.position_at(1.03).x, 6.0, "keeps going the same way")
+	var far := 2.0 + SPEED * NetMotion.MAX_GUESS
+	check_eq(m.position_at(5.0).x, far, "then waits (%.0f px at most)" % far)
+
+func test_a_teleport_is_not_glided_across() -> void:
+	var m := NetMotion.new()
+	m.add(1.0, Vector2(0, 0), 0.0)
+	m.add(1.01, Vector2(1000, 0), 0.0)
+	check_eq(m.position_at(1.005).x, 0.0, "stays until the jump")
+	check_eq(m.position_at(1.02).x, 1000.0, "then is there, no guessing past a jump")
+
+func test_old_and_repeated_updates_are_ignored() -> void:
+	var m := NetMotion.new()
+	check(m.add(1.0, Vector2(0, 0), 0.0), "first")
+	check(not m.add(1.0, Vector2(5, 0), 0.0), "same time")
+	check(not m.add(0.9, Vector2(5, 0), 0.0), "older")
+	check(m.add(-50.0, Vector2(7, 0), 0.0), "a new match clock starts over")
+	check_eq(m.position_at(-50.0).x, 7.0, "path restarted")
+
+func test_keeps_one_second() -> void:
+	var m := NetMotion.new()
+	for i in range(300):
+		m.add(i * 0.01, Vector2(i, 0), 0.0)
+	check_eq(m.position_at(0.0).x, 199.0, "older than %.0f s is dropped" % NetMotion.KEEP)
+
+func test_a_wrong_guess_eases_out() -> void:
+	var m := NetMotion.new()
+	m.add(1.0, Vector2(0, 0), 0.0)
+	m.add(1.01, Vector2(2, 0), 0.0)
+	var t := 1.0
+	var dt := 1.0 / 144.0
+	var shown := Vector2.ZERO
+	while t < 1.04: # past the last update: guessing it keeps walking right
+		t += dt
+		shown = m.draw(t, dt)
+	# It had stopped at 1.01.
+	m.add(1.05, Vector2(2, 0), 0.0)
+	var jump := absf(m.draw(t + dt, dt).x - shown.x)
+	check(jump < 2.0, "no jump back when the truth arrives (moved %.1f px)" % jump)
+	for i in range(60):
+		t += dt
+		shown = m.draw(t, dt)
+	check(absf(shown.x - 2.0) < 0.1, "settles where it really is (%.2f)" % shown.x)
+
+## A player walking right, updates sent every `send` s and arriving `late(i)`
+## s after; drawn every `frame` s at `delay` behind. Returns frames that stood still.
+func _stalls(send: float, frame: float, delay: float, late: Callable) -> int:
+	var m := NetMotion.new()
+	var arrivals: Array = []
+	var i := 0
+	while i * send < 3.0:
+		arrivals.append([i * send + late.call(i), i * send])
+		i += 1
+	arrivals.sort_custom(func(a, b): return a[0] < b[0])
+	var next := 0
+	var last := m.draw(0.0, frame)
+	var still := 0
+	var t := 0.0
+	while t < 3.0:
+		t += frame
+		while next < arrivals.size() and arrivals[next][0] <= t:
+			m.add(arrivals[next][1], Vector2(arrivals[next][1] * SPEED, 0), 0.0)
+			next += 1
+		var shown := m.draw(t - delay, frame)
+		if t > 0.5 and shown.x - last.x < SPEED * frame * 0.25:
+			still += 1
+		last = shown
+	return still
+
+func test_late_updates_dont_stop_it() -> void:
+	# Every 20th update 30 ms late, the rest 5-15 ms: the old Glide stood still on these.
+	var late := func(i: int) -> float: return 0.03 if i % 20 == 0 else 0.005 + (i % 7) * 0.0015
+	var still := _stalls(1.0 / 60.0, 1.0 / 144.0, 0.035, late)
+	check(still == 0, "drawn 35 ms back it never stands still (%d frames)" % still)
+	still = _stalls(1.0 / 60.0, 1.0 / 144.0, 0.02, late)
+	check(still < 10, "a smaller delay guesses through the late ones (%d frames still)" % still)
+
+func test_clock_takes_the_quickest_ping() -> void:
+	var pings := [[0.050, 3.0], [0.012, 2.5], [0.030, 2.8]]
+	check_eq(NetClock.best_offset(pings), 2.5)
+
+func test_delay_covers_most_updates() -> void:
+	var needs: Array = []
+	for i in range(100):
+		needs.append(0.01 + i * 0.0001)
+	needs[50] = 0.2 # one very late update doesn't decide the delay
+	var delay := NetClock.quantile(needs, NetClock.COVER)
+	check(delay > 0.018 and delay < 0.021, "95%% of updates covered: %.4f" % delay)

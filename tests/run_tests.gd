@@ -32,6 +32,7 @@ const SUITES := [
 	"res://tests/test_movement_rules.gd",
 	"res://tests/test_music_rules.gd",
 	"res://tests/test_glide.gd",
+	"res://tests/test_net_motion.gd",
 	"res://tests/test_progression.gd",
 	"res://tests/test_settings.gd",
 	"res://tests/test_inspector_tidy.gd",

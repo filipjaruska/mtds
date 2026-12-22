@@ -2,10 +2,13 @@ extends Node
 class_name VisualSmoother
 ## Smooths the visuals of remote players and NPCs; the body and hitbox stay put.
 ## `turning`: a node with synced rotation (aim). Not for your own player.
+## With a NetMotion (players) it draws them along their stamped path at
+## NetClock.render_time(); otherwise it glides between updates as they come.
 
 var body: Node2D
 var visuals: Array[CanvasItem] = []
 var turning: Node2D
+var motion: NetMotion
 
 var _glide: Glide
 var _offset := Vector2.ZERO
@@ -13,7 +16,7 @@ var _turn: Glide
 var _turn_written := 0.0
 
 ## Adds a smoother to `body` for the drawn nodes `drawn` (CanvasItems).
-static func attach(target: Node2D, drawn: Array, turns: Node2D = null) -> VisualSmoother:
+static func attach(target: Node2D, drawn: Array, turns: Node2D = null, path: NetMotion = null) -> VisualSmoother:
 	var smoother := VisualSmoother.new()
 	smoother.name = "Smoother"
 	smoother.body = target
@@ -21,6 +24,7 @@ static func attach(target: Node2D, drawn: Array, turns: Node2D = null) -> Visual
 		if node is CanvasItem:
 			smoother.visuals.append(node)
 	smoother.turning = turns
+	smoother.motion = path
 	target.add_child(smoother)
 	return smoother
 
@@ -43,13 +47,17 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var at := body.global_position
-	var offset := body.global_transform.basis_xform_inv(_glide.step(at, delta) - at)
+	var time := NetClock.render_time()
+	var shown := _glide.step(at, delta) if motion == null or motion.is_empty() else motion.draw(time, delta)
+	var offset := body.global_transform.basis_xform_inv(shown - at)
 	if offset != _offset:
 		for node in visuals:
 			if is_instance_valid(node):
 				node.set("position", node.get("position") + offset - _offset)
 		_offset = offset
-	if turning:
+	if turning and motion and not motion.is_empty():
+		turning.rotation = motion.turn_at(time)
+	elif turning:
 		# A new aim arrived if the rotation isn't what we wrote last.
 		var aim := Vector2.from_angle(turning.rotation) if turning.rotation != _turn_written else _turn.target()
 		_turn_written = _turn.step(aim, delta).angle()

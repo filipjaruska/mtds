@@ -29,6 +29,7 @@ InputManager="*res://src/systems/input_system.gd"
 GameSettings="*res://src/systems/game_settings.gd"
 ChatManager="*res://src/systems/chat_system.gd"
 AudioManager="*res://src/systems/audio_system.gd"
+NetClock="*res://src/systems/net_clock.gd"
 
 [dev]
 

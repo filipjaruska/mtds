@@ -40,6 +40,9 @@ properties/2/replication_mode = 1
 properties/3/path = NodePath("Haze:strength")
 properties/3/spawn = true
 properties/3/replication_mode = 1
+properties/4/path = NodePath(".:net_stamp")
+properties/4/spawn = false
+properties/4/replication_mode = 1
 
 [sub_resource type="ShaderMaterial" id="haze_material"]
 shader = ExtResource("haze_shader")

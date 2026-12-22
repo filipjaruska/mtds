@@ -95,7 +95,7 @@ func _setup_multiplayer_authority():
 		# Smooth remote players.
 		VisualSmoother.attach(player_root, [sprite, self, player_root.get_node("ChatBubble"),
 			player_root.get_node("PlayerNameLabel"), player_root.get_node("PlayerHealthBar"),
-			player_root.get_node("Flame")], self)
+			player_root.get_node("Flame")], self, player_root.motion)
 
 ## Movement runs every frame (not physics) so it's smooth on any refresh rate.
 func _process(delta):
@@ -108,7 +108,9 @@ func _process(delta):
 		_update_walk_build_up()
 		_check_state_transitions()
 		_process_current_state(delta)
-	
+	if player_root.get_node("MultiplayerSynchronizer").get_multiplayer_authority() == multiplayer.get_unique_id():
+		player_root.stamp_motion()
+
 	_update_dash_cooldown_indicator()
 
 
