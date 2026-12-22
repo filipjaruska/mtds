@@ -104,3 +104,9 @@ func test_delay_covers_most_updates() -> void:
 	needs[50] = 0.2 # one very late update doesn't decide the delay
 	var delay := NetClock.quantile(needs, NetClock.COVER)
 	check(delay > 0.018 and delay < 0.021, "95%% of updates covered: %.4f" % delay)
+
+func test_shots_are_checked_at_most_a_quarter_second_back() -> void:
+	check_eq(Rewind.time_for(9.9, 10.0), 9.9, "where the shooter saw them")
+	check_eq(Rewind.time_for(5.0, 10.0), 10.0 - Rewind.MAX_BACK, "a very slow connection gets %.2f s" % Rewind.MAX_BACK)
+	check_eq(Rewind.time_for(10.5, 10.0), 10.0, "never ahead of now")
+	check_eq(Rewind.time_for(-1.0, 10.0), 10.0, "no time sent: now")

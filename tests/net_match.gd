@@ -67,6 +67,17 @@ func finish() -> void:
 func _map() -> Node:
 	return root.get_node_or_null(_map_name)
 
+## Host: moves `me` side to side across `shooter`'s line (up to 1500 px/s) until `done`.
+func _dodge(me: Node2D, shooter: Node2D, done: Callable) -> void:
+	var center := me.global_position
+	var side := (center - shooter.global_position).orthogonal().normalized()
+	var start := Time.get_ticks_msec()
+	while not done.call() and Time.get_ticks_msec() - start < 8000 and is_instance_valid(me):
+		me.global_position = center + side * 60.0 * sin(TAU * 4.0 * (Time.get_ticks_msec() - start) / 1000.0)
+		await process_frame
+	if is_instance_valid(me):
+		me.global_position = center
+
 func _player(id: int) -> Node:
 	var map := _map()
 	return map.get_node_or_null(str(id)) if map else null
@@ -105,14 +116,16 @@ func _run_host() -> void:
 	await seconds(0.5)
 	lobby._on_start_pressed()
 	check(await wait_until(func(): return _player(1) != null and _player(client_id) != null, 5.0), "players spawned")
+	var host_health = _player(1).get_health_component()
+	# Lag compensation: the host dodges side to side while the client shoots at where it sees it.
+	_dodge(_player(1), _player(client_id), func() -> bool: return host_health.current_health < 100.0)
 	await seconds(1.0)
 
 	var client_holder = _player(client_id).get_weapon_holder()
 	check(LoadoutRules.active(client_holder.loadout).get("def") == &"pistol", "host mirrors client loadout")
 
 	# The client shoots the host once (see _run_client).
-	var host_health = _player(1).get_health_component()
-	check(await wait_until(func(): return host_health.current_health < 100.0, 6.0), "client shot damaged host")
+	check(await wait_until(func(): return host_health.current_health < 100.0, 6.0), "client shot the dodging host where it saw it")
 	check(is_equal_approx(host_health.current_health, 90.0), "host took 10 damage, has %s" % host_health.current_health)
 	check(is_equal_approx(gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0), 10.0), "damage stat recorded for client")
 
@@ -297,8 +310,11 @@ func _run_client() -> void:
 	var host: Node2D = _player(1)
 	check(LoadoutRules.active(host.get_weapon_holder().loadout).get("def") == &"pistol", "client mirrors host loadout")
 
-	# Shoot straight at the host through the combat server.
-	var direction := (host.global_position - me.global_position).normalized()
+	# Shoot at the host where it's drawn: it is dodging fast (see _dodge), so
+	# only checking where the client saw it (lag compensation) hits.
+	var seen: Vector2 = host.motion.position_at(root.get_node("NetClock").render_time())
+	check(seen.distance_to(host.global_position) > 1.0, "the host is dodging when the client shoots")
+	var direction := (seen - me.global_position).normalized()
 	var origin := me.global_position + direction * 40.0
 	var combat = _map().get_node("Combat")
 	combat.fire(me, origin, PackedFloat32Array([direction.angle()]), &"pistol", 2000.0)

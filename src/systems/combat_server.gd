@@ -3,6 +3,7 @@ class_name CombatServer
 ## Host-authoritative shooting. Every map has one, named "Combat".
 ## The shooter draws its tracers right away and asks the host; the host checks
 ## the shot against its own copy of the shooter, raycasts and applies damage.
+## Lag compensation: the others are checked where the shooter saw them (Rewind).
 ## Raycasts run in _physics_process (physics space is only safe there).
 
 const RULES: GameRules = preload("res://src/game_rules.tres")
@@ -28,6 +29,8 @@ const REMOTE_DODGE_GRACE := 8.0
 const ONE_CUT_DAMAGE := 1000000.0
 
 var _pending: Array[Dictionary] = []
+## While a shot is checked: the others where its shooter saw them.
+var _rewind: Rewind
 var _recent_shots: Dictionary = {} # peer id -> Array of msec timestamps
 var _swings: Dictionary = {} # peer id -> [{t, dual}]
 var _rails: Dictionary = {} # peer id -> expires_at of the Railshot already fired
@@ -35,19 +38,21 @@ const RAIL_SCENE := preload("res://src/entities/weapons/fx/rail.tscn")
 
 ## Called on the shooting player's machine for every trigger pull.
 func fire(shooter: Node2D, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, max_range: float) -> void:
-	_pending.append({"kind": &"predict", "shooter": shooter, "origin": origin, "rotations": rotations, "range": max_range, "def": def_id})
+	var seen := NetClock.render_time()
+	_pending.append({"kind": &"predict", "shooter": shooter, "origin": origin, "rotations": rotations, "range": max_range, "def": def_id, "seen": seen})
 	if multiplayer.is_server():
-		_queue_resolve(multiplayer.get_unique_id(), origin, rotations, def_id)
+		_queue_resolve(multiplayer.get_unique_id(), origin, rotations, def_id, seen)
 	else:
-		request_fire.rpc_id(1, origin, rotations, def_id)
+		request_fire.rpc_id(1, origin, rotations, def_id, seen)
 
+## `seen`: the match time the shooter drew the others at (below zero: now).
 @rpc("any_peer", "reliable")
-func request_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName) -> void:
+func request_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float = -1.0) -> void:
 	if multiplayer.is_server():
-		_queue_resolve(multiplayer.get_remote_sender_id(), origin, rotations, def_id)
+		_queue_resolve(multiplayer.get_remote_sender_id(), origin, rotations, def_id, seen)
 
-func _queue_resolve(shooter_id: int, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName) -> void:
-	_pending.append({"kind": &"resolve", "shooter_id": shooter_id, "origin": origin, "rotations": rotations, "def": def_id})
+func _queue_resolve(shooter_id: int, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float) -> void:
+	_pending.append({"kind": &"resolve", "shooter_id": shooter_id, "origin": origin, "rotations": rotations, "def": def_id, "seen": seen})
 
 ## Shooter's machine. The card entry is read now because the spent card is
 ## gone from the active list before the next physics step.
@@ -55,23 +60,24 @@ func fire_rail(shooter: Node2D, origin: Vector2, rotation: float, def_id: String
 	var entry := _rail_entry(shooter)
 	if entry.is_empty():
 		return
-	_pending.append({"kind": &"rail_predict", "shooter": shooter, "origin": origin, "rotation": rotation, "entry": entry})
+	var seen := NetClock.render_time()
+	_pending.append({"kind": &"rail_predict", "shooter": shooter, "origin": origin, "rotation": rotation, "entry": entry, "seen": seen})
 	if multiplayer.is_server():
-		_queue_rail(multiplayer.get_unique_id(), origin, rotation, def_id, rounds)
+		_queue_rail(multiplayer.get_unique_id(), origin, rotation, def_id, rounds, seen)
 	else:
-		request_rail.rpc_id(1, origin, rotation, def_id, rounds)
+		request_rail.rpc_id(1, origin, rotation, def_id, rounds, seen)
 
 @rpc("any_peer", "reliable")
-func request_rail(origin: Vector2, rotation: float, def_id: StringName, rounds: int) -> void:
+func request_rail(origin: Vector2, rotation: float, def_id: StringName, rounds: int, seen: float = -1.0) -> void:
 	if multiplayer.is_server():
-		_queue_rail(multiplayer.get_remote_sender_id(), origin, rotation, def_id, rounds)
+		_queue_rail(multiplayer.get_remote_sender_id(), origin, rotation, def_id, rounds, seen)
 
-func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: StringName, rounds: int) -> void:
+func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: StringName, rounds: int, seen: float) -> void:
 	var shooter := _find_player(shooter_id)
 	var entry := _rail_entry(shooter) if shooter else {}
 	if entry.is_empty():
 		return # no Railshot active in the host's view
-	_pending.append({"kind": &"rail", "shooter_id": shooter_id, "origin": origin, "rotation": rotation, "def": def_id, "rounds": rounds, "entry": entry})
+	_pending.append({"kind": &"rail", "shooter_id": shooter_id, "origin": origin, "rotation": rotation, "def": def_id, "rounds": rounds, "entry": entry, "seen": seen})
 
 ## Host: shots in flight, slowed by hazes.
 ## {start, dir, speed, shooter, travelled, elapsed, events: [{reach, fire, due, track, at_due}]}
@@ -82,6 +88,11 @@ func _physics_process(delta: float) -> void:
 	var batch := _pending
 	_pending = []
 	for item in batch:
+		var shooter = item.shooter if item.has("shooter") else _find_player(item.shooter_id)
+		if not is_instance_valid(shooter):
+			continue
+		# Everyone else where this shooter saw them; predictions use this peer's own view.
+		_rewind = Rewind.to(get_tree(), Rewind.time_for(item.seen, NetClock.now()), shooter)
 		match item.kind:
 			&"predict":
 				_predict(item)
@@ -91,6 +102,8 @@ func _physics_process(delta: float) -> void:
 				_resolve_rail(item)
 			_:
 				_resolve(item)
+		_rewind.undo()
+		_rewind = null
 
 func _predict(item: Dictionary) -> void:
 	var shooter: Node2D = item.shooter
@@ -197,22 +210,30 @@ func _resolve_rail(item: Dictionary) -> void:
 	var damage := PowerupRules.rail_damage(card, entry.stacks, rounds, stats.damage, stats.pellets)
 	var hit := cast_rail(shooter.get_world_2d().direct_space_state, origin, item.rotation, a.beam_range,
 		_exclude_for(shooter), PowerupRules.rail_breaks_shields(card, entry.stacks))
+	# By id: anything hit may be freed before the beam gets there.
 	for victim in hit.healths:
-		_on_arrival(origin, victim.global_position, a.beam_speed, func() -> void:
-			if is_instance_valid(victim):
-				victim.apply_damage(damage, stats.armor_penetration, shooter_id))
+		var victim_id: int = victim.get_instance_id()
+		_on_arrival(origin, _seen_at(victim), a.beam_speed, func() -> void:
+			var struck := instance_from_id(victim_id) as HealthComponent
+			if struck:
+				struck.apply_damage(damage, stats.armor_penetration, shooter_id))
 	for target in hit.targets:
+		var target_id: int = target.get_instance_id()
 		_on_arrival(origin, target.global_position, a.beam_speed, func() -> void:
-			if is_instance_valid(target):
-				target.take_hit(damage, shooter_id))
+			var thing := instance_from_id(target_id)
+			if thing:
+				thing.take_hit(damage, shooter_id))
 	for shield in hit.shields:
+		var shield_id: int = shield.get_instance_id()
 		_on_arrival(origin, shield.global_position, a.beam_speed, func() -> void:
-			if is_instance_valid(shield):
-				shield.take_hit(shield.hp))
+			var broken := instance_from_id(shield_id) as RiotShield
+			if broken:
+				broken.take_hit(broken.hp))
 	if hit.stopped_by:
-		var stopper: RiotShield = hit.stopped_by
+		var stopper_id: int = hit.stopped_by.get_instance_id()
 		_on_arrival(origin, hit.end, a.beam_speed, func() -> void:
-			if is_instance_valid(stopper):
+			var stopper := instance_from_id(stopper_id) as RiotShield
+			if stopper:
 				stopper.take_hit(damage))
 	for peer in multiplayer.get_peers():
 		if peer != shooter_id:
@@ -281,27 +302,32 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 		var speed := maxf(def.bullet_speed, 1.0)
 		for victim in hit.healths:
 			# A haze-slowed shot rechecks the line on arrival, so they can dodge it.
-			var reach := maxf(start.distance_to(victim.global_position) - HITBOX_RADIUS, 0.0)
-			var fired_at: Vector2 = victim.global_position
+			# Where the shooter saw them; only moving after that counts as dodging.
+			var fired_at: Vector2 = _seen_at(victim)
+			var reach := maxf(start.distance_to(fired_at) - HITBOX_RADIUS, 0.0)
 			var line_reach := HITBOX_RADIUS - _remote_grace(victim)
+			var victim_id: int = victim.get_instance_id() # by id: it may be freed before the shot lands
 			events.append({"reach": reach, "due": reach / speed, "track": victim,
 				"fire": func(at_due: Vector2) -> void:
-					if not is_instance_valid(victim):
+					var health := instance_from_id(victim_id) as HealthComponent
+					if health == null:
 						return
-					var stood := MovementRules.dodge_point(fired_at, at_due, victim.global_position)
+					var stood := MovementRules.dodge_point(fired_at, at_due, health.global_position)
 					if MovementRules.stepped_off(fired_at, stood, start, dir, line_reach):
 						return # stepped off the line in time
-					victim.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
-					victim.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)})
+					health.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
+					health.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)})
 		if hit.shield:
-			var shield: RiotShield = hit.shield
+			var shield_id: int = hit.shield.get_instance_id()
 			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2) -> void:
-				if is_instance_valid(shield):
+				var shield := instance_from_id(shield_id) as RiotShield
+				if shield:
 					shield.take_hit(stats.damage)})
 		if hit.target:
-			var target: Node = hit.target
+			var target_id: int = hit.target.get_instance_id()
 			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2) -> void:
-				if is_instance_valid(target):
+				var target := instance_from_id(target_id)
+				if target:
 					target.take_hit(stats.damage, shooter_id)})
 		if not events.is_empty():
 			events.sort_custom(func(a, b): return a.reach < b.reach)
@@ -336,6 +362,13 @@ func _step_flights(delta: float) -> void:
 			event.fire.call(event.get("at_due", now))
 		if flight.events.is_empty():
 			_flights.erase(flight)
+
+## Where the shooter saw a hit player (its HealthComponent) during the shot being checked.
+func _seen_at(victim: Node2D) -> Vector2:
+	var player := victim.get_parent() as Node2D
+	if _rewind == null or player == null:
+		return victim.global_position
+	return victim.global_position + _rewind.position_of(player) - player.global_position
 
 func _remote_grace(victim: Node) -> float:
 	var sync := victim.get_parent().get_node_or_null("MultiplayerSynchronizer") if victim.get_parent() else null
@@ -410,7 +443,7 @@ func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: 
 		var health = player.get_node_or_null("HealthComponent")
 		if player == shooter or health == null or not health.in_play() or GameManager.are_teammates(shooter_id, id):
 			continue
-		candidates.append({"id": id, "position": player.global_position, "health": health})
+		candidates.append({"id": id, "position": _rewind.position_of(player) if _rewind else player.global_position, "health": health})
 	# Practice targets and NPCs can be cut too (ids below zero never clash with peers).
 	var targets := get_tree().get_nodes_in_group(SHOOTABLE)
 	for i in range(targets.size()):
