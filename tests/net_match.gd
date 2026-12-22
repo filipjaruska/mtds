@@ -373,8 +373,13 @@ func _client_cards(me: Node2D, host: Node2D) -> void:
 ## until its new match takes me in (see _run_host).
 func _client_results() -> void:
 	var lobby = current_scene
+	var gm = root.get_node("GameManager")
+	var audio = root.get_node("AudioManager")
 	var my_id := root.multiplayer.get_unique_id()
 	check(await wait_until(func(): return is_instance_valid(lobby._match_results_overlay), 15.0), "client sees the results")
+	check(gm.is_state(gm.GameState.GAME_OVER), "client entered GAME_OVER state")
+	var match_over_stream = audio._playable(audio.BANK.match_over)
+	check(audio._flat.any(func(v): return v.stream == match_over_stream), "client played match_over sound")
 	var old_map_id := _map().get_instance_id() if _map() else 0
 	await seconds(3.0) # the host has pressed Continue by now
 	check(is_instance_valid(lobby._match_results_overlay), "the host's Continue left the client's results alone")

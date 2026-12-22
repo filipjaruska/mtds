@@ -424,6 +424,7 @@ func show_match_results(results: Array) -> void:
 	if GameManager.dedicated_server or not is_instance_valid(_active_map):
 		leave_results() # late joiner
 		return
+	GameManager.end_game()
 	var earned := PlayerProgress.finish_match(results, multiplayer.get_unique_id(), GameManager.is_team_mode())
 	_match_results_overlay = MATCH_RESULTS_SCENE.instantiate()
 	get_tree().root.add_child(_match_results_overlay)
