@@ -28,3 +28,9 @@ func test_tailscale_addresses() -> void:
 	check(DedicatedServer.is_tailscale("100.64.0.1"))
 	check(not DedicatedServer.is_tailscale("100.128.0.1"), "outside 100.64.0.0/10")
 	check(not DedicatedServer.is_tailscale("192.168.1.10"))
+
+func test_a_match_ends_when_its_last_player_leaves() -> void:
+	var in_match: Array[int] = [5, 9]
+	check(DedicatedServer.anyone_still_playing(in_match, PackedInt32Array([9, 12]), 5), "one left, one still playing")
+	check(not DedicatedServer.anyone_still_playing(in_match, PackedInt32Array([12]), 9), "the last one left (12 waits in the lobby)")
+	check(not DedicatedServer.anyone_still_playing(in_match, PackedInt32Array([5, 12]), 5), "the one leaving doesn't count, even if still listed")

@@ -4,6 +4,7 @@ class_name DedicatedServer
 ##   godot --headless --path . -- --server --port=8080 --map=catacombs --mode=teams
 ## Options: --port=N, --map=NAME, --mode=deathmatch|teams, --min-players=N, --no-autostart
 ## With autostart, a match starts once enough players are in and all are ready.
+## A match ends when the last player in it leaves.
 ## Type "help" in the console for the commands.
 
 const LOBBY_SCENE := "res://src/ui/menus/lobby.tscn"
@@ -73,12 +74,32 @@ func _ready() -> void:
 	GameManager.set_map(first_map)
 	_set_mode(options.mode)
 	multiplayer.peer_connected.connect(func(id: int) -> void: _log("player %d connected" % id))
-	multiplayer.peer_disconnected.connect(func(id: int) -> void: _log("player %d left" % id))
+	multiplayer.peer_disconnected.connect(_on_peer_left)
 	get_tree().change_scene_to_file(LOBBY_SCENE)
 	_log("listening on port %d, map %s, %s; type help for commands" % [port, GameManager.get_map().get_file().get_basename(), GameManager.get_game_type()])
 	_log("players join at: " + ", ".join(addresses()))
 	_input_thread = Thread.new()
 	_input_thread.start(_read_console)
+
+func _on_peer_left(id: int) -> void:
+	_log("player %d left" % id)
+	var lobby := _lobby()
+	if not _in_match() or lobby == null or not is_instance_valid(lobby._active_map):
+		return
+	var in_match: Array[int] = []
+	for child in lobby._active_map.get_children():
+		if child.is_in_group("Player"):
+			in_match.append(str(child.name).to_int())
+	if not anyone_still_playing(in_match, multiplayer.get_peers(), id):
+		_log("everyone left the match: ending it")
+		GameManager.finish_match_now()
+
+## `in_match`: ids with a player in the match; `left`: who just disconnected.
+static func anyone_still_playing(in_match: Array[int], connected: PackedInt32Array, left: int) -> bool:
+	for id in in_match:
+		if id != left and connected.has(id):
+			return true
+	return false
 
 ## Addresses players can join at (IPv4, Tailscale marked).
 static func addresses() -> PackedStringArray:
