@@ -123,12 +123,9 @@ func _wanted_mood() -> StringName:
 	var seconds_left := GameManager.get_match_time_remaining() if GameManager.match_end_time_msec > 0 else -1.0
 	var in_play_for := (Time.get_ticks_msec() - _spawned_msec) / 1000.0 if _alive else -1.0
 	var since_combat := (Time.get_ticks_msec() - _combat_msec) / 1000.0 if _combat_msec >= 0 else INF
-	return MusicRules.mood_for(_results_showing(), seconds_left, in_play_for, since_combat,
+	var results_showing := GameManager.is_state(GameManager.GameState.GAME_OVER)
+	return MusicRules.mood_for(results_showing, seconds_left, in_play_for, since_combat,
 		int(_last_kills - _kills_at_death), _music)
-
-func _results_showing() -> bool:
-	return GameManager.is_state(GameManager.GameState.GAME_OVER) \
-		or get_tree().get_first_node_in_group(&"MatchResults") != null
 
 # hits we deal only show up in the match stats
 func _watch_stats() -> void:

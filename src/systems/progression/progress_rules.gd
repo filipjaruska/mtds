@@ -73,7 +73,7 @@ static func add_match(totals: Dictionary, entry: Dictionary) -> Dictionary:
 	var out := totals.duplicate()
 	var kills := int(entry.get("kills", 0))
 	out.matches = int(out.get("matches", 0)) + 1
-	out.wins = int(out.get("wins", 0)) + (1 if entry.get("outcome", "") == "win" or entry.get("result", "") == "Victory" else 0)
+	out.wins = int(out.get("wins", 0)) + (1 if entry.get("outcome", "") == "win" else 0)
 	out.kills = int(out.get("kills", 0)) + kills
 	out.deaths = int(out.get("deaths", 0)) + int(entry.get("deaths", 0))
 	out.damage = int(out.get("damage", 0)) + int(entry.get("damage", 0))

@@ -30,7 +30,6 @@ var _time_remaining: float = AUTO_CONTINUE_SECONDS
 var _continued: bool = false
 
 func _ready() -> void:
-	add_to_group(&"MatchResults") # music listens for this
 	continue_button.pressed.connect(_on_continue_pressed)
 
 ## `earned` from PlayerProgress.finish_match; empty = nothing to show.

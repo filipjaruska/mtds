@@ -39,14 +39,8 @@ static func load_progress() -> void:
 	xp = maxi(int(config.get_value(SECTION, "xp", 0)), 0)
 	var saved: Variant = config.get_value(SECTION, "history", [])
 	history = saved if saved is Array else []
-	var counted: Variant = config.get_value(SECTION, "totals", null)
-	if counted is Dictionary:
-		totals = counted
-	else: # older saves have no totals yet
-		totals = {}
-		for entry in history:
-			if entry is Dictionary:
-				totals = ProgressRules.add_match(totals, entry)
+	var counted: Variant = config.get_value(SECTION, "totals", {})
+	totals = counted if counted is Dictionary else {}
 
 static func save() -> void:
 	var file := _file()

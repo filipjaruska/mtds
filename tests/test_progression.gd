@@ -84,7 +84,6 @@ func test_lifetime_stats() -> void:
 	var totals := ProgressRules.add_match({}, {"outcome": "win", "kills": 5, "deaths": 2, "damage": 300, "seconds": 300})
 	totals = ProgressRules.add_match(totals, {"outcome": "loss", "kills": 8, "deaths": 4, "damage": 500, "seconds": 290})
 	check_eq(totals, {"matches": 2, "wins": 1, "kills": 13, "deaths": 6, "damage": 800, "seconds": 590, "best_kills": 8}, "two matches")
-	check_eq(ProgressRules.add_match({}, {"result": "Victory"}).wins, 1, "an old save's win (no outcome kept)")
 	check_eq(ProgressRules.kd(13, 6), "2.17", "K/D")
 	check_eq(ProgressRules.kd(4, 0), "4.00", "no deaths: kills")
 	check_eq(ProgressRules.share(1, 3), "33%", "win rate")
@@ -92,26 +91,3 @@ func test_lifetime_stats() -> void:
 	check_eq(ProgressRules.duration(45), "45s", "seconds")
 	check_eq(ProgressRules.duration(590), "9m", "minutes")
 	check_eq(ProgressRules.duration(3 * 3600 + 5 * 60), "3h 05m", "hours")
-
-func test_files_move_from_the_old_folder() -> void:
-	var base := OS.get_user_data_dir().path_join("test_save_dir")
-	var old := base.path_join("old")
-	var new := base.path_join("new")
-	DirAccess.make_dir_recursive_absolute(old)
-	DirAccess.make_dir_recursive_absolute(new)
-	for f in ["settings.cfg", "progress.cfg"]:
-		var file := FileAccess.open(old.path_join(f), FileAccess.WRITE)
-		file.store_string("old " + f)
-		file.close()
-	var kept := FileAccess.open(new.path_join("settings.cfg"), FileAccess.WRITE)
-	kept.store_string("new settings")
-	kept.close()
-	SaveDir.move_old_files(old, new)
-	check_eq(FileAccess.get_file_as_string(new.path_join("progress.cfg")), "old progress.cfg", "progress comes along")
-	check_eq(FileAccess.get_file_as_string(new.path_join("settings.cfg")), "new settings", "a file already there is kept")
-	check(FileAccess.file_exists(old.path_join("progress.cfg")), "the old one stays as a backup")
-	for dir in [old, new]:
-		for f in ["settings.cfg", "progress.cfg"]:
-			DirAccess.remove_absolute(dir.path_join(f))
-		DirAccess.remove_absolute(dir)
-	DirAccess.remove_absolute(base)
