@@ -12,6 +12,9 @@ const WEAPON_PICKUP_SCENE := preload("res://src/entities/weapons/weapon_pickup.t
 const MAX_DROP_DISTANCE := 200.0
 ## Respawn away from enemies: best of this many random spawn points.
 const RESPAWN_PICKS := 3
+## The empty sync that keeps a node's RPCs to the match (see _scope_rpcs).
+const RPC_SCOPE := "RpcScope"
+static var _no_properties := SceneReplicationConfig.new()
 
 @export var playerScene: PackedScene
 ## Spawn points this map must have. 0 = the max players in game_rules.tres.
@@ -51,10 +54,11 @@ func _ready():
 		get_tree().node_removed.connect(_on_editor_tree_changed)
 		get_tree().node_renamed.connect(_on_editor_tree_changed)
 		return
-	# Every sync in the map, now and later, sends only to _receives_updates.
+	# Every sync and RPC in the map, now and later, sends only to _receives_updates.
 	get_tree().node_added.connect(_on_node_added_in_match)
-	for sync in find_children("*", "MultiplayerSynchronizer", true, false):
-		_on_node_added_in_match(sync)
+	_scope_rpcs(self)
+	for node in find_children("*", "", true, false):
+		_on_node_added_in_match(node)
 	var combat := CombatServer.new()
 	combat.name = "Combat"
 	add_child(combat)
@@ -102,8 +106,26 @@ func _exit_tree() -> void:
 		get_tree().node_added.disconnect(_on_node_added_in_match)
 
 func _on_node_added_in_match(node: Node) -> void:
-	if node is MultiplayerSynchronizer and is_ancestor_of(node):
+	if not is_ancestor_of(node):
+		return
+	if node is MultiplayerSynchronizer:
 		node.add_visibility_filter(_receives_updates)
+		# It was made visible to everyone on entering the tree: undo that before it sends.
+		node.update_visibility()
+	else:
+		_scope_rpcs(node)
+
+## Godot sends a node's RPCs only to peers one of its syncs is visible to, so a
+## node with RPCs gets an empty sync that follows _receives_updates.
+func _scope_rpcs(node: Node) -> void:
+	var script := node.get_script() as Script
+	if script == null or script.get_rpc_config().is_empty() or node.has_node(RPC_SCOPE):
+		return
+	var scope := MultiplayerSynchronizer.new()
+	scope.name = RPC_SCOPE # the same path on every peer
+	scope.replication_config = _no_properties
+	scope.add_visibility_filter(_receives_updates)
+	node.add_child(scope, false, Node.INTERNAL_MODE_BACK)
 
 ## The host and players in this match. Not late joiners (they have no map yet).
 func _receives_updates(peer: int) -> bool:

@@ -150,10 +150,20 @@ func _end(event_name: String) -> void:
 	EventManager.game_event_ended.emit(event)
 	event.queue_free()
 
+## Host: starts the next event now (F9, the server's "event" command).
+## Returns its name, or "" when none can start.
+func start_next() -> String:
+	if not multiplayer.is_server() or specs.is_empty():
+		return ""
+	var index := next_index if next_index >= 0 else 0
+	if not _can_run(index):
+		return ""
+	var spec := _spec_for(index, _use_alt[index])
+	start_now(index, _use_alt[index])
+	_use_alt[index] = EventSchedule.pick_alternative(specs[index], _rng)
+	return spec.display_name
+
 func _unhandled_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and multiplayer.is_server() and event is InputEventKey \
 			and event.pressed and not event.echo and event.keycode == KEY_F9:
-		var index := next_index if next_index >= 0 else 0
-		if _can_run(index):
-			start_now(index, _use_alt[index])
-			_use_alt[index] = EventSchedule.pick_alternative(specs[index], _rng)
+		start_next()

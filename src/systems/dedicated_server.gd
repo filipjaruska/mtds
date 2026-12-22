@@ -204,6 +204,17 @@ func end_match() -> void:
 	_log("ending the match")
 	GameManager.finish_match_now()
 
+func start_event() -> void:
+	var director: EventDirector = null
+	for node in get_tree().root.get_children():
+		if node is GameMap and _in_match():
+			director = node.get_node_or_null("Events") as EventDirector
+	if director == null:
+		_log("no match is running")
+		return
+	var started := director.start_next()
+	_log("event: %s" % started if started != "" else "no event can start now")
+
 ## Returns false for unknown commands.
 func run_command(line: String) -> bool:
 	var parts := line.strip_edges().split(" ", false, 1)
@@ -213,7 +224,7 @@ func run_command(line: String) -> bool:
 	var arg := parts[1].strip_edges() if parts.size() > 1 else ""
 	match command:
 		"help":
-			_log("commands: status, players, map NAME, mode deathmatch|teams, port N, start, end, kick ID, autostart on|off, minplayers N, quit")
+			_log("commands: status, players, map NAME, mode deathmatch|teams, port N, start, end, event, kick ID, autostart on|off, minplayers N, quit")
 			_log("maps: " + ", ".join(_maps().map(func(p): return p.get_file().get_basename())))
 		"status":
 			_log("port %d, %s, map %s, mode %s, %d player(s), autostart %s (min %d)" % [port,
@@ -267,6 +278,8 @@ func run_command(line: String) -> bool:
 			start_match()
 		"end":
 			end_match()
+		"event":
+			start_event()
 		"kick":
 			if not arg.is_valid_int() or not GameManager.players.has(arg.to_int()):
 				_log("usage: kick ID (see players)")

@@ -119,7 +119,8 @@ run_net() {
 # its console, and a client that joins and follows the match (tests/dedicated_client.gd).
 run_server() {
 	port=18765
-	{ sleep 20; echo end; sleep 18; echo status; echo players; echo quit; } | \
+	# "event" fires while the late player waits in the lobby (they must not get its traffic).
+	{ sleep 19; echo event; sleep 3; echo end; sleep 16; echo status; echo players; echo quit; } | \
 		limit 75 "$GODOT_BIN" --headless --path . -- --server --port=$port \
 		--map=res://tests/maps/test_arena.tscn --min-players=1 >"$LOG_DIR/server.log" 2>&1 &
 	server_pid=$!
@@ -134,6 +135,7 @@ run_server() {
 	wait "$server_pid" || server_exit=$?
 	if [ "$client_exit" -eq 0 ] && [ "$server_exit" -eq 0 ] && [ "$late_exit" -eq 0 ] \
 			&& grep -q "shutting down" "$LOG_DIR/server.log" \
+			&& grep -q "\[server\] event: " "$LOG_DIR/server.log" \
 			&& ! grep -q "SCRIPT ERROR" "$LOG_DIR/server.log" "$LOG_DIR/server-client.log" "$LOG_DIR/server-late.log"; then
 		echo "  ok    server"
 		return 0

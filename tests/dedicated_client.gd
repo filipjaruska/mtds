@@ -10,6 +10,27 @@ var _port := 18760
 var _address := "127.0.0.1"
 ## --late: join while the match is running (and wait for the next one).
 var _late := false
+var _errors := ErrorLog.new()
+
+## Collects engine errors, to catch the match's network traffic reaching
+## a late joiner who has no map ("Node not found").
+class ErrorLog extends Logger:
+	var _lock := Mutex.new()
+	var _missing: Array[String] = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		var text := rationale if rationale != "" else code
+		if text.contains("Node not found"):
+			_lock.lock()
+			_missing.append(text)
+			_lock.unlock()
+
+	func missing_nodes() -> Array[String]:
+		_lock.lock()
+		var out := _missing.duplicate()
+		_lock.unlock()
+		return out
 
 func _process(_delta: float) -> bool:
 	if not _started:
@@ -21,6 +42,7 @@ func _process(_delta: float) -> bool:
 				_address = arg.trim_prefix("--address=")
 			elif arg == "--late":
 				_late = true
+		OS.add_logger(_errors)
 		_run()
 	return false
 
@@ -90,7 +112,11 @@ func _run_late(gm) -> void:
 	check(lobby != null and await wait_until(func(): return lobby._running_label.visible and lobby._running_label.text.contains("in progress"), 5.0),
 		"late: told a match is in progress: %s" % (lobby._running_label.text if lobby else ""))
 	check(root.get_node_or_null("TestArena") == null, "late: not dropped into the running match")
+	# Meanwhile the server's console starts an event in the match.
 	check(await wait_until(func(): return not lobby._running_label.visible, 40.0), "late: the line goes when everyone is back in the lobby")
+	var missing := _errors.missing_nodes()
+	check(missing.is_empty(), "late: none of the match's traffic reached me (%d 'Node not found', first: %s)"
+		% [missing.size(), missing[0] if not missing.is_empty() else "-"])
 	check(await wait_until(func(): return current_scene != null and current_scene.scene_file_path.ends_with("main.tscn"), 30.0), "late: the server quit: back to the main menu")
 	_finish()
 
