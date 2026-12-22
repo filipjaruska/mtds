@@ -51,6 +51,10 @@ func _ready():
 		get_tree().node_removed.connect(_on_editor_tree_changed)
 		get_tree().node_renamed.connect(_on_editor_tree_changed)
 		return
+	# Every sync in the map, now and later, sends only to _receives_updates.
+	get_tree().node_added.connect(_on_node_added_in_match)
+	for sync in find_children("*", "MultiplayerSynchronizer", true, false):
+		_on_node_added_in_match(sync)
 	var combat := CombatServer.new()
 	combat.name = "Combat"
 	add_child(combat)
@@ -92,6 +96,18 @@ func get_soundtrack() -> Soundtrack:
 				_soundtrack = node.soundtrack()
 				break
 	return _soundtrack
+
+func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_on_node_added_in_match):
+		get_tree().node_added.disconnect(_on_node_added_in_match)
+
+func _on_node_added_in_match(node: Node) -> void:
+	if node is MultiplayerSynchronizer and is_ancestor_of(node):
+		node.add_visibility_filter(_receives_updates)
+
+## The host and players in this match. Not late joiners (they have no map yet).
+func _receives_updates(peer: int) -> bool:
+	return peer == 1 or has_node(str(peer))
 
 func _on_peer_disconnected(id: int) -> void:
 	var player_node := get_node_or_null(str(id))

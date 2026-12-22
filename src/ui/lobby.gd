@@ -20,6 +20,8 @@ const MAIN_MENU_SCENE := "res://src/ui/menus/main.tscn"
 const GAME_BROWSER_SCENE := "res://src/ui/menus/game_browser.tscn"
 ## Confirm window for the host's Close lobby.
 const CLOSE_CONFIRM_SECONDS := 3.0
+## Lets the last match updates arrive before the map is freed.
+const SERVER_MAP_LINGER := 1.5
 const DEBUG_MAP := "res://src/scenes/debug.tscn"
 ## [value, label, tooltip]
 const GAME_TYPES := [
@@ -333,9 +335,8 @@ func _check_ready_state() -> void:
 	else:
 		start_button.disabled = ready_count < 1
 
-## Shows another menu tab on top of the lobby (or, from the Esc menu, on top of
-## the match). The lobby node stays alive and keeps handling RPCs; it is only
-## hidden. The tab sits on its own CanvasLayer so a match camera can't move it.
+## The lobby stays alive underneath to handle RPCs. Own CanvasLayer so the
+## match camera can't move it.
 func open_menu_overlay(scene_path: String) -> Node:
 	close_menu_overlay()
 	var layer := CanvasLayer.new()
@@ -413,8 +414,15 @@ func show_match_results(results: Array) -> void:
 	_halt_map_replication(_active_map)
 	# Unready everyone now so early returners can ready up.
 	_reset_lobby_for_new_match()
+	if GameManager.dedicated_server and is_instance_valid(_active_map):
+		# Keep the map a moment so the last updates still find it.
+		var map := _active_map
+		get_tree().create_timer(SERVER_MAP_LINGER, true, false, true).timeout.connect(func() -> void:
+			if _active_map == map:
+				leave_results())
+		return
 	if GameManager.dedicated_server or not is_instance_valid(_active_map):
-		leave_results() # a server has no screen; a late joiner didn't play
+		leave_results() # late joiner
 		return
 	var earned := PlayerProgress.finish_match(results, multiplayer.get_unique_id(), GameManager.is_team_mode())
 	_match_results_overlay = MATCH_RESULTS_SCENE.instantiate()
