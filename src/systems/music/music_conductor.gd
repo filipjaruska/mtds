@@ -9,17 +9,12 @@ const SILENT_DB := -80.0
 var forced_mood: StringName = &""
 
 var _music: Soundtrack
-var _stream: AudioStreamSynchronized
+var _mixer: StemMixer
 var _player: AudioStreamPlayer
 var _fade: Tween
-var _names: Array[StringName] = []
-var _loop_seconds := 0.0
-var _loops := 0
-var _last_position := 0.0
 var _mood: StringName = &""
 var _pending: StringName = &""
 var _pending_at := 0.0
-var _ramps := {}
 # local player state, in msec
 var _spawned_msec := 0
 var _alive := true
@@ -50,18 +45,6 @@ func play(music: Soundtrack, fade: float) -> void:
 		hold(false, fade)
 		return
 	_music = music
-	_names.clear()
-	_stream = AudioStreamSynchronized.new()
-	_stream.stream_count = music.stems.size()
-	var i := 0
-	for stem: StringName in music.stems:
-		_names.append(stem)
-		_stream.set_sync_stream(i, music.stems[stem])
-		i += 1
-	var first: AudioStream = music.stems.values()[0] if not music.stems.is_empty() else null
-	_loop_seconds = first.get_length() if first else 0.0
-	_loops = 0
-	_last_position = 0.0
 	_spawned_msec = Time.get_ticks_msec()
 	_alive = true
 	_combat_msec = -1
@@ -70,13 +53,8 @@ func play(music: Soundtrack, fade: float) -> void:
 	_last_dealt = _my_stat("damage_dealt")
 	_mood = _wanted_mood()
 	_pending = &""
-	_ramps.clear()
-	var mood := music.mood(_mood)
-	for stem in _names:
-		var volume: float = mood.stems.get(stem, 0.0) if mood else 0.0
-		_ramps[stem] = {"from": volume, "to": volume, "start": 0.0, "end": 0.0}
-	_apply_volumes(0.0)
-	_player.stream = _stream
+	_mixer = StemMixer.new(music, _mood)
+	_player.stream = _mixer.stream
 	_player.volume_db = SILENT_DB
 	_player.play()
 	_fade_to(_full(), fade)
@@ -97,7 +75,7 @@ func mood() -> StringName:
 	return _mood
 
 func music_time() -> float:
-	return _loops * _loop_seconds + _last_position
+	return _mixer.time() if _mixer else 0.0
 
 func is_playing() -> bool:
 	return _player.playing
@@ -107,7 +85,7 @@ func _process(_delta: float) -> void:
 	if not _player.playing or _music == null:
 		return
 	_watch_stats()
-	var now := _clock()
+	var now := _mixer.clock(_player)
 	var want := forced_mood if forced_mood != &"" else _wanted_mood()
 	if want == _mood:
 		_pending = &""
@@ -115,31 +93,10 @@ func _process(_delta: float) -> void:
 		_pending = want
 		_pending_at = MusicRules.next_bar(now, _music.bar_seconds())
 	if _pending != &"" and now >= _pending_at:
-		_change_to(_pending, _pending_at)
-	_apply_volumes(now)
-
-## Seconds of music played, read from the player so it stays on beat.
-func _clock() -> float:
-	var position := _player.get_playback_position() + AudioServer.get_time_since_last_mix()
-	if _loop_seconds > 0.0 and position < _last_position - _loop_seconds * 0.5:
-		_loops += 1
-	_last_position = position
-	return music_time()
-
-func _change_to(mood_name: StringName, at: float) -> void:
-	var now := {}
-	for stem in _names:
-		now[stem] = MusicRules.volume_at(_ramps[stem], at)
-	var changes := MusicRules.ramps(_music.mood(mood_name), now, at, _music.beat_seconds(), _music.bar_seconds())
-	for stem in _names:
-		_ramps[stem] = changes.get(stem, {"from": now[stem], "to": now[stem], "start": at, "end": at})
-	_mood = mood_name
-	_pending = &""
-
-func _apply_volumes(time: float) -> void:
-	for i in range(_names.size()):
-		var volume := MusicRules.volume_at(_ramps[_names[i]], time)
-		_stream.set_sync_stream_volume(i, maxf(linear_to_db(volume), SILENT_DB) if volume > 0.0 else SILENT_DB)
+		_mixer.change_to(_music, _pending, _pending_at)
+		_mood = _pending
+		_pending = &""
+	_mixer.apply(now)
 
 func _fade_to(linear: float, seconds: float) -> void:
 	if _fade:

@@ -174,20 +174,15 @@ func _stop_match(broadcast_stats: bool) -> void:
 func reset_match_stats() -> void:
 	match_stats.clear()
 	for player_id in players:
-		match_stats[player_id] = {
-			"kills": 0,
-			"deaths": 0,
-			"damage_dealt": 0.0,
-		}
+		match_stats[player_id] = _empty_stats()
 	_broadcast_match_stats()
+
+func _empty_stats() -> Dictionary:
+	return {"kills": 0, "deaths": 0, "damage_dealt": 0.0}
 
 func _ensure_player_stats(player_id: int) -> void:
 	if not match_stats.has(player_id):
-		match_stats[player_id] = {
-			"kills": 0,
-			"deaths": 0,
-			"damage_dealt": 0.0,
-		}
+		match_stats[player_id] = _empty_stats()
 
 ## Host only.
 func record_damage(attacker_id: int, amount: float) -> void:
@@ -214,11 +209,7 @@ func get_sorted_match_results() -> Array:
 	for player_id in players:
 		if not match_stats.has(player_id):
 			continue # joined mid-match
-		var stats: Dictionary = match_stats.get(player_id, {
-			"kills": 0,
-			"deaths": 0,
-			"damage_dealt": 0.0,
-		})
+		var stats: Dictionary = match_stats.get(player_id, _empty_stats())
 		results.append({
 			"id": player_id,
 			"name": players[player_id].get("name", "Player %d" % player_id),

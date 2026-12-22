@@ -10,18 +10,8 @@ static func pick_alternative(spec: EventSpec, rng: RandomNumberGenerator) -> boo
 
 ## Start times for `count` big events. One that gets no slot gets INF and is skipped.
 static func big_starts(count: int, marks: Array, duration: float, jitter: float, rng: RandomNumberGenerator) -> Array[float]:
-	var order: Array = range(marks.size())
-	for i in range(order.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var tmp = order[i]
-		order[i] = order[j]
-		order[j] = tmp
-	var picked: Array = range(count)
-	for i in range(picked.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var tmp = picked[i]
-		picked[i] = picked[j]
-		picked[j] = tmp
+	var order := _shuffled(range(marks.size()), rng)
+	var picked := _shuffled(range(count), rng)
 	var out: Array[float] = []
 	out.resize(count)
 	out.fill(INF)
@@ -29,3 +19,12 @@ static func big_starts(count: int, marks: Array, duration: float, jitter: float,
 		var at := float(marks[order[k]]) * duration + rng.randf_range(-jitter, jitter)
 		out[picked[k]] = clampf(at, 0.0, duration)
 	return out
+
+## Fisher-Yates with `rng`, so every peer gets the same order from the same seed.
+static func _shuffled(items: Array, rng: RandomNumberGenerator) -> Array:
+	for i in range(items.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = items[i]
+		items[i] = items[j]
+		items[j] = tmp
+	return items

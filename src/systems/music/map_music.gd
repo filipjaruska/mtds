@@ -7,7 +7,6 @@ class_name MapMusic
 
 const MOODS: Array[StringName] = [MusicRules.SPAWN, MusicRules.NORMAL, MusicRules.FIGHT,
 	MusicRules.STREAK, MusicRules.FINAL_MINUTE, MusicRules.RESULTS]
-const SILENT_DB := -80.0
 
 @export_group("Preview (editor)")
 @export_enum("spawn", "normal", "fight", "streak", "final_minute", "results") var preview_mood: String = "normal":
@@ -15,7 +14,7 @@ const SILENT_DB := -80.0
 		preview_mood = value
 		if _player and _player.playing:
 			_pending = StringName(value)
-			_pending_at = MusicRules.next_bar(_clock(), _music.bar_seconds())
+			_pending_at = MusicRules.next_bar(_mixer.clock(_player), _music.bar_seconds())
 @export_tool_button("Play preview", "Play") var play_preview := start_preview
 @export_tool_button("Stop preview", "Stop") var stop_preview_button := stop_preview
 @export_group("")
@@ -76,16 +75,11 @@ const SILENT_DB := -80.0
 
 # editor preview
 var _player: AudioStreamPlayer
-var _stream: AudioStreamSynchronized
+var _mixer: StemMixer
 var _music: Soundtrack
-var _names: Array[StringName] = []
-var _ramps := {}
 var _mood: StringName = &""
 var _pending: StringName = &""
 var _pending_at := 0.0
-var _loop_seconds := 0.0
-var _loops := 0
-var _last_position := 0.0
 
 func stems() -> Array[MusicStem]:
 	var out: Array[MusicStem] = []
@@ -139,27 +133,11 @@ func start_preview() -> void:
 	if AudioServer.get_bus_index(&"Music") >= 0:
 		_player.bus = &"Music"
 	add_child(_player) # no owner, so it isn't saved
-	_stream = AudioStreamSynchronized.new()
-	_stream.stream_count = _music.stems.size()
-	_names.clear()
-	var i := 0
-	for stem: StringName in _music.stems:
-		_names.append(stem)
-		_stream.set_sync_stream(i, _music.stems[stem])
-		i += 1
-	_loop_seconds = _music.stems.values()[0].get_length()
-	_loops = 0
-	_last_position = 0.0
 	_mood = StringName(preview_mood)
 	_pending = &""
-	_ramps.clear()
-	var mood := _music.mood(_mood)
-	for stem in _names:
-		var volume: float = mood.stems.get(stem, 0.0)
-		_ramps[stem] = {"from": volume, "to": volume, "start": 0.0, "end": 0.0}
-	_player.stream = _stream
+	_mixer = StemMixer.new(_music, _mood)
+	_player.stream = _mixer.stream
 	_player.volume_db = volume_db
-	_apply(0.0)
 	_player.play()
 	set_process(true)
 
@@ -170,21 +148,17 @@ func stop_preview() -> void:
 		remove_child(_player)
 		_player.queue_free()
 	_player = null
-	_stream = null
+	_mixer = null
 
 ## Updates the preview after a stem changes.
 func stem_changed(new_recording: bool = false) -> void:
 	if _player == null or not _player.playing:
 		return
-	if new_recording or stems().filter(func(s): return s.stream != null).size() != _names.size():
+	if new_recording or stems().filter(func(s): return s.stream != null).size() != _mixer.names.size():
 		start_preview()
 		return
 	_music = soundtrack()
-	var now := _clock()
-	var mood := _music.mood(_mood)
-	for stem in _names:
-		var volume: float = mood.stems.get(stem, 0.0)
-		_ramps[stem] = {"from": volume, "to": volume, "start": now, "end": now}
+	_mixer.hold_mood(_music, _mood, _mixer.clock(_player))
 
 func _changed() -> void:
 	if _player and _player.playing:
@@ -204,30 +178,13 @@ func _exit_tree() -> void:
 func _process(_delta: float) -> void:
 	if _player == null or not _player.playing:
 		return
-	var now := _clock()
+	var now := _mixer.clock(_player)
 	if _pending != &"" and now >= _pending_at:
 		_music = soundtrack()
-		var volumes := {}
-		for stem in _names:
-			volumes[stem] = MusicRules.volume_at(_ramps[stem], _pending_at)
-		var changes := MusicRules.ramps(_music.mood(_pending), volumes, _pending_at, _music.beat_seconds(), _music.bar_seconds())
-		for stem in _names:
-			_ramps[stem] = changes.get(stem, {"from": volumes[stem], "to": volumes[stem], "start": _pending_at, "end": _pending_at})
+		_mixer.change_to(_music, _pending, _pending_at)
 		_mood = _pending
 		_pending = &""
-	_apply(now)
-
-func _clock() -> float:
-	var position := _player.get_playback_position() + AudioServer.get_time_since_last_mix()
-	if _loop_seconds > 0.0 and position < _last_position - _loop_seconds * 0.5:
-		_loops += 1
-	_last_position = position
-	return _loops * _loop_seconds + _last_position
-
-func _apply(time: float) -> void:
-	for i in range(_names.size()):
-		var volume := MusicRules.volume_at(_ramps[_names[i]], time)
-		_stream.set_sync_stream_volume(i, maxf(linear_to_db(volume), SILENT_DB) if volume > 0.0 else SILENT_DB)
+	_mixer.apply(now)
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
