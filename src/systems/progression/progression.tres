@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="ProgressionSpec" format=3]
+[gd_resource type="Resource" script_class="ProgressionSpec" format=3 uid="uid://qvd8yts6xoye"]
 
-[ext_resource type="Script" path="res://src/systems/progression/color_unlock.gd" id="1_6n1x4"]
-[ext_resource type="Script" path="res://src/systems/progression/progression_spec.gd" id="2_4hmaq"]
+[ext_resource type="Script" uid="uid://c1rt8hirp7t26" path="res://src/systems/progression/color_unlock.gd" id="1_6n1x4"]
+[ext_resource type="Script" uid="uid://fbyat2tl4ge1" path="res://src/systems/progression/progression_spec.gd" id="2_4hmaq"]
 
 [sub_resource type="Resource" id="Resource_4xskm"]
 script = ExtResource("1_6n1x4")

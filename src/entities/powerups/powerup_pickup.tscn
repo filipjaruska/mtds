@@ -1,27 +1,27 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bn48000fdcexf"]
 
-[ext_resource type="Script" path="res://src/entities/powerups/powerup_pickup.gd" id="1_pickup"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Script" uid="uid://p21t4rowfnl5" path="res://src/entities/powerups/powerup_pickup.gd" id="1_pickup"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
 radius = 30.0
 
-[node name="PowerupPickup" type="Node2D"]
+[node name="PowerupPickup" type="Node2D" unique_id=1682196964]
 z_as_relative = false
 script = ExtResource("1_pickup")
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." unique_id=836250310]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1256996259]
 shape = SubResource("CircleShape2D_pickup")
 debug_color = Color(1, 0, 0, 0.3)
 
-[node name="GlowEffect" type="Sprite2D" parent="."]
+[node name="GlowEffect" type="Sprite2D" parent="." unique_id=1791394228]
 z_index = -1
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=71619357]
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1938790705]
 visible = false
 offset_left = -75.0
 offset_top = -82.0

@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b1thhd084h5qw"]
 
-[node name="TradeSlot" type="VBoxContainer"]
+[node name="TradeSlot" type="VBoxContainer" unique_id=175630696]
 theme_override_constants/separation = 4
 
-[node name="CardBox" type="Control" parent="."]
+[node name="CardBox" type="Control" parent="." unique_id=884703506]
 custom_minimum_size = Vector2(88, 123)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 
-[node name="About" type="Label" parent="."]
+[node name="About" type="Label" parent="." unique_id=2051467061]
 custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8156863, 0.83137256, 0.85882354, 1)

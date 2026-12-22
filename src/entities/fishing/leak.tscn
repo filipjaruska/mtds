@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dfmmjat3kaofw"]
 
-[ext_resource type="Script" path="res://src/entities/fishing/leak.gd" id="1_leak"]
-[ext_resource type="Texture2D" path="res://src/assets/fishing/drip (tmp).svg" id="2_drip"]
-[ext_resource type="Texture2D" path="res://src/assets/fishing/ripple (tmp).svg" id="3_ripple"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/drip.tres" id="snd_1"]
+[ext_resource type="Script" uid="uid://ci2ipjph1we0t" path="res://src/entities/fishing/leak.gd" id="1_leak"]
+[ext_resource type="Texture2D" uid="uid://bibs5toicn613" path="res://src/assets/fishing/drip (tmp).svg" id="2_drip"]
+[ext_resource type="Texture2D" uid="uid://cg41hv7m7lie3" path="res://src/assets/fishing/ripple (tmp).svg" id="3_ripple"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/drip.tres" id="snd_1"]
 
-[node name="Leak" type="Node2D"]
+[node name="Leak" type="Node2D" unique_id=35018564]
 z_index = 1
 script = ExtResource("1_leak")
 drop_sound = ExtResource("snd_1")
 
-[node name="Drop" type="Sprite2D" parent="."]
+[node name="Drop" type="Sprite2D" parent="." unique_id=1654163249]
 texture = ExtResource("2_drip")
 
-[node name="Ripple" type="Sprite2D" parent="."]
+[node name="Ripple" type="Sprite2D" parent="." unique_id=2146104325]
 texture = ExtResource("3_ripple")

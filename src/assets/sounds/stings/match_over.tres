@@ -1,12 +1,11 @@
-[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3]
+[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3 uid="uid://0x0kwm2my7ic"]
 
-[ext_resource type="Script" path="res://src/systems/sound_effect.gd" id="1_fx"]
-[ext_resource type="AudioStream" path="res://src/assets/sounds/stings/vibraphone_level_complete.wav" id="2_take"]
+[ext_resource type="Script" uid="uid://y5f4pqu14jm5" path="res://src/systems/sound_effect.gd" id="1_fx"]
+[ext_resource type="AudioStream" uid="uid://bsw1jp7uc0hmg" path="res://src/assets/sounds/stings/vibraphone_level_complete.wav" id="2_take"]
 
 [resource]
-script = ExtResource("1_fx")
-volume_db = -3.0
 playback_mode = 1
-random_pitch = 1.0
 streams_count = 1
 stream_0/stream = ExtResource("2_take")
+script = ExtResource("1_fx")
+volume_db = -3.0

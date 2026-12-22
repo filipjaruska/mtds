@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dj5dq4ntk1sto"]
 
-[ext_resource type="Script" path="res://src/scenes/layout/room_gate.gd" id="1_gate"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/gate (tmp).svg" id="2_look"]
+[ext_resource type="Script" uid="uid://2vmjvw03f36p" path="res://src/scenes/layout/room_gate.gd" id="1_gate"]
+[ext_resource type="Texture2D" uid="uid://bxm2ja8t77yjp" path="res://src/assets/maps/gate (tmp).svg" id="2_look"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
 size = Vector2(64, 64)
@@ -9,16 +9,16 @@ size = Vector2(64, 64)
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_gate"]
 polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
-[node name="RoomGate" type="StaticBody2D"]
+[node name="RoomGate" type="StaticBody2D" unique_id=1520521059]
 collision_mask = 0
 script = ExtResource("1_gate")
 
-[node name="Shape" type="CollisionShape2D" parent="."]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1770035883]
 shape = SubResource("RectangleShape2D_gate")
 
-[node name="Occluder" type="LightOccluder2D" parent="."]
+[node name="Occluder" type="LightOccluder2D" parent="." unique_id=1491649211]
 occluder = SubResource("OccluderPolygon2D_gate")
 
-[node name="Look" type="Sprite2D" parent="."]
+[node name="Look" type="Sprite2D" parent="." unique_id=851848530]
 light_mask = 2
 texture = ExtResource("2_look")

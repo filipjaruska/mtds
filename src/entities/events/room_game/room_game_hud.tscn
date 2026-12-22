@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cd8pb5yf3ovtg"]
 
-[node name="RoomGameHud" type="CanvasLayer"]
+[node name="RoomGameHud" type="CanvasLayer" unique_id=1695516207]
 layer = 40
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=264908009]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -12,11 +12,11 @@ offset_bottom = 120.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Column" type="VBoxContainer" parent="Panel"]
+[node name="Column" type="VBoxContainer" parent="Panel" unique_id=1440860518]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="Panel/Column"]
+[node name="Title" type="Label" parent="Panel/Column" unique_id=181916876]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
 theme_override_font_sizes/font_size = 16
@@ -24,6 +24,6 @@ text = "Blackjack"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Line" type="Label" parent="Panel/Column"]
+[node name="Line" type="Label" parent="Panel/Column" unique_id=1978219511]
 layout_mode = 2
 horizontal_alignment = 1

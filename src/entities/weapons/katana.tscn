@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://b36auegmlpgxp"]
 
 [ext_resource type="Script" uid="uid://mdurqy28abs5" path="res://src/entities/weapons/weapon_view.gd" id="1_5i0fo"]
 [ext_resource type="Texture2D" uid="uid://s1fy3mwmr6ua" path="res://src/assets/weapons/katana/Katana.base (tmp).png" id="3_k83dr"]
@@ -41,19 +41,17 @@ _data = {
 &"Shooting": SubResource("Animation_tor5g")
 }
 
-[node name="Katana" type="Node2D" node_paths=PackedStringArray("sprite", "animation_player")]
+[node name="Katana" type="Node2D" unique_id=1200034023 node_paths=PackedStringArray("sprite", "animation_player")]
 script = ExtResource("1_5i0fo")
+sprite = NodePath("Sprite2D")
+animation_player = NodePath("AnimationPlayer")
 shooting_animation = ""
 swing_degrees = 100.0
 slash_radius = 72.0
-idle_animation = "Idle"
 casing_size = Vector2(0, 0)
-casing_color = Color(0.85, 0.66, 0.25, 1)
 casing_port = Vector2(28.8, 0)
-sprite = NodePath("Sprite2D")
-animation_player = NodePath("AnimationPlayer")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2033153351]
 texture_filter = 1
 position = Vector2(37.3, 0)
 scale = Vector2(0.85, 0.85)
@@ -61,9 +59,7 @@ texture = ExtResource("3_k83dr")
 hframes = 18
 frame = 15
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_vod60")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1058794577]
+libraries/ = SubResource("AnimationLibrary_vod60")
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

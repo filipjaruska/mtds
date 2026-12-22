@@ -1,29 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://mrtrqe0yb721"]
 
-[ext_resource type="Script" path="res://src/entities/events/maid/maid_event.gd" id="1_event"]
-[ext_resource type="Script" path="res://src/entities/events/npc_body.gd" id="2_body"]
-[ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/npcs/maid/maid_headpiece (tmp).svg" id="4_headpiece"]
-[ext_resource type="Texture2D" path="res://src/assets/npcs/maid/portal (tmp).svg" id="5_portal"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/maid_appear.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/maid_leave.tres" id="snd_2"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/maid_portal.tres" id="snd_3"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/maid_click.tres" id="snd_4"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/maid_win.tres" id="snd_5"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/maid_lose.tres" id="snd_6"]
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 22.0
+[ext_resource type="Script" uid="uid://bgpg3admk0wx3" path="res://src/entities/events/maid/maid_event.gd" id="1_event"]
+[ext_resource type="Script" uid="uid://6sriw8h43y73" path="res://src/entities/events/npc_body.gd" id="2_body"]
+[ext_resource type="Texture2D" uid="uid://drgp18whtsyeg" path="res://src/assets/icon.svg" id="3_icon"]
+[ext_resource type="Texture2D" uid="uid://dn3stmjw2yban" path="res://src/assets/npcs/maid/maid_headpiece (tmp).svg" id="4_headpiece"]
+[ext_resource type="Texture2D" uid="uid://b1ix1dmp851uy" path="res://src/assets/npcs/maid/portal (tmp).svg" id="5_portal"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/maid_appear.tres" id="snd_1"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/maid_leave.tres" id="snd_2"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/maid_portal.tres" id="snd_3"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/maid_click.tres" id="snd_4"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/maid_win.tres" id="snd_5"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/maid_lose.tres" id="snd_6"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_portal"]
 radius = 36.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 22.0
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_maid"]
 properties/0/path = NodePath("Body:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
-[node name="PortalNpc" type="Node2D"]
+[node name="PortalNpc" type="Node2D" unique_id=93678501]
 editor_description = "A portal NPC (like the maid): circles a portal; step in for a clicking fight (win cards, or lose them all), shoot her and she leaves.
 1. Duplicate this scene into its own folder under src/entities/events/.
 2. On this root: name, numbers, fight tuning, lines, sounds.
@@ -38,23 +38,22 @@ click_sound = ExtResource("snd_4")
 win_sound = ExtResource("snd_5")
 lose_sound = ExtResource("snd_6")
 
-[node name="Portal" type="Node2D" parent="."]
+[node name="Portal" type="Node2D" parent="." unique_id=2086325249]
 z_index = -1
 
-[node name="Look" type="Sprite2D" parent="Portal"]
+[node name="Look" type="Sprite2D" parent="Portal" unique_id=1710678039]
 modulate = Color(1.4, 0.45, 1.2, 0.85)
 scale = Vector2(0.62, 0.62)
 texture = ExtResource("5_portal")
 
-[node name="Area" type="Area2D" parent="Portal"]
+[node name="Area" type="Area2D" parent="Portal" unique_id=254926964]
 collision_layer = 0
-collision_mask = 1
 monitorable = false
 
-[node name="Shape" type="CollisionShape2D" parent="Portal/Area"]
+[node name="Shape" type="CollisionShape2D" parent="Portal/Area" unique_id=1482587138]
 shape = SubResource("CircleShape2D_portal")
 
-[node name="Hint" type="Label" parent="Portal"]
+[node name="Hint" type="Label" parent="Portal" unique_id=1460673682]
 offset_left = -100.0
 offset_top = 44.0
 offset_right = 100.0
@@ -64,32 +63,32 @@ theme_override_colors/font_color = Color(1, 0.62, 0.86, 1)
 text = "Step in?"
 horizontal_alignment = 1
 
-[node name="Body" type="CharacterBody2D" parent="."]
+[node name="Body" type="CharacterBody2D" parent="." unique_id=1717610284]
 collision_layer = 16
 collision_mask = 36
 script = ExtResource("2_body")
 
-[node name="Shape" type="CollisionShape2D" parent="Body"]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1060922295]
 shape = SubResource("CircleShape2D_body")
 
-[node name="Look" type="Node2D" parent="Body"]
+[node name="Look" type="Node2D" parent="Body" unique_id=117269575]
 
-[node name="Dress" type="Sprite2D" parent="Body/Look"]
+[node name="Dress" type="Sprite2D" parent="Body/Look" unique_id=1229805358]
 modulate = Color(0.14, 0.14, 0.2, 1)
 scale = Vector2(0.42, 0.42)
 texture = ExtResource("3_icon")
 
-[node name="Apron" type="Sprite2D" parent="Body/Look"]
+[node name="Apron" type="Sprite2D" parent="Body/Look" unique_id=986545995]
 modulate = Color(2.6, 2.6, 2.6, 1)
 rotation = 0.785398
 scale = Vector2(0.24, 0.24)
 texture = ExtResource("3_icon")
 
-[node name="Headpiece" type="Sprite2D" parent="Body/Look"]
+[node name="Headpiece" type="Sprite2D" parent="Body/Look" unique_id=1510893204]
 position = Vector2(0, -20)
 texture = ExtResource("4_headpiece")
 
-[node name="Name" type="Label" parent="Body"]
+[node name="Name" type="Label" parent="Body" unique_id=1572612620]
 offset_left = -90.0
 offset_top = 26.0
 offset_right = 90.0
@@ -99,5 +98,5 @@ theme_override_colors/font_color = Color(0.8156863, 0.83137256, 0.85882354, 1)
 text = "Portal NPC"
 horizontal_alignment = 1
 
-[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+[node name="Sync" type="MultiplayerSynchronizer" parent="." unique_id=407037038]
 replication_config = SubResource("SceneReplicationConfig_maid")

@@ -1,29 +1,21 @@
-[gd_resource type="Resource" script_class="PowerupDef" format=3]
+[gd_resource type="Resource" script_class="PowerupDef" format=3 uid="uid://wld0nry4njsf"]
 
-[ext_resource type="Script" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
+[ext_resource type="Script" uid="uid://8pfmt6luk2o4" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
 [ext_resource type="Texture2D" uid="uid://b0o2aacwgf5xs" path="res://src/assets/cards/burst (tmp).png" id="2_card"]
-[ext_resource type="Script" path="res://src/entities/powerups/abilities/burst_ability.gd" id="4_ability"]
+[ext_resource type="Script" uid="uid://b77vybjxdnj0h" path="res://src/entities/powerups/abilities/burst_ability.gd" id="4_ability"]
 
 [sub_resource type="Resource" id="Resource_ability"]
 script = ExtResource("4_ability")
-spread_degrees = 12.0
-spread_multiplier = 4.0
-shots_per_second = 18.0
-spread_reduction_per_stack = 0.2
-min_spread_degrees = 8.0
 
 [resource]
 script = ExtResource("1_def")
 id = &"burst"
 display_name = "Burst Fire"
-card_texture = ExtResource("2_card")
 description = "Empty your magazine in one burst."
+card_texture = ExtResource("2_card")
 rarity_color = Color(1, 0.64705884, 0, 1)
 duration = 10.0
 max_uses = 1
-uses_per_stack = 0
-consume_use_on_fire = false
-max_stack_count = 4
 stack_multiplier = 1.0
 stack_bonus_per_card = 0.0
 ability = SubResource("Resource_ability")

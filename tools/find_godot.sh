@@ -7,7 +7,7 @@
 # the Desktop, Downloads and Program Files folders (prefers the _console.exe,
 # which prints to the terminal).
 
-GODOT_VERSION="4.7.2"
+GODOT_VERSION="4.8"
 
 _godot_candidates() {
 	for name in godot godot4 Godot; do

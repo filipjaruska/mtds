@@ -1,14 +1,11 @@
 [gd_scene format=3 uid="uid://cj7khgmp38rev"]
 
 [ext_resource type="Script" uid="uid://p8j8a1molwus" path="res://src/ui/menu_main.gd" id="1_l7fxj"]
-[ext_resource type="PackedScene" uid="uid://e7nav2bar9lib" path="res://src/ui/library/menu_nav_bar.tscn" id="2_navbar"]
+[ext_resource type="PackedScene" uid="uid://bc8fb0d072pqj" path="res://src/ui/library/menu_nav_bar.tscn" id="2_navbar"]
 [ext_resource type="Texture2D" uid="uid://drgp18whtsyeg" path="res://src/assets/icon.svg" id="3_icon"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-
-
-[node name="MainMenu" type="Control"]
-theme = ExtResource("main_theme")
+[node name="MainMenu" type="Control" unique_id=802562624]
 clip_contents = true
 layout_mode = 3
 anchors_preset = 15
@@ -16,23 +13,23 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("main_theme")
 script = ExtResource("1_l7fxj")
 
-[node name="Background" type="Panel" parent="."]
-theme_type_variation = &"ScreenBackground"
+[node name="Background" type="Panel" parent="." unique_id=1660103777]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ScreenBackground"
 
-[node name="MenuNavBar" parent="." instance=ExtResource("2_navbar")]
+[node name="MenuNavBar" parent="." unique_id=881922383 instance=ExtResource("2_navbar")]
 z_index = 10
 layout_mode = 1
-active_item = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=82950812]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,55 +42,55 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="ContentPanel" type="PanelContainer" parent="MarginContainer"]
+[node name="ContentPanel" type="PanelContainer" parent="MarginContainer" unique_id=1149756273]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_type_variation = &"ScreenPanel"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/ContentPanel"]
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/ContentPanel" unique_id=2012101485]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/ScrollContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/ScrollContainer" unique_id=450890877]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="PreviewPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer"]
+[node name="PreviewPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer" unique_id=173606137]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel"]
+[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel" unique_id=1538981256]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding"]
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding" unique_id=997570632]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Title" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
+[node name="Title" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox" unique_id=482594166]
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 text = "Customize"
 horizontal_alignment = 1
-theme_type_variation = &"TitleLabel"
 uppercase = true
 
-[node name="Subtitle" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
+[node name="Subtitle" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox" unique_id=955624540]
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Pick a color for your Godot guy"
 horizontal_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="Preview" type="TextureRect" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
+[node name="Preview" type="TextureRect" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox" unique_id=1775472859]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
@@ -102,55 +99,15 @@ texture = ExtResource("3_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PickerPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer"]
-custom_minimum_size = Vector2(280, 0)
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
-
-[node name="VBox" type="VBoxContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="NameLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
-layout_mode = 2
-text = "Name"
-theme_type_variation = &"MutedLabel"
-
-[node name="NameEdit" type="LineEdit" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 38)
-layout_mode = 2
-placeholder_text = "Enter your name"
-max_length = 20
-
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
-layout_mode = 2
-text = "Player Color"
-theme_type_variation = &"MutedLabel"
-
-[node name="Swatches" type="GridContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox"]
+[node name="LevelLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox" unique_id=65820538]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-columns = 4
-
-[node name="LevelLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
+theme_type_variation = &"EyebrowLabel"
 text = "Level 1"
 horizontal_alignment = 1
-theme_type_variation = &"EyebrowLabel"
 uppercase = true
 
-[node name="XpBar" type="ProgressBar" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
+[node name="XpBar" type="ProgressBar" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox" unique_id=1351178695]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 8)
 layout_mode = 2
@@ -159,10 +116,50 @@ theme_type_variation = &"DashBar"
 max_value = 1.0
 show_percentage = false
 
-[node name="XpLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox"]
+[node name="XpLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PreviewPanel/Padding/VBox" unique_id=119839376]
 unique_name_in_owner = true
 layout_mode = 2
-text = "0 / 150 XP"
-horizontal_alignment = 1
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 13
+text = "0 / 150 XP"
+horizontal_alignment = 1
+
+[node name="PickerPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer" unique_id=1587224611]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel" unique_id=686363145]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding" unique_id=210071095]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox" unique_id=1971953440]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Name"
+
+[node name="NameEdit" type="LineEdit" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox" unique_id=887420633]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+placeholder_text = "Enter your name"
+max_length = 20
+
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox" unique_id=897351039]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Player Color"
+
+[node name="Swatches" type="GridContainer" parent="MarginContainer/ContentPanel/ScrollContainer/HBoxContainer/PickerPanel/Padding/VBox" unique_id=1117831592]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4

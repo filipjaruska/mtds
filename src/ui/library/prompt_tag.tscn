@@ -1,11 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ecntfk6xu7h5"]
 
-[node name="Prompt" type="Label"]
+[node name="Prompt" type="Label" unique_id=1471863984]
 visible = false
 z_index = 6
 offset_left = -70.0
 offset_right = 70.0
 offset_bottom = 24.0
-mouse_filter = 2
 theme_type_variation = &"PromptTag"
 horizontal_alignment = 1

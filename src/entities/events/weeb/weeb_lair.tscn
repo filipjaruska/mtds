@@ -1,24 +1,24 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dbifxhltn0ebm"]
 
-[ext_resource type="Script" path="res://src/entities/events/boss/boss_lair.gd" id="1_lair"]
-[ext_resource type="Texture2D" path="res://src/assets/npcs/weeb/altar (tmp).svg" id="2_altar"]
+[ext_resource type="Script" uid="uid://bfv8hsxgbvng4" path="res://src/entities/events/boss/boss_lair.gd" id="1_lair"]
+[ext_resource type="Texture2D" uid="uid://c0vo2jpv4m7vk" path="res://src/assets/npcs/weeb/altar (tmp).svg" id="2_altar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_altar"]
 size = Vector2(92, 40)
 
-[node name="WeebLair" type="Node2D"]
+[node name="WeebLair" type="Node2D" unique_id=1238727174]
 script = ExtResource("1_lair")
 boss = &"weeb"
 wake_offset = Vector2(0, 80)
 
-[node name="Altar" type="Sprite2D" parent="."]
+[node name="Altar" type="Sprite2D" parent="." unique_id=45229281]
 z_index = -4
 texture = ExtResource("2_altar")
 
-[node name="Body" type="StaticBody2D" parent="."]
+[node name="Body" type="StaticBody2D" parent="." unique_id=689774264]
 collision_layer = 4
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body"]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=634135581]
 position = Vector2(0, 4)
 shape = SubResource("RectangleShape2D_altar")

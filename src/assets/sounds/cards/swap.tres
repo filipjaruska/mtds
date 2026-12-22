@@ -1,12 +1,12 @@
-[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3]
+[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3 uid="uid://bm6ixgl31u4j1"]
 
-[ext_resource type="Script" path="res://src/systems/sound_effect.gd" id="1_fx"]
-[ext_resource type="AudioStream" path="res://src/assets/sounds/world/whoosh_2.wav" id="2_take"]
+[ext_resource type="Script" uid="uid://y5f4pqu14jm5" path="res://src/systems/sound_effect.gd" id="1_fx"]
+[ext_resource type="AudioStream" uid="uid://b4lsgdybg4r0e" path="res://src/assets/sounds/world/whoosh_2.wav" id="2_take"]
 
 [resource]
-script = ExtResource("1_fx")
-volume_db = -3.0
 playback_mode = 1
 random_pitch = 1.1
 streams_count = 1
 stream_0/stream = ExtResource("2_take")
+script = ExtResource("1_fx")
+volume_db = -3.0

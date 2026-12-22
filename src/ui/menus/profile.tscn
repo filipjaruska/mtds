@@ -1,35 +1,33 @@
 [gd_scene format=3 uid="uid://cl344e3jw3a3y"]
 
-[ext_resource type="Script" uid="uid://cprofilemenu01a" path="res://src/ui/menu_profile.gd" id="1_profile"]
+[ext_resource type="Script" uid="uid://csyplxxh4glsy" path="res://src/ui/menu_profile.gd" id="1_profile"]
 [ext_resource type="PackedScene" uid="uid://bc8fb0d072pqj" path="res://src/ui/library/menu_nav_bar.tscn" id="2_navbar"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-
-
-[node name="ProfileMenu" type="Control"]
-theme = ExtResource("main_theme")
+[node name="ProfileMenu" type="Control" unique_id=1255067271]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("main_theme")
 script = ExtResource("1_profile")
 
-[node name="Background" type="Panel" parent="."]
-theme_type_variation = &"ScreenBackground"
+[node name="Background" type="Panel" parent="." unique_id=1561435036]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ScreenBackground"
 
-[node name="MenuNavBar" parent="." instance=ExtResource("2_navbar")]
+[node name="MenuNavBar" parent="." unique_id=1097399492 instance=ExtResource("2_navbar")]
 layout_mode = 1
 active_item = 3
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=100349424]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,46 +40,46 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="ContentPanel" type="PanelContainer" parent="MarginContainer"]
+[node name="ContentPanel" type="PanelContainer" parent="MarginContainer" unique_id=589734491]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_type_variation = &"ScreenPanel"
 
-[node name="Halves" type="HBoxContainer" parent="MarginContainer/ContentPanel"]
+[node name="Halves" type="HBoxContainer" parent="MarginContainer/ContentPanel" unique_id=2120981627]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Stats" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves"]
+[node name="Stats" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves" unique_id=1421199766]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats"]
+[node name="Title" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats" unique_id=1800278232]
 layout_mode = 2
-text = "Profile"
 theme_type_variation = &"TitleLabel"
+text = "Profile"
 uppercase = true
 
-[node name="PlayerName" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats"]
+[node name="PlayerName" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats" unique_id=1761283744]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Player"
 theme_type_variation = &"HeaderLabel"
+text = "Player"
 
-[node name="Level" type="HBoxContainer" parent="MarginContainer/ContentPanel/Halves/Stats"]
+[node name="Level" type="HBoxContainer" parent="MarginContainer/ContentPanel/Halves/Stats" unique_id=1018723049]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LevelLabel" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats/Level"]
+[node name="LevelLabel" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats/Level" unique_id=456167048]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Level 1"
 theme_type_variation = &"EyebrowLabel"
+text = "Level 1"
 vertical_alignment = 1
 uppercase = true
 
-[node name="XpBar" type="ProgressBar" parent="MarginContainer/ContentPanel/Halves/Stats/Level"]
+[node name="XpBar" type="ProgressBar" parent="MarginContainer/ContentPanel/Halves/Stats/Level" unique_id=2363771]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
@@ -91,37 +89,37 @@ theme_type_variation = &"DashBar"
 max_value = 1.0
 show_percentage = false
 
-[node name="XpLabel" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats/Level"]
+[node name="XpLabel" type="Label" parent="MarginContainer/ContentPanel/Halves/Stats/Level" unique_id=1816617568]
 unique_name_in_owner = true
 layout_mode = 2
-text = "0 / 150 XP"
 theme_type_variation = &"MutedLabel"
+text = "0 / 150 XP"
 vertical_alignment = 1
 
-[node name="Tiles" type="GridContainer" parent="MarginContainer/ContentPanel/Halves/Stats"]
+[node name="Tiles" type="GridContainer" parent="MarginContainer/ContentPanel/Halves/Stats" unique_id=1991476905]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 3
 
-[node name="History" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves"]
+[node name="History" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves" unique_id=178122533]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Caption" type="Label" parent="MarginContainer/ContentPanel/Halves/History"]
+[node name="Caption" type="Label" parent="MarginContainer/ContentPanel/Halves/History" unique_id=603201220]
 layout_mode = 2
-text = "Recent matches"
 theme_type_variation = &"TitleLabel"
+text = "Recent matches"
 uppercase = true
 
-[node name="Scroll" type="ScrollContainer" parent="MarginContainer/ContentPanel/Halves/History"]
+[node name="Scroll" type="ScrollContainer" parent="MarginContainer/ContentPanel/Halves/History" unique_id=466171177]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Rows" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves/History/Scroll"]
+[node name="Rows" type="VBoxContainer" parent="MarginContainer/ContentPanel/Halves/History/Scroll" unique_id=289711493]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

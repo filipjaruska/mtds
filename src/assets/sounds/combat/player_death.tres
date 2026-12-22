@@ -1,14 +1,13 @@
-[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3]
+[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3 uid="uid://wc2btg3uw5go"]
 
-[ext_resource type="Script" path="res://src/systems/sound_effect.gd" id="1_fx"]
-[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/crunch_splat.wav" id="2_take"]
-[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/crunch_splat_2.wav" id="3_take"]
+[ext_resource type="Script" uid="uid://y5f4pqu14jm5" path="res://src/systems/sound_effect.gd" id="1_fx"]
+[ext_resource type="AudioStream" uid="uid://d01j48lvv3avk" path="res://src/assets/sounds/combat/crunch_splat.wav" id="2_take"]
+[ext_resource type="AudioStream" uid="uid://b08id0a2yasys" path="res://src/assets/sounds/combat/crunch_splat_2.wav" id="3_take"]
 
 [resource]
-script = ExtResource("1_fx")
-volume_db = -7.0
-playback_mode = 0
 random_pitch = 1.05
 streams_count = 2
 stream_0/stream = ExtResource("2_take")
 stream_1/stream = ExtResource("3_take")
+script = ExtResource("1_fx")
+volume_db = -7.0

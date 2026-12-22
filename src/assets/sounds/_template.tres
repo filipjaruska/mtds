@@ -1,9 +1,13 @@
-[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3]
+[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3 uid="uid://jy82im7r3hqn"]
 
-[ext_resource type="Script" path="res://src/systems/sound_effect.gd" id="1_fx"]
-[ext_resource type="AudioStream" path="res://src/assets/sounds/ui/pop_2.wav" id="2_take"]
+[ext_resource type="Script" uid="uid://y5f4pqu14jm5" path="res://src/systems/sound_effect.gd" id="1_fx"]
+[ext_resource type="AudioStream" uid="uid://da7o1uk286o3p" path="res://src/assets/sounds/ui/pop_2.wav" id="2_take"]
 
 [resource]
+playback_mode = 1
+random_pitch = 1.05
+streams_count = 1
+stream_0/stream = ExtResource("2_take")
 script = ExtResource("1_fx")
 template_notes = "A new sound:
 1. Put the recording(s) in a folder here: short effects as .wav, music as .ogg (tick Loop in the Import dock).
@@ -13,7 +17,3 @@ template_notes = "A new sound:
 5. Use it: a slot in src/sounds.tres, a weapon's Sounds, or Sounds on an event's root node.
 6. Clear these notes."
 volume_db = -8.0
-playback_mode = 1
-random_pitch = 1.05
-streams_count = 1
-stream_0/stream = ExtResource("2_take")

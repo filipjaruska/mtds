@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EventSpec" format=3]
+[gd_resource type="Resource" script_class="EventSpec" format=3 uid="uid://bgigoq3e5nhrg"]
 
-[ext_resource type="Script" path="res://src/systems/events/event_spec.gd" id="1_spec"]
-[ext_resource type="PackedScene" path="res://src/entities/events/shady_fella/shady_fella.tscn" id="2_scene"]
-[ext_resource type="Resource" path="res://src/entities/events/maid/maid_spec.tres" id="3_maid"]
+[ext_resource type="Script" uid="uid://u6sxspcqbyvk" path="res://src/systems/events/event_spec.gd" id="1_spec"]
+[ext_resource type="PackedScene" uid="uid://defg8ul470s0q" path="res://src/entities/events/shady_fella/shady_fella.tscn" id="2_scene"]
+[ext_resource type="Resource" uid="uid://0guu24yat6er" path="res://src/entities/events/maid/maid_spec.tres" id="3_maid"]
 
 [resource]
 script = ExtResource("1_spec")
@@ -10,8 +10,5 @@ scene = ExtResource("2_scene")
 display_name = "Shady Fella"
 first_after_min = 45.0
 first_after_max = 90.0
-every_min = 120.0
-every_max = 180.0
 alternative = ExtResource("3_maid")
-alternative_chance = 0.5
 lasts_seconds = 90.0

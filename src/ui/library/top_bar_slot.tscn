@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dfuj5h0iptxl"]
 
-[ext_resource type="Script" path="res://src/ui/library/top_bar_slot.gd" id="1_slot"]
+[ext_resource type="Script" uid="uid://cc8rx8bq1p57y" path="res://src/ui/library/top_bar_slot.gd" id="1_slot"]
 [ext_resource type="Texture2D" uid="uid://drgp18whtsyeg" path="res://src/assets/icon.svg" id="2_icon"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-[node name="TopBarSlot" type="Control"]
+[node name="TopBarSlot" type="Control" unique_id=754363508]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 3
 anchors_preset = 0
@@ -14,14 +14,14 @@ mouse_filter = 2
 theme = ExtResource("main_theme")
 script = ExtResource("1_slot")
 
-[node name="Frame" type="Panel" parent="."]
+[node name="Frame" type="Panel" parent="." unique_id=1520821457]
 layout_mode = 0
 offset_right = 34.0
 offset_bottom = 34.0
 mouse_filter = 2
 theme_type_variation = &"TopBarFrame"
 
-[node name="Icon" type="TextureRect" parent="Frame"]
+[node name="Icon" type="TextureRect" parent="Frame" unique_id=42393996]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 4.0
@@ -32,7 +32,7 @@ texture = ExtResource("2_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Badge" type="PanelContainer" parent="."]
+[node name="Badge" type="PanelContainer" parent="." unique_id=907383815]
 custom_minimum_size = Vector2(13, 14)
 layout_mode = 0
 offset_left = 25.0
@@ -42,14 +42,14 @@ offset_bottom = 37.0
 mouse_filter = 2
 theme_type_variation = &"LetterTab"
 
-[node name="Letter" type="Label" parent="Badge"]
+[node name="Letter" type="Label" parent="Badge" unique_id=586910718]
 layout_mode = 2
 theme_type_variation = &"LetterLabel"
 text = "F"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HpTrack" type="Panel" parent="."]
+[node name="HpTrack" type="Panel" parent="." unique_id=1165101306]
 layout_mode = 0
 offset_top = 36.0
 offset_right = 34.0
@@ -57,7 +57,7 @@ offset_bottom = 39.0
 mouse_filter = 2
 theme_type_variation = &"BarTrack"
 
-[node name="Hp" type="ColorRect" parent="."]
+[node name="Hp" type="ColorRect" parent="." unique_id=1717807472]
 layout_mode = 0
 offset_top = 36.0
 offset_right = 34.0
@@ -65,8 +65,8 @@ offset_bottom = 39.0
 mouse_filter = 2
 color = Color(0.298, 0.765, 0.42, 1)
 
-[node name="BubbleAnchor" type="Control" parent="."]
-layout_mode = 0
+[node name="BubbleAnchor" type="Control" parent="." unique_id=1538026606]
+anchors_preset = 0
 offset_left = 34.0
 offset_top = 43.0
 offset_right = 34.0

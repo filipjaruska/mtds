@@ -2,26 +2,26 @@
 
 [ext_resource type="Texture2D" uid="uid://drgp18whtsyeg" path="res://src/assets/icon.svg" id="1_h51h0"]
 [ext_resource type="Script" uid="uid://bjv25ay70xf0w" path="res://src/entities/weapons/weapon_pickup.gd" id="1_q36gu"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_v61eu"]
 radius = 64.0078
 
-[node name="WeaponPickup" type="Area2D"]
+[node name="WeaponPickup" type="Area2D" unique_id=458388710]
 script = ExtResource("1_q36gu")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=35673027]
 texture = ExtResource("1_h51h0")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=893177103]
 shape = SubResource("CircleShape2D_v61eu")
 
-[node name="Label" type="Label" parent="."]
-theme = ExtResource("main_theme")
+[node name="Label" type="Label" parent="." unique_id=1140608186]
 offset_left = -68.0
 offset_top = -103.0
 offset_right = 64.0
 offset_bottom = -68.0
+theme = ExtResource("main_theme")
 theme_type_variation = &"PromptTag"
 text = "Press E"
 horizontal_alignment = 1

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EventSpec" format=3]
+[gd_resource type="Resource" script_class="EventSpec" format=3 uid="uid://dlslg3a1horw"]
 
-[ext_resource type="Script" path="res://src/systems/events/event_spec.gd" id="1_spec"]
-[ext_resource type="PackedScene" path="res://src/entities/events/weeb/weeb.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://u6sxspcqbyvk" path="res://src/systems/events/event_spec.gd" id="1_spec"]
+[ext_resource type="PackedScene" uid="uid://6eakuweo616o" path="res://src/entities/events/weeb/weeb.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_spec")

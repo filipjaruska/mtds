@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://6eakuweo616o"]
 
-[ext_resource type="Script" path="res://src/entities/events/boss/boss_event.gd" id="1_event"]
-[ext_resource type="Script" path="res://src/entities/events/npc_body.gd" id="2_body"]
-[ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://bobxcwo56etmp" path="res://src/entities/events/boss/boss_event.gd" id="1_event"]
+[ext_resource type="Script" uid="uid://6sriw8h43y73" path="res://src/entities/events/npc_body.gd" id="2_body"]
+[ext_resource type="Texture2D" uid="uid://drgp18whtsyeg" path="res://src/assets/icon.svg" id="3_icon"]
 [ext_resource type="Texture2D" uid="uid://s1fy3mwmr6ua" path="res://src/assets/weapons/katana/Katana.base (tmp).png" id="4_katana"]
-[ext_resource type="Texture2D" path="res://src/assets/npcs/weeb/headband (tmp).svg" id="5_band"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/weeb_wake.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/weeb_death.tres" id="snd_2"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/weeb_swing.tres" id="snd_3"]
+[ext_resource type="Texture2D" uid="uid://b1d1g6wc3ch42" path="res://src/assets/npcs/weeb/headband (tmp).svg" id="5_band"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/weeb_wake.tres" id="snd_1"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/weeb_death.tres" id="snd_2"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/weeb_swing.tres" id="snd_3"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 24.0
@@ -20,7 +20,7 @@ properties/1/path = NodePath("Body/Look/Weapon:rotation")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="Weeb" type="Node2D"]
+[node name="Weeb" type="Node2D" unique_id=829148391]
 script = ExtResource("1_event")
 boss_name = "The Weeb"
 lair = &"weeb"
@@ -33,72 +33,72 @@ fire_seconds = 0.8
 keep_distance = 60.0
 provoke_distance = 250.0
 dash_distance = 260.0
-dash_speed_mult = 3.5
 weapon = &""
 blade_sound = ExtResource("snd_3")
+wake_sound = ExtResource("snd_1")
+death_sound = ExtResource("snd_2")
 drop_weapon = &""
 drop_cards = Array[StringName]([&"dual_wield"])
 lines_wake = Array[String](["Baka! This shrine is sacred!", "You are not worthy of the blade!", "Omae wa mou shindeiru."])
 lines_free = Array[String]([])
 lines_die = Array[String](["Nani?!", "I... was the chosen one...", "Sayonara..."])
-wake_sound = ExtResource("snd_1")
-death_sound = ExtResource("snd_2")
 
-[node name="Body" type="CharacterBody2D" parent="."]
+[node name="Body" type="CharacterBody2D" parent="." unique_id=842894759]
 collision_layer = 0
 collision_mask = 36
 script = ExtResource("2_body")
 
-[node name="Shape" type="CollisionShape2D" parent="Body"]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1061977170]
 shape = SubResource("CircleShape2D_body")
 
-[node name="Look" type="Node2D" parent="Body"]
+[node name="Look" type="Node2D" parent="Body" unique_id=263427763]
 
-[node name="Hoodie" type="Sprite2D" parent="Body/Look"]
+[node name="Hoodie" type="Sprite2D" parent="Body/Look" unique_id=943191133]
 modulate = Color(0.22, 0.24, 0.4, 1)
 scale = Vector2(0.44, 0.44)
 texture = ExtResource("3_icon")
 
-[node name="Shirt" type="Sprite2D" parent="Body/Look"]
+[node name="Shirt" type="Sprite2D" parent="Body/Look" unique_id=402083209]
 modulate = Color(2.4, 1.2, 1.9, 1)
 rotation = 0.785398
 scale = Vector2(0.26, 0.26)
 texture = ExtResource("3_icon")
 
-[node name="Headband" type="Sprite2D" parent="Body/Look"]
+[node name="Headband" type="Sprite2D" parent="Body/Look" unique_id=1147175874]
 position = Vector2(0, -4)
 texture = ExtResource("5_band")
 
-[node name="Weapon" type="Node2D" parent="Body/Look"]
+[node name="Weapon" type="Node2D" parent="Body/Look" unique_id=478771975]
 
-[node name="Sprite" type="Sprite2D" parent="Body/Look/Weapon"]
+[node name="Sprite" type="Sprite2D" parent="Body/Look/Weapon" unique_id=1637626869]
 position = Vector2(42, 12)
 scale = Vector2(0.85, 0.85)
 texture = ExtResource("4_katana")
 hframes = 18
 frame = 15
 
-[node name="Name" type="Label" parent="Body"]
-theme_type_variation = &"WorldText"
-theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
+[node name="Name" type="Label" parent="Body" unique_id=1450397972]
 offset_left = -90.0
 offset_top = 30.0
 offset_right = 90.0
 offset_bottom = 50.0
+theme_type_variation = &"WorldText"
+theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
 text = "The Weeb"
 horizontal_alignment = 1
 
-[node name="HealthBar" type="ColorRect" parent="Body"]
+[node name="HealthBar" type="ColorRect" parent="Body" unique_id=249010283]
 offset_left = -36.0
 offset_top = -40.0
 offset_right = 36.0
 offset_bottom = -34.0
 color = Color(0, 0, 0, 0.6)
 
-[node name="Fill" type="ColorRect" parent="Body/HealthBar"]
+[node name="Fill" type="ColorRect" parent="Body/HealthBar" unique_id=497214708]
+layout_mode = 0
 offset_right = 72.0
 offset_bottom = 6.0
 color = Color(0.95, 0.72, 0.2, 1)
 
-[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+[node name="Sync" type="MultiplayerSynchronizer" parent="." unique_id=210170006]
 replication_config = SubResource("SceneReplicationConfig_weeb")

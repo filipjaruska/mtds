@@ -1,13 +1,13 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://v7d2eiyeyofu"]
 
-[ext_resource type="Script" path="res://src/scenes/debug_map.gd" id="1_eglss"]
-[ext_resource type="PackedScene" path="res://src/entities/player/player.tscn" id="2_828io"]
-[ext_resource type="TileSet" path="res://src/assets/maps/debug/tiles.tres" id="3_fjwj1"]
-[ext_resource type="PackedScene" path="res://src/entities/training_target.tscn" id="training_target"]
-[ext_resource type="Script" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
-[ext_resource type="Script" path="res://src/systems/events/event_spec.gd" id="event_spec"]
-[ext_resource type="PackedScene" path="res://src/entities/events/shady_fella/shady_fella.tscn" id="shady_fella"]
-[ext_resource type="PackedScene" path="res://src/entities/events/maid/maid.tscn" id="maid"]
+[ext_resource type="Script" uid="uid://6x41unj42um4" path="res://src/scenes/debug_map.gd" id="1_eglss"]
+[ext_resource type="PackedScene" uid="uid://qgub06sgnvml" path="res://src/entities/player/player.tscn" id="2_828io"]
+[ext_resource type="TileSet" uid="uid://bgcwaexuhpvli" path="res://src/assets/maps/debug/tiles.tres" id="3_fjwj1"]
+[ext_resource type="Script" uid="uid://u6sxspcqbyvk" path="res://src/systems/events/event_spec.gd" id="event_spec"]
+[ext_resource type="PackedScene" uid="uid://hn4v24ljqot0" path="res://src/entities/events/maid/maid.tscn" id="maid"]
+[ext_resource type="PackedScene" uid="uid://defg8ul470s0q" path="res://src/entities/events/shady_fella/shady_fella.tscn" id="shady_fella"]
+[ext_resource type="Script" uid="uid://dojgqwisc155n" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
+[ext_resource type="PackedScene" uid="uid://jt7a42rmo5kx" path="res://src/entities/training_target.tscn" id="training_target"]
 
 [sub_resource type="Resource" id="Resource_shady_always"]
 script = ExtResource("event_spec")
@@ -34,7 +34,7 @@ script = ExtResource("1_eglss")
 armory_center = Vector2(960, 160)
 cards_center = Vector2(960, 992)
 playerScene = ExtResource("2_828io")
-events = Array[Resource]([SubResource("Resource_shady_always"), SubResource("Resource_maid_always")])
+events = Array[ExtResource("event_spec")]([SubResource("Resource_shady_always"), SubResource("Resource_maid_always")])
 match_seconds = 3600.0
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=773794559]
@@ -49,36 +49,36 @@ tile_set = ExtResource("3_fjwj1")
 [node name="SpawnLocations" type="Node2D" parent="." unique_id=1781734999]
 
 [node name="0" type="Marker2D" parent="SpawnLocations" unique_id=1989201030 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(288, 544)
+script = ExtResource("spawn_point")
 
 [node name="1" type="Marker2D" parent="SpawnLocations" unique_id=1401521658 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(1632, 608)
+script = ExtResource("spawn_point")
 
 [node name="2" type="Marker2D" parent="SpawnLocations" unique_id=1034973136 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(1632, 288)
+script = ExtResource("spawn_point")
 
 [node name="3" type="Marker2D" parent="SpawnLocations" unique_id=466001801 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(288, 864)
+script = ExtResource("spawn_point")
 
 [node name="4" type="Marker2D" parent="SpawnLocations" unique_id=1686322425 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(672, 608)
+script = ExtResource("spawn_point")
 
 [node name="5" type="Marker2D" parent="SpawnLocations" unique_id=73406158 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(1248, 544)
+script = ExtResource("spawn_point")
 
 [node name="6" type="Marker2D" parent="SpawnLocations" unique_id=1486959426 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(992, 352)
+script = ExtResource("spawn_point")
 
 [node name="7" type="Marker2D" parent="SpawnLocations" unique_id=1919773147 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(992, 800)
+script = ExtResource("spawn_point")
 
 [node name="Targets" type="Node2D" parent="." unique_id=357565943]
 

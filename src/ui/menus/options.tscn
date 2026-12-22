@@ -3,38 +3,33 @@
 [ext_resource type="Script" uid="uid://5e4e2vxapxsb" path="res://src/ui/menu_options.gd" id="1_r01yr"]
 [ext_resource type="Script" uid="uid://bi7ihcayo8glu" path="res://src/ui/menu_audio.gd" id="2_3ig2g"]
 [ext_resource type="PackedScene" uid="uid://bc8fb0d072pqj" path="res://src/ui/library/menu_nav_bar.tscn" id="3_navbar"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-
-
-
-
-
-[node name="OptionsMenu" type="Control"]
-theme = ExtResource("main_theme")
+[node name="OptionsMenu" type="Control" unique_id=925693066]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("main_theme")
 script = ExtResource("1_r01yr")
 
-[node name="Background" type="Panel" parent="."]
-theme_type_variation = &"ScreenBackground"
+[node name="Background" type="Panel" parent="." unique_id=2024780266]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ScreenBackground"
 
-[node name="MenuNavBar" parent="." instance=ExtResource("3_navbar")]
+[node name="MenuNavBar" parent="." unique_id=1687464376 instance=ExtResource("3_navbar")]
 unique_name_in_owner = true
 layout_mode = 1
 active_item = 2
 
-[node name="MatchHeader" type="HBoxContainer" parent="."]
+[node name="MatchHeader" type="HBoxContainer" parent="." unique_id=1854575107]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -47,20 +42,20 @@ offset_bottom = 56.0
 grow_horizontal = 2
 theme_override_constants/separation = 20
 
-[node name="BackButton" type="Button" parent="MatchHeader"]
+[node name="BackButton" type="Button" parent="MatchHeader" unique_id=373710826]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "Back"
 
-[node name="Title" type="Label" parent="MatchHeader"]
+[node name="Title" type="Label" parent="MatchHeader" unique_id=1631013621]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Options"
 vertical_alignment = 1
 uppercase = true
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=801830028]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -73,20 +68,20 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="ContentPanel" type="PanelContainer" parent="MarginContainer"]
+[node name="ContentPanel" type="PanelContainer" parent="MarginContainer" unique_id=128345660]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_type_variation = &"ScreenPanel"
 
-[node name="TabContainer" type="TabContainer" parent="MarginContainer/ContentPanel"]
+[node name="TabContainer" type="TabContainer" parent="MarginContainer/ContentPanel" unique_id=1746033535]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 current_tab = 0
 
-[node name="GameSettings" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
+[node name="GameSettings" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer" unique_id=2006541224]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -96,42 +91,43 @@ theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 metadata/_tab_index = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/GameSettings"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/GameSettings" unique_id=1701014585]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="SkipSplash" type="CheckButton" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer"]
+[node name="SkipSplash" type="CheckButton" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer" unique_id=1047501669]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 button_pressed = true
 text = "Skip startup splash"
 
-[node name="PlayTutorial" type="Button" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer"]
+[node name="PlayTutorial" type="Button" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer" unique_id=878613616]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Play tutorial"
 
-[node name="Version" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer"]
+[node name="Version" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer" unique_id=226358176]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="VersionLabel" type="Label" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer/Version"]
+[node name="VersionLabel" type="Label" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer/Version" unique_id=1253012854]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Installed version 0.0.0"
 
-[node name="ReleaseLink" type="LinkButton" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer/Version"]
+[node name="ReleaseLink" type="LinkButton" parent="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer/Version" unique_id=1295743683]
 layout_mode = 2
 size_flags_horizontal = 0
 text = "download latest release"
 underline = 1
 uri = "https://github.com/filipjaruska/mtds/releases/latest"
 
-[node name="Graphics" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
+[node name="Graphics" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer" unique_id=2033724309]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -141,34 +137,34 @@ theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 metadata/_tab_index = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Graphics"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Graphics" unique_id=144641895]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="ResolutionRow" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer"]
+[node name="ResolutionRow" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer" unique_id=714179222]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer/ResolutionRow"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer/ResolutionRow" unique_id=1098510985]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Resolution"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="Resolution" type="OptionButton" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer/ResolutionRow"]
+[node name="Resolution" type="OptionButton" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer/ResolutionRow" unique_id=69297242]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Fullscreen" type="CheckButton" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer"]
+[node name="Fullscreen" type="CheckButton" parent="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer" unique_id=1999591373]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Fullscreen"
 
-[node name="Audio" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
+[node name="Audio" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer" unique_id=1895048555]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
@@ -179,22 +175,22 @@ theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 metadata/_tab_index = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio" unique_id=2089129521]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Master" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer"]
+[node name="Master" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer" unique_id=1444256933]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Master"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Master" unique_id=461770075]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Master Volume"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Master"]
+[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Master" unique_id=1339651825]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -204,18 +200,18 @@ step = 0.001
 script = ExtResource("2_3ig2g")
 bus_name = "Master"
 
-[node name="Music" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer"]
+[node name="Music" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer" unique_id=255625310]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Music"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Music" unique_id=545768314]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Music Volume"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Music"]
+[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/Music" unique_id=572514972]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -225,18 +221,18 @@ step = 0.001
 script = ExtResource("2_3ig2g")
 bus_name = "Music"
 
-[node name="SFX" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer"]
+[node name="SFX" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer" unique_id=518205048]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/SFX"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/SFX" unique_id=757598214]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "SFX Volume"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/SFX"]
+[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/SFX" unique_id=470492639]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -246,18 +242,18 @@ step = 0.001
 script = ExtResource("2_3ig2g")
 bus_name = "SFX"
 
-[node name="UI" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer"]
+[node name="UI" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer" unique_id=1293610883]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/UI"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/UI" unique_id=919892138]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Menu Sounds"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/UI"]
+[node name="Slider" type="HSlider" parent="MarginContainer/ContentPanel/TabContainer/Audio/VBoxContainer/UI" unique_id=337553392]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -267,7 +263,7 @@ step = 0.001
 script = ExtResource("2_3ig2g")
 bus_name = "UI"
 
-[node name="Keybinds" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
+[node name="Keybinds" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer" unique_id=2029342834]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
@@ -278,298 +274,298 @@ theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 0
 metadata/_tab_index = 3
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds"]
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds" unique_id=1919198290]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="KeybindsList" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer"]
+[node name="KeybindsList" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer" unique_id=87642981]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="MoveUp" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="MoveUp" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1868084906]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveUp"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveUp" unique_id=604159885]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Move Up"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveUp"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveUp" unique_id=1623490423]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "W"
 horizontal_alignment = 2
 
-[node name="MoveDown" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="MoveDown" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1153974561]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveDown"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveDown" unique_id=1631425650]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Move Down"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveDown"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveDown" unique_id=28967725]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "S"
 horizontal_alignment = 2
 
-[node name="MoveLeft" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="MoveLeft" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1751121328]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveLeft"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveLeft" unique_id=975280250]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Move Left"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveLeft"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveLeft" unique_id=1625559056]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "A"
 horizontal_alignment = 2
 
-[node name="MoveRight" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="MoveRight" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=286455124]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveRight"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveRight" unique_id=2010741294]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Move Right"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveRight"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/MoveRight" unique_id=1917856572]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "D"
 horizontal_alignment = 2
 
-[node name="Shoot" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="Shoot" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1008141035]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Shoot"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Shoot" unique_id=1231705516]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Shoot"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Shoot"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Shoot" unique_id=1636882218]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Left Mouse Button"
 horizontal_alignment = 2
 
-[node name="Reload" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="Reload" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1038659564]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Reload"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Reload" unique_id=1268224332]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Reload"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Reload"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Reload" unique_id=1759935134]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "R"
 horizontal_alignment = 2
 
-[node name="SwitchWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="SwitchWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1848334084]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/SwitchWeapon"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/SwitchWeapon" unique_id=1118371321]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Switch Weapon"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/SwitchWeapon"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/SwitchWeapon" unique_id=785238465]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Q"
 horizontal_alignment = 2
 
-[node name="Dash" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="Dash" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=869354199]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Dash"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Dash" unique_id=16047564]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Dash"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Dash"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Dash" unique_id=814508588]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Space"
 horizontal_alignment = 2
 
-[node name="Interact" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="Interact" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1784442489]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Interact"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Interact" unique_id=942996058]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Interact"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Interact"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Interact" unique_id=2123368068]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "E"
 horizontal_alignment = 2
 
-[node name="Crouch" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="Crouch" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=2042365303]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Crouch"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Crouch" unique_id=1779053003]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Crouch"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Crouch"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Crouch" unique_id=1698317749]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Ctrl"
 horizontal_alignment = 2
 
-[node name="DropWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="DropWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=42161122]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/DropWeapon"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/DropWeapon" unique_id=1778158450]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Drop Weapon"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/DropWeapon"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/DropWeapon" unique_id=1036578085]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "X"
 horizontal_alignment = 2
 
-[node name="PowerupSlot1" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="PowerupSlot1" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1074575786]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot1"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot1" unique_id=2033656260]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 1"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot1"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot1" unique_id=1644433687]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "1"
 horizontal_alignment = 2
 
-[node name="PowerupSlot2" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="PowerupSlot2" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1042786325]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot2"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot2" unique_id=926271608]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 2"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot2"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot2" unique_id=1845688001]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "2"
 horizontal_alignment = 2
 
-[node name="PowerupSlot3" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="PowerupSlot3" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=345680881]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot3"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot3" unique_id=206070512]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 3"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot3"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot3" unique_id=414622741]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "3"
 horizontal_alignment = 2
 
-[node name="PowerupSlot4" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="PowerupSlot4" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=317522371]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot4"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot4" unique_id=271917677]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 4"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot4"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupSlot4" unique_id=1097270342]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "4"
 horizontal_alignment = 2
 
-[node name="PowerupDetails" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="PowerupDetails" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=262470512]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupDetails"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupDetails" unique_id=1440675326]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Details"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupDetails"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupDetails" unique_id=1848778700]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "F1"
 horizontal_alignment = 2
 
-[node name="PowerupShuffle" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="PowerupShuffle" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=87101027]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupShuffle"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupShuffle" unique_id=1609787917]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Shuffle Merge"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupShuffle"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/PowerupShuffle" unique_id=1729664479]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Shift"
 horizontal_alignment = 2
 
-[node name="Scoreboard" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="Scoreboard" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=1873709554]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Scoreboard"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Scoreboard" unique_id=1278709347]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Scoreboard"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Scoreboard"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/Scoreboard" unique_id=881537076]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Tab (hold)"
 horizontal_alignment = 2
 
-[node name="ResetSpacer" type="Control" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="ResetSpacer" type="Control" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=475472468]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="ResetKeybinds" type="Button" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList"]
+[node name="ResetKeybinds" type="Button" parent="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList" unique_id=2127267044]
 layout_mode = 2
 focus_mode = 0
 text = "Reset Keybinds to Defaults"
 
-[node name="Controller" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer"]
+[node name="Controller" type="MarginContainer" parent="MarginContainer/ContentPanel/TabContainer" unique_id=943929382]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
@@ -580,237 +576,237 @@ theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 metadata/_tab_index = 4
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller"]
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller" unique_id=159755566]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer" unique_id=66416895]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Move" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="Move" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=15197930]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Move"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Move" unique_id=1720113403]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Move"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Move"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Move" unique_id=912437557]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Left Stick"
 horizontal_alignment = 2
 
-[node name="Aim" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="Aim" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=197568946]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Aim"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Aim" unique_id=224684563]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Aim"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Aim"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Aim" unique_id=525854890]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Right Stick"
 horizontal_alignment = 2
 
-[node name="Shoot" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="Shoot" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=754946743]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Shoot"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Shoot" unique_id=1024312225]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Shoot"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Shoot"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Shoot" unique_id=1405994595]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "RT (Right Trigger)"
 horizontal_alignment = 2
 
-[node name="Reload" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="Reload" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=748738379]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Reload"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Reload" unique_id=1730705135]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Reload"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Reload"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Reload" unique_id=973434260]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "X"
 horizontal_alignment = 2
 
-[node name="Dash" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="Dash" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=1404856985]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Dash"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Dash" unique_id=389029771]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Dash"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Dash"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Dash" unique_id=242480921]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "A"
 horizontal_alignment = 2
 
-[node name="Interact" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="Interact" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=782747557]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Interact"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Interact" unique_id=842675904]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Interact"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Interact"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Interact" unique_id=1431957493]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "B"
 horizontal_alignment = 2
 
-[node name="Crouch" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="Crouch" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=1900777897]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Crouch"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Crouch" unique_id=477406393]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Crouch"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Crouch"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/Crouch" unique_id=1851359651]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "LT (Left Trigger)"
 horizontal_alignment = 2
 
-[node name="SwitchWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="SwitchWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=873874326]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/SwitchWeapon"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/SwitchWeapon" unique_id=1169872380]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Switch Weapon"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/SwitchWeapon"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/SwitchWeapon" unique_id=1973026346]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Y"
 horizontal_alignment = 2
 
-[node name="DropWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="DropWeapon" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=787155851]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/DropWeapon"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/DropWeapon" unique_id=1289181782]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Drop Weapon"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/DropWeapon"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/DropWeapon" unique_id=1940636822]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Right Stick Press"
 horizontal_alignment = 2
 
-[node name="PowerupSlot1" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="PowerupSlot1" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=988107181]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot1"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot1" unique_id=713325323]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 1"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot1"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot1" unique_id=380953960]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "D-Pad Up"
 horizontal_alignment = 2
 
-[node name="PowerupSlot2" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="PowerupSlot2" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=1113757128]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot2"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot2" unique_id=505866272]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 2"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot2"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot2" unique_id=1532373065]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "D-Pad Left"
 horizontal_alignment = 2
 
-[node name="PowerupSlot3" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="PowerupSlot3" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=197696511]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot3"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot3" unique_id=1751611785]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 3"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot3"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot3" unique_id=602426804]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "D-Pad Right"
 horizontal_alignment = 2
 
-[node name="PowerupSlot4" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="PowerupSlot4" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=1087628022]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot4"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot4" unique_id=922638440]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Slot 4"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot4"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupSlot4" unique_id=100531979]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "D-Pad Down"
 horizontal_alignment = 2
 
-[node name="PowerupDetails" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="PowerupDetails" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=235844003]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupDetails"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupDetails" unique_id=788992295]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Powerup Details"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupDetails"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupDetails" unique_id=1725460085]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Select / View"
 horizontal_alignment = 2
 
-[node name="PowerupShuffle" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer"]
+[node name="PowerupShuffle" type="HBoxContainer" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer" unique_id=1806549931]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupShuffle"]
+[node name="Action" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupShuffle" unique_id=416357586]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 text = "Shuffle Merge"
 
-[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupShuffle"]
+[node name="Binding" type="Label" parent="MarginContainer/ContentPanel/TabContainer/Controller/ScrollContainer/VBoxContainer/PowerupShuffle" unique_id=718500220]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "RB"
@@ -818,5 +814,4 @@ horizontal_alignment = 2
 
 [connection signal="toggled" from="MarginContainer/ContentPanel/TabContainer/GameSettings/VBoxContainer/SkipSplash" to="." method="_on_skip_splash_toggled"]
 [connection signal="toggled" from="MarginContainer/ContentPanel/TabContainer/Graphics/VBoxContainer/Fullscreen" to="." method="_on_check_button_toggled"]
-
 [connection signal="pressed" from="MarginContainer/ContentPanel/TabContainer/Keybinds/ScrollContainer/KeybindsList/ResetKeybinds" to="." method="_on_reset_keybinds_pressed"]

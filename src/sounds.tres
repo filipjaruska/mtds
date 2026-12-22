@@ -1,30 +1,30 @@
-[gd_resource type="Resource" script_class="SoundBank" format=3]
+[gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://bh8knc2esspqj"]
 
-[ext_resource type="Script" path="res://src/systems/sound_bank.gd" id="1_bank"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/hit_player.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/hit_wall.tres" id="snd_2"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/hit_shield.tres" id="snd_3"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/weapon_shatter.tres" id="snd_4"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/player_hurt.tres" id="snd_5"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/player_death.tres" id="snd_6"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/respawn.tres" id="snd_7"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/dash.tres" id="snd_8"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/burning.tres" id="snd_9"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/decoy_pop.tres" id="snd_10"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/rail.tres" id="snd_23"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/swap.tres" id="snd_24"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/sense.tres" id="snd_25"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/combat/shield_break.tres" id="snd_11"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/weapon_pickup.tres" id="snd_12"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_13"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_use.tres" id="snd_14"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/event_started.tres" id="snd_15"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/match_over.tres" id="snd_16"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/stings/countdown_tick.tres" id="snd_17"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/gate_open.tres" id="snd_18"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/gate_close.tres" id="snd_19"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/ui/hover.tres" id="snd_21"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/ui/chat_message.tres" id="snd_22"]
+[ext_resource type="Script" uid="uid://660kstd7553a" path="res://src/systems/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/hit_player.tres" id="snd_1"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/hit_wall.tres" id="snd_2"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/hit_shield.tres" id="snd_3"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/weapon_shatter.tres" id="snd_4"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/player_hurt.tres" id="snd_5"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/player_death.tres" id="snd_6"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/stings/respawn.tres" id="snd_7"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/dash.tres" id="snd_8"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/burning.tres" id="snd_9"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/decoy_pop.tres" id="snd_10"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/combat/shield_break.tres" id="snd_11"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/weapons/weapon_pickup.tres" id="snd_12"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_13"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/card_use.tres" id="snd_14"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/stings/event_started.tres" id="snd_15"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/stings/match_over.tres" id="snd_16"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/stings/countdown_tick.tres" id="snd_17"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/gate_open.tres" id="snd_18"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/gate_close.tres" id="snd_19"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/ui/hover.tres" id="snd_21"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/ui/chat_message.tres" id="snd_22"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/rail.tres" id="snd_23"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/swap.tres" id="snd_24"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/sense.tres" id="snd_25"]
 
 [resource]
 script = ExtResource("1_bank")
@@ -41,10 +41,10 @@ shield_break = ExtResource("snd_11")
 weapon_pickup = ExtResource("snd_12")
 card_pickup = ExtResource("snd_13")
 card_use = ExtResource("snd_14")
+sense = ExtResource("snd_25")
 decoy_pop = ExtResource("snd_10")
 rail = ExtResource("snd_23")
 swap = ExtResource("snd_24")
-sense = ExtResource("snd_25")
 event_started = ExtResource("snd_15")
 match_over = ExtResource("snd_16")
 countdown_tick = ExtResource("snd_17")

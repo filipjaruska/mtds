@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cfibjlbk1sl6t"]
 
-[ext_resource type="Script" path="res://src/entities/weapons/weapon_spawner.gd" id="1_spawner"]
+[ext_resource type="Script" uid="uid://wwexpi2usedb" path="res://src/entities/weapons/weapon_spawner.gd" id="1_spawner"]
 
-[node name="WeaponSpawner" type="Node2D"]
+[node name="WeaponSpawner" type="Node2D" unique_id=629500360]
 script = ExtResource("1_spawner")

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://drki7igkn245c"]
 
-[ext_resource type="Script" path="res://src/entities/weapons/fx/one_shot_effect.gd" id="1_aqpvy"]
+[ext_resource type="Script" uid="uid://p62o8vb32okq" path="res://src/entities/weapons/fx/one_shot_effect.gd" id="1_aqpvy"]
 
 [sub_resource type="Gradient" id="Gradient_3kdqs"]
 colors = PackedColorArray(1, 0.8, 0.35, 1, 1, 0.35, 0.05, 0)
@@ -13,6 +13,7 @@ z_index = 4
 script = ExtResource("1_aqpvy")
 
 [node name="Sparks" type="CPUParticles2D" parent="." unique_id=1110525318]
+emitting = false
 amount = 12
 lifetime = 0.25
 one_shot = true

@@ -1,26 +1,19 @@
 [gd_scene format=3 uid="uid://bc8fb0d072pqj"]
 
-[ext_resource type="Script" uid="uid://d4nav8bar2menu" path="res://src/ui/library/menu_nav_bar.gd" id="1_nav"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Script" uid="uid://d3s6rfxhfxinm" path="res://src/ui/library/menu_nav_bar.gd" id="1_nav"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-
-
-
-
-
-
-[node name="MenuNavBar" type="Control"]
-theme = ExtResource("main_theme")
+[node name="MenuNavBar" type="Control" unique_id=429612908]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 3
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 64.0
 grow_horizontal = 2
+theme = ExtResource("main_theme")
 script = ExtResource("1_nav")
 
-[node name="Background" type="Panel" parent="."]
-theme_type_variation = &"NavBarBackground"
+[node name="Background" type="Panel" parent="." unique_id=612871678]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,9 +21,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_type_variation = &"NavBarBackground"
 
-[node name="BottomBorder" type="Panel" parent="."]
-theme_type_variation = &"Divider"
+[node name="BottomBorder" type="Panel" parent="." unique_id=49118221]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -40,8 +33,9 @@ offset_top = -1.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_type_variation = &"Divider"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1553355504]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -50,86 +44,83 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 
-[node name="Home" type="Button" parent="HBoxContainer"]
+[node name="Home" type="Button" parent="HBoxContainer" unique_id=886600465]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.5
+theme_type_variation = &"NavTab"
 disabled = true
 text = "HOME"
-theme_type_variation = &"NavTab"
 
-[node name="Sep1" type="Panel" parent="HBoxContainer"]
-theme_type_variation = &"Divider"
+[node name="Sep1" type="Panel" parent="HBoxContainer" unique_id=1146464752]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_type_variation = &"Divider"
 
-[node name="Customize" type="Button" parent="HBoxContainer"]
+[node name="Customize" type="Button" parent="HBoxContainer" unique_id=1689945459]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.5
-text = "CUSTOMIZE"
 theme_type_variation = &"NavTab"
+text = "CUSTOMIZE"
 
-[node name="Sep2" type="Panel" parent="HBoxContainer"]
-theme_type_variation = &"Divider"
+[node name="Sep2" type="Panel" parent="HBoxContainer" unique_id=1191087866]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_type_variation = &"Divider"
 
-[node name="Play" type="Button" parent="HBoxContainer"]
+[node name="Play" type="Button" parent="HBoxContainer" unique_id=279074608]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.65
-text = "PLAY"
 theme_type_variation = &"NavPlay"
+text = "PLAY"
 
-[node name="Sep3" type="Panel" parent="HBoxContainer"]
-theme_type_variation = &"Divider"
+[node name="Sep3" type="Panel" parent="HBoxContainer" unique_id=266149585]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_type_variation = &"Divider"
 
-[node name="Profile" type="Button" parent="HBoxContainer"]
+[node name="Profile" type="Button" parent="HBoxContainer" unique_id=1646435724]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-size_flags_stretch_ratio = 1.0
+theme_type_variation = &"NavTab"
 text = "PROFILE"
-theme_type_variation = &"NavTab"
 
-[node name="Sep4" type="Panel" parent="HBoxContainer"]
-theme_type_variation = &"Divider"
+[node name="Sep4" type="Panel" parent="HBoxContainer" unique_id=1785435846]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_type_variation = &"Divider"
 
-[node name="Options" type="Button" parent="HBoxContainer"]
+[node name="Options" type="Button" parent="HBoxContainer" unique_id=1531687242]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-size_flags_stretch_ratio = 1.0
+theme_type_variation = &"NavTab"
 text = "OPTIONS"
-theme_type_variation = &"NavTab"
 
-[node name="Sep5" type="Panel" parent="HBoxContainer"]
-theme_type_variation = &"Divider"
+[node name="Sep5" type="Panel" parent="HBoxContainer" unique_id=739494538]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_type_variation = &"Divider"
 
-[node name="Exit" type="Button" parent="HBoxContainer"]
+[node name="Exit" type="Button" parent="HBoxContainer" unique_id=754626860]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-size_flags_stretch_ratio = 1.0
-text = "EXIT"
 theme_type_variation = &"NavTab"
+text = "EXIT"

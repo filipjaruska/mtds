@@ -1,10 +1,10 @@
 # Not a Problem
 
-A top-down multiplayer shooter in Godot 4.7.
+A top-down multiplayer shooter in Godot 4.8.
 
 ## Setup
 
-Once per clone (needs Godot 4.7.2 .NET; on Windows use Git Bash):
+Once per clone (needs Godot 4.8 .NET; on Windows use Git Bash):
 
 ```sh
 git clone https://github.com/filipjaruska/mtds.git

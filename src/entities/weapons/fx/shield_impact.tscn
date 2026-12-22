@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ditrrcr1qufy5"]
 
-[ext_resource type="Script" path="res://src/entities/weapons/fx/one_shot_effect.gd" id="1_ikhsk"]
+[ext_resource type="Script" uid="uid://p62o8vb32okq" path="res://src/entities/weapons/fx/one_shot_effect.gd" id="1_ikhsk"]
 
 [sub_resource type="Gradient" id="Gradient_yiewh"]
 colors = PackedColorArray(0.75, 0.9, 1, 1, 0.3, 0.55, 1, 0)

@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bf67ynp1lp7d4"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_wlter"]
 blend_mode = 1

@@ -1,17 +1,14 @@
-[gd_resource type="TileSet" load_steps=19 format=3]
+[gd_resource type="TileSet" format=3 uid="uid://84jdny7jb1ee"]
 
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_floor (tmp).svg" id="0_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_street (tmp).svg" id="1_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_wall (tmp).svg" id="2_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_rubble (tmp).svg" id="3_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_debris (tmp).svg" id="4_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_planks (tmp).svg" id="5_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_grass (tmp).svg" id="6_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_water (tmp).svg" id="7_tex"]
-[ext_resource type="Texture2D" path="res://src/assets/maps/tokyo_ruins/tile_fence (tmp).svg" id="8_tex"]
-
-[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_sight"]
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+[ext_resource type="Texture2D" uid="uid://bgxxo1fvgpkcx" path="res://src/assets/maps/tokyo_ruins/tile_floor (tmp).svg" id="0_tex"]
+[ext_resource type="Texture2D" uid="uid://1b7s7yks5y68" path="res://src/assets/maps/tokyo_ruins/tile_street (tmp).svg" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://2f78ua7gdydl" path="res://src/assets/maps/tokyo_ruins/tile_wall (tmp).svg" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://cwmeqpofgkak6" path="res://src/assets/maps/tokyo_ruins/tile_rubble (tmp).svg" id="3_tex"]
+[ext_resource type="Texture2D" uid="uid://v7rhmbbkpmvu" path="res://src/assets/maps/tokyo_ruins/tile_debris (tmp).svg" id="4_tex"]
+[ext_resource type="Texture2D" uid="uid://comc7g1dk18oc" path="res://src/assets/maps/tokyo_ruins/tile_planks (tmp).svg" id="5_tex"]
+[ext_resource type="Texture2D" uid="uid://241jpjpx8p1u" path="res://src/assets/maps/tokyo_ruins/tile_grass (tmp).svg" id="6_tex"]
+[ext_resource type="Texture2D" uid="uid://dqxyeg5sm2yjr" path="res://src/assets/maps/tokyo_ruins/tile_water (tmp).svg" id="7_tex"]
+[ext_resource type="Texture2D" uid="uid://clqxij26438mr" path="res://src/assets/maps/tokyo_ruins/tile_fence (tmp).svg" id="8_tex"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0"]
 texture = ExtResource("0_tex")
@@ -23,12 +20,15 @@ texture = ExtResource("1_tex")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_sight"]
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2"]
 texture = ExtResource("2_tex")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
-0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_sight")
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3"]
 texture = ExtResource("3_tex")
@@ -64,8 +64,8 @@ texture_region_size = Vector2i(64, 64)
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [resource]
-occlusion_layer_0/light_mask = 1
 tile_size = Vector2i(64, 64)
+occlusion_layer_0/light_mask = 1
 physics_layer_0/collision_layer = 4
 physics_layer_0/collision_mask = 0
 physics_layer_1/collision_layer = 32

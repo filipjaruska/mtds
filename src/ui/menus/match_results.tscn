@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://drjn2pmrkojbg"]
 
 [ext_resource type="Script" uid="uid://cd76ufyvi88bx" path="res://src/ui/match_results.gd" id="1_results"]
-[ext_resource type="Script" path="res://src/ui/library/score_table.gd" id="2_table"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Script" uid="uid://3py7ybvq5apf" path="res://src/ui/library/score_table.gd" id="2_table"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-[node name="MatchResults" type="CanvasLayer"]
+[node name="MatchResults" type="CanvasLayer" unique_id=1027695995]
 layer = 100
 script = ExtResource("1_results")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=411019243]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,7 +17,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("main_theme")
 
-[node name="Background" type="Panel" parent="Root"]
+[node name="Background" type="Panel" parent="Root" unique_id=1950778187]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,7 +26,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ScreenBackground"
 
-[node name="Margin" type="MarginContainer" parent="Root"]
+[node name="Margin" type="MarginContainer" parent="Root" unique_id=1881350626]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,15 +38,15 @@ theme_override_constants/margin_top = 36
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 32
 
-[node name="VBox" type="VBoxContainer" parent="Root/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Root/Margin" unique_id=1176671988]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Head" type="VBoxContainer" parent="Root/Margin/VBox"]
+[node name="Head" type="VBoxContainer" parent="Root/Margin/VBox" unique_id=809982482]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Eyebrow" type="Label" parent="Root/Margin/VBox/Head"]
+[node name="Eyebrow" type="Label" parent="Root/Margin/VBox/Head" unique_id=2006879329]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"EyebrowLabel"
@@ -54,7 +54,7 @@ text = "Match over  ·  Deathmatch"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Title" type="Label" parent="Root/Margin/VBox/Head"]
+[node name="Title" type="Label" parent="Root/Margin/VBox/Head" unique_id=2121609894]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeroLabel"
@@ -62,7 +62,7 @@ text = "Victory"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Subtitle" type="Label" parent="Root/Margin/VBox/Head"]
+[node name="Subtitle" type="Label" parent="Root/Margin/VBox/Head" unique_id=1428490719]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
@@ -70,18 +70,18 @@ theme_override_font_sizes/font_size = 16
 text = "You topped the board with 340 damage."
 horizontal_alignment = 1
 
-[node name="Progress" type="VBoxContainer" parent="Root/Margin/VBox"]
+[node name="Progress" type="VBoxContainer" parent="Root/Margin/VBox" unique_id=259353258]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Line" type="HBoxContainer" parent="Root/Margin/VBox/Progress"]
+[node name="Line" type="HBoxContainer" parent="Root/Margin/VBox/Progress" unique_id=2114444612]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="LevelLabel" type="Label" parent="Root/Margin/VBox/Progress/Line"]
+[node name="LevelLabel" type="Label" parent="Root/Margin/VBox/Progress/Line" unique_id=1841887454]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
@@ -91,7 +91,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 uppercase = true
 
-[node name="XpBar" type="ProgressBar" parent="Root/Margin/VBox/Progress/Line"]
+[node name="XpBar" type="ProgressBar" parent="Root/Margin/VBox/Progress/Line" unique_id=1463476304]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 8)
 layout_mode = 2
@@ -100,43 +100,43 @@ theme_type_variation = &"DashBar"
 max_value = 1.0
 show_percentage = false
 
-[node name="GainLabel" type="Label" parent="Root/Margin/VBox/Progress/Line"]
+[node name="GainLabel" type="Label" parent="Root/Margin/VBox/Progress/Line" unique_id=845814024]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 text = "+0 XP"
 vertical_alignment = 1
 
-[node name="PartsLabel" type="Label" parent="Root/Margin/VBox/Progress"]
+[node name="PartsLabel" type="Label" parent="Root/Margin/VBox/Progress" unique_id=176814160]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 
-[node name="Unlocks" type="HBoxContainer" parent="Root/Margin/VBox/Progress"]
+[node name="Unlocks" type="HBoxContainer" parent="Root/Margin/VBox/Progress" unique_id=490503636]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="Podium" type="HBoxContainer" parent="Root/Margin/VBox"]
+[node name="Podium" type="HBoxContainer" parent="Root/Margin/VBox" unique_id=1231063171]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="TablePanel" type="PanelContainer" parent="Root/Margin/VBox"]
+[node name="TablePanel" type="PanelContainer" parent="Root/Margin/VBox" unique_id=1396619719]
 custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 3
 
-[node name="Scroll" type="ScrollContainer" parent="Root/Margin/VBox/TablePanel"]
+[node name="Scroll" type="ScrollContainer" parent="Root/Margin/VBox/TablePanel" unique_id=628282112]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Margin" type="MarginContainer" parent="Root/Margin/VBox/TablePanel/Scroll"]
+[node name="Margin" type="MarginContainer" parent="Root/Margin/VBox/TablePanel/Scroll" unique_id=2082336757]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 16
@@ -144,20 +144,20 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="Table" type="VBoxContainer" parent="Root/Margin/VBox/TablePanel/Scroll/Margin"]
+[node name="Table" type="VBoxContainer" parent="Root/Margin/VBox/TablePanel/Scroll/Margin" unique_id=878895916]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 script = ExtResource("2_table")
 
-[node name="Footer" type="HBoxContainer" parent="Root/Margin/VBox"]
+[node name="Footer" type="HBoxContainer" parent="Root/Margin/VBox" unique_id=1470597556]
 custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 14
 
-[node name="TimerLabel" type="Label" parent="Root/Margin/VBox/Footer"]
+[node name="TimerLabel" type="Label" parent="Root/Margin/VBox/Footer" unique_id=242446771]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -165,7 +165,7 @@ theme_type_variation = &"MutedLabel"
 text = "Back to the lobby in 12"
 vertical_alignment = 1
 
-[node name="AutoBar" type="ProgressBar" parent="Root/Margin/VBox/Footer"]
+[node name="AutoBar" type="ProgressBar" parent="Root/Margin/VBox/Footer" unique_id=1064660254]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 6)
 layout_mode = 2
@@ -175,7 +175,7 @@ max_value = 1.0
 value = 1.0
 show_percentage = false
 
-[node name="ContinueButton" type="Button" parent="Root/Margin/VBox/Footer"]
+[node name="ContinueButton" type="Button" parent="Root/Margin/VBox/Footer" unique_id=843860834]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 46)
 layout_mode = 2

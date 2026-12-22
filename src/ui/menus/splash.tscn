@@ -2,26 +2,26 @@
 
 [ext_resource type="Script" uid="uid://gowh3udo3giy" path="res://src/ui/splash.gd" id="1_splash"]
 [ext_resource type="Texture2D" uid="uid://drgp18whtsyeg" path="res://src/assets/icon.svg" id="2_logo"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
 [node name="Splash" type="Control" unique_id=1245386025]
-theme = ExtResource("main_theme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("main_theme")
 script = ExtResource("1_splash")
 
 [node name="Background" type="Panel" parent="." unique_id=1426259389]
-theme_type_variation = &"ScreenBackground"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ScreenBackground"
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=189489716]
 layout_mode = 1
@@ -31,7 +31,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Column" type="VBoxContainer" parent="CenterContainer"]
+[node name="Column" type="VBoxContainer" parent="CenterContainer" unique_id=1825514047]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
@@ -46,20 +46,20 @@ stretch_mode = 5
 
 [node name="Title" type="Label" parent="CenterContainer/Column" unique_id=376609451]
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 theme_override_constants/shadow_offset_x = 12
 theme_override_constants/shadow_offset_y = 12
 text = "Not a Problem"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_type_variation = &"TitleLabel"
 uppercase = true
 
 [node name="Byline" type="Label" parent="CenterContainer/Column" unique_id=716451900]
 layout_mode = 2
+theme_type_variation = &"HeaderLabel"
 theme_override_constants/shadow_offset_x = 12
 theme_override_constants/shadow_offset_y = 12
 text = "by Filip Jaruška, Matěj Lachman"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_type_variation = &"HeaderLabel"
 uppercase = true

@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://wxkqxg2tpr05"]
 
-[ext_resource type="Script" uid="uid://bscoreboardui01" path="res://src/ui/scoreboard.gd" id="1_scoreboard"]
-[ext_resource type="Script" path="res://src/ui/library/score_table.gd" id="2_table"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Script" uid="uid://jwr4tbeo8nxs" path="res://src/ui/scoreboard.gd" id="1_scoreboard"]
+[ext_resource type="Script" uid="uid://3py7ybvq5apf" path="res://src/ui/library/score_table.gd" id="2_table"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-[node name="Scoreboard" type="CanvasLayer"]
+[node name="Scoreboard" type="CanvasLayer" unique_id=667564641]
 layer = 80
 script = ExtResource("1_scoreboard")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1228112894]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,7 +18,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("main_theme")
 
-[node name="Panel" type="PanelContainer" parent="Root"]
+[node name="Panel" type="PanelContainer" parent="Root" unique_id=1562183417]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -33,7 +33,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+[node name="Margin" type="MarginContainer" parent="Root/Panel" unique_id=1439087837]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 20
@@ -41,23 +41,23 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin" unique_id=1903288394]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="Head" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+[node name="Head" type="HBoxContainer" parent="Root/Panel/Margin/VBox" unique_id=1243908288]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="Root/Panel/Margin/VBox/Head"]
+[node name="Title" type="Label" parent="Root/Panel/Margin/VBox/Head" unique_id=1977084154]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "Scoreboard"
 uppercase = true
 
-[node name="Info" type="Label" parent="Root/Panel/Margin/VBox/Head"]
+[node name="Info" type="Label" parent="Root/Panel/Margin/VBox/Head" unique_id=1670216691]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
@@ -65,7 +65,7 @@ theme_type_variation = &"CaptionLabel"
 text = "Deathmatch  ·  3:32 left"
 uppercase = true
 
-[node name="Table" type="VBoxContainer" parent="Root/Panel/Margin/VBox"]
+[node name="Table" type="VBoxContainer" parent="Root/Panel/Margin/VBox" unique_id=304507062]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2

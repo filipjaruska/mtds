@@ -1,29 +1,22 @@
-[gd_resource type="Resource" script_class="PowerupDef" format=3]
+[gd_resource type="Resource" script_class="PowerupDef" format=3 uid="uid://0a7ubd7svox4"]
 
-[ext_resource type="Script" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
+[ext_resource type="Script" uid="uid://8pfmt6luk2o4" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
 [ext_resource type="Texture2D" uid="uid://b37xe4gtl7f8n" path="res://src/assets/cards/railshot (tmp).png" id="2_card"]
-[ext_resource type="Script" path="res://src/entities/powerups/abilities/railshot_ability.gd" id="4_ability"]
+[ext_resource type="Script" uid="uid://b0toepuj4f0t0" path="res://src/entities/powerups/abilities/railshot_ability.gd" id="4_ability"]
 
 [sub_resource type="Resource" id="Resource_ability"]
 script = ExtResource("4_ability")
 conversion = PackedFloat32Array(0.25, 0.35, 0.45, 0.55)
-mag_damage_cap = 250.0
-breaks_shields_from_stacks = 4
-beam_range = 1600.0
-beam_speed = 9000.0
 
 [resource]
 script = ExtResource("1_def")
 id = &"railshot"
 display_name = "Railshot"
-card_texture = ExtResource("2_card")
 description = "Your next shot is a beam through walls."
+card_texture = ExtResource("2_card")
 rarity_color = Color(1, 0, 0, 1)
 duration = 15.0
 max_uses = 1
-uses_per_stack = 0
-consume_use_on_fire = false
-max_stack_count = 4
 stack_multiplier = 1.0
 stack_bonus_per_card = 0.0
 ability = SubResource("Resource_ability")

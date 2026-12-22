@@ -2,34 +2,32 @@
 
 [ext_resource type="Script" uid="uid://dtv5x0l1b4p3m" path="res://src/ui/lobby.gd" id="1_lobby"]
 [ext_resource type="PackedScene" uid="uid://bc8fb0d072pqj" path="res://src/ui/library/menu_nav_bar.tscn" id="2_navbar"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-
-
-[node name="StartGame" type="Control"]
-theme = ExtResource("main_theme")
+[node name="StartGame" type="Control" unique_id=80922154]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("main_theme")
 script = ExtResource("1_lobby")
 
-[node name="Background" type="Panel" parent="."]
-theme_type_variation = &"ScreenBackground"
+[node name="Background" type="Panel" parent="." unique_id=2130742482]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ScreenBackground"
 
-[node name="MenuNavBar" parent="." instance=ExtResource("2_navbar")]
+[node name="MenuNavBar" parent="." unique_id=190494505 instance=ExtResource("2_navbar")]
 layout_mode = 1
 active_item = 1
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=987224752]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,85 +40,84 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="ContentPanel" type="PanelContainer" parent="MarginContainer"]
+[node name="ContentPanel" type="PanelContainer" parent="MarginContainer" unique_id=1063440464]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_type_variation = &"ScreenPanel"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel" unique_id=1578774488]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="Header" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]
+[node name="Header" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer" unique_id=1812057494]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Eyebrow" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="Eyebrow" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header" unique_id=657597520]
 layout_mode = 2
-text = "LOBBY"
 theme_type_variation = &"EyebrowLabel"
+text = "LOBBY"
 uppercase = true
 
-[node name="Title" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="Title" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header" unique_id=394896067]
 layout_mode = 2
-text = "Team Setup"
 theme_type_variation = &"TitleLabel"
+text = "Team Setup"
 uppercase = true
 
-[node name="Subtitle" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="Subtitle" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header" unique_id=1486243794]
 layout_mode = 2
-text = "Choose a map, lock in, and wait for the host to launch the match."
 theme_type_variation = &"MutedLabel"
+text = "Choose a map, lock in, and wait for the host to launch the match."
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer" unique_id=854601883]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="LeftPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer"]
+[node name="LeftPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer" unique_id=962691113]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel"]
+[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel" unique_id=1617263714]
 layout_mode = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
-theme_override_constants/margin_left = 16
 
-[node name="Content" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding"]
+[node name="Content" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding" unique_id=1218580593]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="PlayerInfoContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+[node name="PlayerInfoContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content" unique_id=2143105183]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer" unique_id=2019247179]
 layout_mode = 2
-text = "Player Info"
 theme_type_variation = &"HeaderLabel"
+text = "Player Info"
 uppercase = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer" unique_id=1766598399]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer/HBoxContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer/HBoxContainer" unique_id=847431342]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Name"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="NameInput" type="LineEdit" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer/HBoxContainer"]
+[node name="NameInput" type="LineEdit" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/PlayerInfoContainer/HBoxContainer" unique_id=849798330]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
@@ -128,83 +125,83 @@ size_flags_horizontal = 3
 text = "name"
 editable = false
 
-[node name="MapSelectionContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+[node name="MapSelectionContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content" unique_id=606799829]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/MapSelectionContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/MapSelectionContainer" unique_id=192435787]
 layout_mode = 2
+theme_type_variation = &"HeaderLabel"
 text = "Map Selection"
-theme_type_variation = &"HeaderLabel"
 uppercase = true
 
-[node name="MapDropdown" type="OptionButton" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/MapSelectionContainer"]
+[node name="MapDropdown" type="OptionButton" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/MapSelectionContainer" unique_id=2145327835]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 
-[node name="GametypeContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+[node name="GametypeContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content" unique_id=50751880]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer" unique_id=260037725]
 layout_mode = 2
-text = "Game Type"
 theme_type_variation = &"HeaderLabel"
+text = "Game Type"
 uppercase = true
 
-[node name="GametypeDropdown" type="OptionButton" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer"]
+[node name="GametypeDropdown" type="OptionButton" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer" unique_id=778637893]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 
-[node name="GametypeDescription" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer"]
+[node name="GametypeDescription" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer" unique_id=1058446931]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
-text = "Everyone for themselves."
 theme_type_variation = &"MutedLabel"
+text = "Everyone for themselves."
+autowrap_mode = 3
 
-[node name="ButtonsContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+[node name="ButtonsContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content" unique_id=169045621]
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 10
 
-[node name="StartButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer"]
+[node name="StartButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer" unique_id=1252430792]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
+theme_type_variation = &"AccentButton"
 text = "Start Game"
-theme_type_variation = &"AccentButton"
 
-[node name="ReadyButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer"]
+[node name="ReadyButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer" unique_id=1629853133]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-text = "Ready"
 theme_type_variation = &"AccentButton"
+text = "Ready"
 
-[node name="SwitchTeamButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer"]
+[node name="SwitchTeamButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer" unique_id=268868371]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Switch Team"
 
-[node name="LeaveButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer"]
+[node name="LeaveButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer" unique_id=1084051000]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Leave lobby"
 
-[node name="ServerLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+[node name="ServerLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content" unique_id=1928360049]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96862745, 0.5803922, 0.11764706, 1)
 autowrap_mode = 3
 
-[node name="RunningLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content"]
+[node name="RunningLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content" unique_id=1549546082]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -212,42 +209,41 @@ theme_override_colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="RightPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer"]
+[node name="RightPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer" unique_id=669971236]
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel"]
+[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel" unique_id=110167301]
 layout_mode = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
-theme_override_constants/margin_left = 16
 
-[node name="PlayerListContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding"]
+[node name="PlayerListContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding" unique_id=362760613]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer" unique_id=662659620]
 layout_mode = 2
-text = "Players in Lobby"
 theme_type_variation = &"HeaderLabel"
+text = "Players in Lobby"
 uppercase = true
 
-[node name="PlayerList" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer"]
+[node name="PlayerList" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer" unique_id=1586403956]
 custom_minimum_size = Vector2(0, 220)
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"InsetPanel"
 
-[node name="Scroll" type="ScrollContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer/PlayerList"]
+[node name="Scroll" type="ScrollContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer/PlayerList" unique_id=756967892]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Margin" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer/PlayerList/Scroll"]
+[node name="Margin" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer/PlayerList/Scroll" unique_id=987050970]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 8
@@ -255,15 +251,15 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="PlayerRows" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer/PlayerList/Scroll/Margin"]
+[node name="PlayerRows" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/Padding/PlayerListContainer/PlayerList/Scroll/Margin" unique_id=1000510021]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
+[connection signal="item_selected" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/MapSelectionContainer/MapDropdown" to="." method="_on_map_dropdown_item_selected"]
+[connection signal="item_selected" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer/GametypeDropdown" to="." method="_on_gametype_dropdown_item_selected"]
 [connection signal="pressed" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer/StartButton" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer/ReadyButton" to="." method="_on_ready_pressed"]
-[connection signal="item_selected" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/GametypeContainer/GametypeDropdown" to="." method="_on_gametype_dropdown_item_selected"]
 [connection signal="pressed" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer/SwitchTeamButton" to="." method="_on_switch_team_pressed"]
 [connection signal="pressed" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/ButtonsContainer/LeaveButton" to="." method="_on_leave_pressed"]
-[connection signal="item_selected" from="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/Content/MapSelectionContainer/MapDropdown" to="." method="_on_map_dropdown_item_selected"]

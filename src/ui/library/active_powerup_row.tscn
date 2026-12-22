@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bmdf7c5jucf8r"]
 
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-[node name="ActivePowerupRow" type="Control"]
+[node name="ActivePowerupRow" type="Control" unique_id=2033688690]
 custom_minimum_size = Vector2(190, 38)
 layout_mode = 3
 anchors_preset = 0
@@ -12,7 +12,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme = ExtResource("main_theme")
 
-[node name="BarBg" type="Panel" parent="."]
+[node name="BarBg" type="Panel" parent="." unique_id=1746343801]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +23,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"ActiveRowBg"
 
-[node name="BarFill" type="ColorRect" parent="."]
+[node name="BarFill" type="ColorRect" parent="." unique_id=1491731248]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -32,18 +32,19 @@ offset_left = 35.0
 offset_top = -4.0
 offset_right = 120.0
 offset_bottom = -1.0
+grow_vertical = 0
 mouse_filter = 2
 color = Color(0.298, 0.765, 0.42, 1)
 
-[node name="Thumb" type="Control" parent="."]
-layout_mode = 0
+[node name="Thumb" type="Control" parent="." unique_id=144673886]
+anchors_preset = 0
 offset_left = 10.0
 offset_top = 2.0
 offset_right = 34.0
 offset_bottom = 36.0
 mouse_filter = 2
 
-[node name="ShieldBar" type="ColorRect" parent="."]
+[node name="ShieldBar" type="ColorRect" parent="." unique_id=1299749235]
 visible = false
 layout_mode = 0
 offset_left = 35.0
@@ -53,7 +54,7 @@ offset_bottom = 33.0
 mouse_filter = 2
 color = Color(0.353, 0.663, 0.949, 1)
 
-[node name="NameLabel" type="Label" parent="."]
+[node name="NameLabel" type="Label" parent="." unique_id=783401886]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -66,7 +67,7 @@ theme_type_variation = &"ActiveName"
 text = "Switcheroo x2"
 vertical_alignment = 1
 
-[node name="UsesBadge" type="Label" parent="."]
+[node name="UsesBadge" type="Label" parent="." unique_id=1048251037]
 visible = false
 layout_mode = 1
 anchors_preset = 6

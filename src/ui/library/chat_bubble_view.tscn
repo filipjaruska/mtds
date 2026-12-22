@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ccwdia8i3aepj"]
 
-[ext_resource type="Script" path="res://src/ui/chat_bubble_view.gd" id="1_bubble"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Script" uid="uid://du0bbq316nwwk" path="res://src/ui/chat_bubble_view.gd" id="1_bubble"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-[node name="ChatBubbleView" type="PanelContainer"]
+[node name="ChatBubbleView" type="PanelContainer" unique_id=1976448809]
 visible = false
 offset_right = 120.0
 offset_bottom = 28.0
@@ -12,7 +12,7 @@ theme = ExtResource("main_theme")
 theme_type_variation = &"ChatBubble"
 script = ExtResource("1_bubble")
 
-[node name="Text" type="Label" parent="."]
+[node name="Text" type="Label" parent="." unique_id=861068075]
 layout_mode = 2
 theme_type_variation = &"ChatText"
 text = "anyone up for a 1v1?"

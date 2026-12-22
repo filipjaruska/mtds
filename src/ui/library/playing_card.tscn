@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://3arxe0rjchnj"]
 
-[ext_resource type="Script" path="res://src/ui/playing_card_view.gd" id="1_card"]
-[ext_resource type="Texture2D" path="res://src/assets/cards/card_back (tmp).png" id="2_back"]
+[ext_resource type="Script" uid="uid://cfxuxp3y6ymua" path="res://src/ui/playing_card_view.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://b0n20po3f4nxk" path="res://src/assets/cards/card_back (tmp).png" id="2_back"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_face"]
 bg_color = Color(0.9568627, 0.94509804, 0.91764706, 1)
@@ -17,7 +17,7 @@ corner_radius_bottom_left = 3
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 2
 
-[node name="PlayingCard" type="Control"]
+[node name="PlayingCard" type="Control" unique_id=1916041682]
 custom_minimum_size = Vector2(30, 42)
 layout_mode = 3
 anchors_preset = 0
@@ -27,7 +27,7 @@ pivot_offset = Vector2(15, 21)
 mouse_filter = 2
 script = ExtResource("1_card")
 
-[node name="Back" type="TextureRect" parent="."]
+[node name="Back" type="TextureRect" parent="." unique_id=786813136]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,7 +38,7 @@ mouse_filter = 2
 texture = ExtResource("2_back")
 expand_mode = 1
 
-[node name="Face" type="Panel" parent="."]
+[node name="Face" type="Panel" parent="." unique_id=1903410615]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -49,15 +49,14 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_face")
 
-[node name="Rank" type="Label" parent="Face"]
+[node name="Rank" type="Label" parent="Face" unique_id=1747750155]
 layout_mode = 0
 offset_left = 2.0
 offset_right = 30.0
 offset_bottom = 19.0
 theme_override_font_sizes/font_size = 14
-mouse_filter = 2
 
-[node name="Suit" type="TextureRect" parent="Face"]
+[node name="Suit" type="TextureRect" parent="Face" unique_id=542098496]
 layout_mode = 0
 offset_left = 10.4
 offset_top = 21.4

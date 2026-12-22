@@ -1,42 +1,42 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bgr42uupg15ie"]
 
-[node name="EventRow" type="PanelContainer"]
+[node name="EventRow" type="PanelContainer" unique_id=784498419]
 visible = false
 custom_minimum_size = Vector2(240, 0)
 mouse_filter = 2
 
-[node name="Column" type="VBoxContainer" parent="."]
+[node name="Column" type="VBoxContainer" parent="." unique_id=1188664928]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Row" type="HBoxContainer" parent="Column"]
+[node name="Row" type="HBoxContainer" parent="Column" unique_id=830364918]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Column/Row"]
+[node name="Icon" type="TextureRect" parent="Column/Row" unique_id=710171343]
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Column/Row"]
+[node name="Name" type="Label" parent="Column/Row" unique_id=1065083034]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Event"
 uppercase = true
 
-[node name="Status" type="Label" parent="Column/Row"]
+[node name="Status" type="Label" parent="Column/Row" unique_id=1478179764]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8156863, 0.83137256, 0.85882354, 1)
 text = "now"
 
-[node name="Bar" type="Control" parent="Column"]
+[node name="Bar" type="Control" parent="Column" unique_id=1601534859]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Back" type="ColorRect" parent="Column/Bar"]
+[node name="Back" type="ColorRect" parent="Column/Bar" unique_id=17737249]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,7 +46,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.11372549, 0.1254902, 0.14901961, 1)
 
-[node name="Fill" type="ColorRect" parent="Column/Bar"]
+[node name="Fill" type="ColorRect" parent="Column/Bar" unique_id=1403111728]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0

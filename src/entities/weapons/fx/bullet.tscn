@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bqucr7mm7py44"]
 
-[ext_resource type="Script" path="res://src/entities/weapons/bullet_fx.gd" id="1_bgg6a"]
+[ext_resource type="Script" uid="uid://blthst1syqhnl" path="res://src/entities/weapons/bullet_fx.gd" id="1_bgg6a"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hky4e"]
 blend_mode = 1

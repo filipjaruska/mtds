@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dhs15chokaqvd"]
 
-[ext_resource type="Script" path="res://src/systems/music/map_music.gd" id="1_music"]
-[ext_resource type="Script" path="res://src/systems/music/music_stem.gd" id="2_stem"]
+[ext_resource type="Script" uid="uid://b44ebw1v6oeff" path="res://src/systems/music/map_music.gd" id="1_music"]
+[ext_resource type="Script" uid="uid://ckpgcw83mkobd" path="res://src/systems/music/music_stem.gd" id="2_stem"]
 
-[node name="MapMusic" type="Node"]
+[node name="MapMusic" type="Node" unique_id=1061708384]
 editor_description = "A map's music in layers:
 1. Export the stems: one loop, all the same length (whole bars), all starting together, as .ogg. Put them in a folder here named after the map.
 2. Duplicate this scene into that folder, named after the map.
@@ -13,7 +13,7 @@ editor_description = "A map's music in layers:
 6. Drag the scene into the map. Clear these notes."
 script = ExtResource("1_music")
 
-[node name="bed" type="Node" parent="."]
+[node name="bed" type="Node" parent="." unique_id=1037557945]
 script = ExtResource("2_stem")
 spawn = 1.0
 normal = 1.0
@@ -22,7 +22,7 @@ streak = 1.0
 final_minute = 1.0
 results = 1.0
 
-[node name="drums" type="Node" parent="."]
+[node name="drums" type="Node" parent="." unique_id=1810563583]
 script = ExtResource("2_stem")
 fight = 1.0
 streak = 1.0

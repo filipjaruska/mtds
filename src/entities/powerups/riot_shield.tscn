@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dlk7vyi1sf7so"]
 
-[ext_resource type="Script" path="res://src/entities/powerups/riot_shield.gd" id="1_yuql7"]
+[ext_resource type="Script" uid="uid://c1erjyxn42ghx" path="res://src/entities/powerups/riot_shield.gd" id="1_yuql7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_t6ix6"]
 size = Vector2(10, 72)

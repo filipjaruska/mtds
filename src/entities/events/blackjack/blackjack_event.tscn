@@ -1,14 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bqj3cstqo1cu8"]
 
-[ext_resource type="Script" path="res://src/entities/events/blackjack/blackjack_event.gd" id="1_event"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/blackjack_win.tres" id="snd_2"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/cards/blackjack_lose.tres" id="snd_3"]
+[ext_resource type="Script" uid="uid://8amhgpjd4m8n" path="res://src/entities/events/blackjack/blackjack_event.gd" id="1_event"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/card_draw.tres" id="snd_1"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/blackjack_win.tres" id="snd_2"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/blackjack_lose.tres" id="snd_3"]
 
-[node name="Blackjack" type="Node2D"]
+[node name="Blackjack" type="Node2D" unique_id=680229550]
 script = ExtResource("1_event")
-game_name = "Blackjack"
-gate = &"blackjack"
 deal_sound = ExtResource("snd_1")
 win_sound = ExtResource("snd_2")
 lose_sound = ExtResource("snd_3")

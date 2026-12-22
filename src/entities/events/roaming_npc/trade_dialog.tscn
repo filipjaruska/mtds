@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dc8i7udaj6ly4"]
 
-[ext_resource type="Script" path="res://src/entities/events/roaming_npc/trade_dialog.gd" id="1_dialog"]
+[ext_resource type="Script" uid="uid://7lx1w7nuhufh" path="res://src/entities/events/roaming_npc/trade_dialog.gd" id="1_dialog"]
 
-[node name="TradeDialog" type="CanvasLayer"]
+[node name="TradeDialog" type="CanvasLayer" unique_id=1046688512]
 layer = 60
 script = ExtResource("1_dialog")
 
-[node name="Holder" type="Control" parent="."]
-layout_mode = 1
+[node name="Holder" type="Control" parent="." unique_id=1281484966]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -15,7 +15,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="Holder"]
+[node name="Panel" type="PanelContainer" parent="Holder" unique_id=1483698803]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -27,11 +27,11 @@ offset_bottom = -250.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="Column" type="VBoxContainer" parent="Holder/Panel"]
+[node name="Column" type="VBoxContainer" parent="Holder/Panel" unique_id=758063907]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Holder/Panel/Column"]
+[node name="Title" type="Label" parent="Holder/Panel/Column" unique_id=497276385]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96862745, 0.5803922, 0.11764706, 1)
 theme_override_font_sizes/font_size = 20
@@ -39,23 +39,23 @@ text = "Shady Fella"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Line" type="Label" parent="Holder/Panel/Column"]
+[node name="Line" type="Label" parent="Holder/Panel/Column" unique_id=2044943332]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8156863, 0.83137256, 0.85882354, 1)
 text = "Pick one"
 horizontal_alignment = 1
 
-[node name="Cards" type="HBoxContainer" parent="Holder/Panel/Column"]
+[node name="Cards" type="HBoxContainer" parent="Holder/Panel/Column" unique_id=1781721106]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="Bar" type="Control" parent="Holder/Panel/Column"]
+[node name="Bar" type="Control" parent="Holder/Panel/Column" unique_id=654643894]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Back" type="ColorRect" parent="Holder/Panel/Column/Bar"]
+[node name="Back" type="ColorRect" parent="Holder/Panel/Column/Bar" unique_id=250780992]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,7 +65,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.11372549, 0.1254902, 0.14901961, 1)
 
-[node name="Fill" type="ColorRect" parent="Holder/Panel/Column/Bar"]
+[node name="Fill" type="ColorRect" parent="Holder/Panel/Column/Bar" unique_id=104468555]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0

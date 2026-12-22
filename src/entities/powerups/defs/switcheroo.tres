@@ -1,35 +1,27 @@
-[gd_resource type="Resource" script_class="PowerupDef" format=3]
+[gd_resource type="Resource" script_class="PowerupDef" format=3 uid="uid://bwevwapqrelh2"]
 
-[ext_resource type="Script" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
+[ext_resource type="Script" uid="uid://8pfmt6luk2o4" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
 [ext_resource type="Texture2D" uid="uid://cc5wlexef0d8c" path="res://src/assets/cards/switcheroo (tmp).png" id="2_card"]
-[ext_resource type="Script" path="res://src/entities/powerups/card_modifiers.gd" id="3_mods"]
-[ext_resource type="Script" path="res://src/entities/powerups/abilities/switcheroo_ability.gd" id="4_ability"]
-
-[sub_resource type="Resource" id="Resource_mods"]
-script = ExtResource("3_mods")
-dash_cooldown_reduction = 0.25
+[ext_resource type="Script" uid="uid://dvitq10durxbh" path="res://src/entities/powerups/card_modifiers.gd" id="3_mods"]
+[ext_resource type="Script" uid="uid://b8cf1gd38gltq" path="res://src/entities/powerups/abilities/switcheroo_ability.gd" id="4_ability"]
 
 [sub_resource type="Resource" id="Resource_ability"]
 script = ExtResource("4_ability")
 reach = PackedFloat32Array(700, 1000, 1300, 1600)
 cone_degrees = PackedFloat32Array(15, 20, 25, 30)
-daze_from_stacks = 3
-daze_seconds = 1.0
-daze_speed = 0.3
+
+[sub_resource type="Resource" id="Resource_mods"]
+script = ExtResource("3_mods")
+dash_cooldown_reduction = 0.25
 
 [resource]
 script = ExtResource("1_def")
 id = &"switcheroo"
 display_name = "Switcheroo"
-card_texture = ExtResource("2_card")
 description = "Swap places with a target and dash more often."
+card_texture = ExtResource("2_card")
 rarity_color = Color(0, 1, 0, 1)
 duration = 20.0
-max_uses = 0
-uses_per_stack = 0
-consume_use_on_fire = false
-max_stack_count = 4
-stack_multiplier = 2.0
 stack_bonus_per_card = 0.05
 modifiers = SubResource("Resource_mods")
 ability = SubResource("Resource_ability")

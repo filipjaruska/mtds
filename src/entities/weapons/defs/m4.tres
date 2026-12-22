@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="WeaponDef" format=3]
+[gd_resource type="Resource" script_class="WeaponDef" format=3 uid="uid://dmpgsu6bw8etg"]
 
-[ext_resource type="Script" path="res://src/entities/weapons/weapon_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://src/entities/weapons/m4.tscn" id="2_view"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/m4_fire.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/m4_reload.tres" id="snd_2"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/m4_equip.tres" id="snd_3"]
+[ext_resource type="Script" uid="uid://bm634rd026621" path="res://src/entities/weapons/weapon_def.gd" id="1_def"]
+[ext_resource type="PackedScene" uid="uid://2iieesj84kw5" path="res://src/entities/weapons/m4.tscn" id="2_view"]
+[ext_resource type="AudioStream" uid="uid://dq4xy3a202n77" path="res://src/assets/sounds/weapons/m4_fire.tres" id="snd_1"]
+[ext_resource type="AudioStream" uid="uid://bk86by36v2ufx" path="res://src/assets/sounds/weapons/m4_reload.tres" id="snd_2"]
+[ext_resource type="AudioStream" uid="uid://bke735xuihfvb" path="res://src/assets/sounds/weapons/m4_equip.tres" id="snd_3"]
 
 [resource]
 script = ExtResource("1_def")
@@ -12,18 +12,15 @@ id = &"m4"
 display_name = "M4"
 fire_rate = 10.0
 spread_degrees = 3.5
-pellets = 1
-fire_pattern = "random"
 damage = 7.0
 armor_penetration = 0.1
 max_range = 720.0
-range_class = "standard"
 bullet_speed = 3200.0
 mag_size = 30
 reload_time = 2.4
 move_speed_mult = 0.8
 slow_duration = 0.15
-view_scene = ExtResource("2_view")
 fire_sound = ExtResource("snd_1")
 reload_sound = ExtResource("snd_2")
 equip_sound = ExtResource("snd_3")
+view_scene = ExtResource("2_view")

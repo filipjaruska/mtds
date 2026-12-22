@@ -1,28 +1,29 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://dop6nrie47db1"]
 
-[ext_resource type="Script" path="res://src/scenes/tutorial_map.gd" id="1_xn0vq"]
-[ext_resource type="PackedScene" path="res://src/entities/training_player.tscn" id="training_player"]
-[ext_resource type="PackedScene" path="res://src/entities/player/player.tscn" id="2_rquni"]
+[ext_resource type="Script" uid="uid://cwkcfj3xcxq3g" path="res://src/scenes/tutorial_map.gd" id="1_xn0vq"]
+[ext_resource type="PackedScene" uid="uid://qgub06sgnvml" path="res://src/entities/player/player.tscn" id="2_rquni"]
+[ext_resource type="Script" uid="uid://u6sxspcqbyvk" path="res://src/systems/events/event_spec.gd" id="3_4kbl0"]
 [ext_resource type="TileSet" path="res://src/assets/maps/tutorial/tiles.tres" id="3_uhttd"]
-[ext_resource type="PackedScene" path="res://src/entities/training_target.tscn" id="training_target"]
-[ext_resource type="PackedScene" path="res://src/entities/weapons/weapon_spawner.tscn" id="5_gl65t"]
+[ext_resource type="PackedScene" uid="uid://cfibjlbk1sl6t" path="res://src/entities/weapons/weapon_spawner.tscn" id="5_gl65t"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/shotgun.tres" id="6_squ5h"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/m4.tres" id="7_erutq"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/mp5.tres" id="8_wu3mo"]
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/m1903.tres" id="10_s73k3"]
-[ext_resource type="PackedScene" path="res://src/entities/powerups/powerup_spawner.tscn" id="11_vsbs7"]
+[ext_resource type="PackedScene" uid="uid://bm8k3y5n6qrst" path="res://src/entities/powerups/powerup_spawner.tscn" id="11_vsbs7"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/armor.tres" id="12_8rp4r"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/railshot.tres" id="13_8gqd2"]
 [ext_resource type="Resource" path="res://src/entities/powerups/defs/decoy.tres" id="15_bqqoq"]
-[ext_resource type="Script" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
 [ext_resource type="Resource" path="res://src/entities/events/shady_fella/shady_fella_spec.tres" id="shady_spec"]
+[ext_resource type="Script" uid="uid://dojgqwisc155n" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
+[ext_resource type="PackedScene" uid="uid://f2lgssghvvo1" path="res://src/entities/training_player.tscn" id="training_player"]
+[ext_resource type="PackedScene" uid="uid://jt7a42rmo5kx" path="res://src/entities/training_target.tscn" id="training_target"]
 
 [node name="Tutorial" type="Node2D" unique_id=668816745]
 script = ExtResource("1_xn0vq")
 playerScene = ExtResource("2_rquni")
 spawn_points_needed = 1
+events = Array[ExtResource("3_4kbl0")]([ExtResource("shady_spec")])
 match_seconds = 36000.0
-events = Array[Resource]([ExtResource("shady_spec")])
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=837490043]
 z_index = -10
@@ -36,18 +37,18 @@ tile_set = ExtResource("3_uhttd")
 [node name="SpawnLocations" type="Node2D" parent="." unique_id=1457242814]
 
 [node name="0" type="Marker2D" parent="SpawnLocations" unique_id=1948496662 groups=["PlayerSpawnLocation"]]
-script = ExtResource("spawn_point")
 position = Vector2(288, 416)
+script = ExtResource("spawn_point")
 
 [node name="Signs" type="Node2D" parent="." unique_id=755966821]
 
 [node name="Sign1" type="Label" parent="Signs" unique_id=1124445138]
-theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 96.0
 offset_top = 88.0
 offset_right = 928.0
 offset_bottom = 188.0
+theme_type_variation = &"WorldText"
 theme_override_font_sizes/font_size = 20
 text = "Move with {ui_up} {ui_left} {ui_down} {ui_right}, aim with the mouse.
 {dash} to dash, hold {ui_crouch} to slide.
@@ -55,48 +56,48 @@ Stand still and you see shots coming."
 horizontal_alignment = 1
 
 [node name="Sign2" type="Label" parent="Signs" unique_id=776191757]
-theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 1120.0
 offset_top = 88.0
 offset_right = 2080.0
 offset_bottom = 188.0
+theme_type_variation = &"WorldText"
 theme_override_font_sizes/font_size = 20
 text = "{shoot} to shoot, {reload} to reload.
 {interact} to pick up a weapon, {switch_weapon} to switch, {ui_drop_weapon} to drop."
 horizontal_alignment = 1
 
 [node name="Sign3" type="Label" parent="Signs" unique_id=374900208]
-theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 2152.0
 offset_top = 88.0
 offset_right = 3352.0
 offset_bottom = 188.0
+theme_type_variation = &"WorldText"
 theme_override_font_sizes/font_size = 20
 text = "{interact} to pick up a card, {powerup_slot_1} to {powerup_slot_4} to play it.
 Hold {powerup_shuffle} and press two slots with the same card to stack them."
 horizontal_alignment = 1
 
 [node name="Sign4" type="Label" parent="Signs" unique_id=286509121]
-theme_type_variation = &"WorldText"
 z_index = -1
 offset_left = 3424.0
 offset_top = 88.0
 offset_right = 5280.0
 offset_bottom = 188.0
+theme_type_variation = &"WorldText"
 theme_override_font_sizes/font_size = 20
 text = "Hold {ui_crouch} to crouch and see further.
 Try the M1903 on the far targets."
 horizontal_alignment = 1
 
-[node name="Sign5" type="Label" parent="Signs"]
-theme_type_variation = &"WorldText"
+[node name="Sign5" type="Label" parent="Signs" unique_id=1235572665]
 z_index = -1
 offset_left = 5472.0
 offset_top = 60.0
 offset_right = 7072.0
 offset_bottom = 188.0
+theme_type_variation = &"WorldText"
 theme_override_font_sizes/font_size = 20
 text = "Events turn up during a match.
 Shady Fella sells cards: walk up and press {interact}.
@@ -164,19 +165,19 @@ spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
 
-[node name="Stack_1" parent="CardDrops" instance=ExtResource("11_vsbs7")]
+[node name="Stack_1" parent="CardDrops" unique_id=122895540 instance=ExtResource("11_vsbs7")]
 position = Vector2(2848, 544)
 powerup_def = ExtResource("15_bqqoq")
 spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
 
-[node name="Stack_2" parent="CardDrops" instance=ExtResource("11_vsbs7")]
+[node name="Stack_2" parent="CardDrops" unique_id=1793404198 instance=ExtResource("11_vsbs7")]
 position = Vector2(3040, 544)
 powerup_def = ExtResource("15_bqqoq")
 spawn_frequency = 1.5
 max_powerups = 1
 use_spawn_area = false
 
-[node name="TrainingPlayer" parent="." instance=ExtResource("training_player")]
+[node name="TrainingPlayer" parent="." unique_id=500764213 instance=ExtResource("training_player")]
 position = Vector2(896, 640)

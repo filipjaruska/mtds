@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bpcwqvd75x7lj"]
 
-[ext_resource type="Script" path="res://src/entities/events/_templates/room_game.gd" id="1_event"]
+[ext_resource type="Script" uid="uid://be2w580rp7255" path="res://src/entities/events/_templates/room_game.gd" id="1_event"]
 
-[node name="RoomGame" type="Node2D"]
+[node name="RoomGame" type="Node2D" unique_id=1349461173]
 editor_description = "A room game: see the notes at the top of room_game.gd (duplicate both). On this root: name, the room's gate name, times, lines."
 script = ExtResource("1_event")
 game_name = "New game"

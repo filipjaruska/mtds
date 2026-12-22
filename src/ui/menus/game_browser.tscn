@@ -2,35 +2,32 @@
 
 [ext_resource type="Script" uid="uid://bdieepsumujil" path="res://src/ui/game_browser.gd" id="1_browser"]
 [ext_resource type="PackedScene" uid="uid://bc8fb0d072pqj" path="res://src/ui/library/menu_nav_bar.tscn" id="2_navbar"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-
-
-
-[node name="GameBrowser" type="Control"]
-theme = ExtResource("main_theme")
+[node name="GameBrowser" type="Control" unique_id=529142584]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("main_theme")
 script = ExtResource("1_browser")
 
-[node name="Background" type="Panel" parent="."]
-theme_type_variation = &"ScreenBackground"
+[node name="Background" type="Panel" parent="." unique_id=1050585562]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ScreenBackground"
 
-[node name="MenuNavBar" parent="." instance=ExtResource("2_navbar")]
+[node name="MenuNavBar" parent="." unique_id=1734602989 instance=ExtResource("2_navbar")]
 layout_mode = 1
 active_item = 1
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=256572436]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,81 +40,80 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="ContentPanel" type="PanelContainer" parent="MarginContainer"]
+[node name="ContentPanel" type="PanelContainer" parent="MarginContainer" unique_id=671472333]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_type_variation = &"ScreenPanel"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel" unique_id=402449378]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="Header" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]
+[node name="Header" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer" unique_id=1633019407]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Eyebrow" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="Eyebrow" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header" unique_id=2026045068]
 layout_mode = 2
-text = "ONLINE"
 theme_type_variation = &"EyebrowLabel"
+text = "ONLINE"
 uppercase = true
 
-[node name="Title" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="Title" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header" unique_id=770534704]
 layout_mode = 2
-text = "Game Browser"
 theme_type_variation = &"TitleLabel"
+text = "Game Browser"
 uppercase = true
 
-[node name="Subtitle" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header"]
+[node name="Subtitle" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/Header" unique_id=2016053784]
 layout_mode = 2
-text = "Join a live session or host one locally."
 theme_type_variation = &"MutedLabel"
+text = "Join a live session or host one locally."
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer" unique_id=905718093]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="LeftPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer"]
+[node name="LeftPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer" unique_id=1307478148]
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel"]
+[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel" unique_id=721377173]
 layout_mode = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
-theme_override_constants/margin_left = 16
 
-[node name="PlayerInfoContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding"]
+[node name="PlayerInfoContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding" unique_id=1627642550]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer" unique_id=1394462403]
 layout_mode = 2
-text = "Player Setup"
 theme_type_variation = &"HeaderLabel"
+text = "Player Setup"
 uppercase = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer" unique_id=255582213]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label2" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/HBoxContainer"]
+[node name="Label2" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/HBoxContainer" unique_id=538741106]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Name"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="NameShown" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/HBoxContainer"]
+[node name="NameShown" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/HBoxContainer" unique_id=238366373]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
@@ -125,105 +121,104 @@ size_flags_horizontal = 3
 text = "Player"
 vertical_alignment = 1
 
-[node name="InfoPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer"]
+[node name="InfoPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer" unique_id=1396300297]
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/InfoPanel"]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/InfoPanel" unique_id=733208243]
 layout_mode = 2
-theme_override_constants/margin_left = 18
+theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 14
-theme_override_constants/margin_left = 14
 
-[node name="RichTextLabel" type="RichTextLabel" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/InfoPanel/MarginContainer"]
+[node name="RichTextLabel" type="RichTextLabel" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/LeftPanel/Padding/PlayerInfoContainer/InfoPanel/MarginContainer" unique_id=431666692]
 layout_mode = 2
 bbcode_enabled = true
+text = "[b]Loadout preview[/b]
+
+This panel can later show your selected character, cosmetics, or party details before joining a match."
 fit_content = true
 scroll_active = false
-text = "[b]Loadout preview[/b]\n\nThis panel can later show your selected character, cosmetics, or party details before joining a match."
 
-[node name="RightPanel" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer"]
+[node name="RightPanel" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer" unique_id=344192697]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="GameListPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel"]
+[node name="GameListPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel" unique_id=460596581]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel"]
+[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel" unique_id=2058235289]
 layout_mode = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
-theme_override_constants/margin_left = 16
 
-[node name="GameListContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding"]
+[node name="GameListContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding" unique_id=1696287707]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="HeaderContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer"]
+[node name="HeaderContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer" unique_id=990900516]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer/HeaderContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer/HeaderContainer" unique_id=633844854]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Available Games"
 theme_type_variation = &"HeaderLabel"
+text = "Available Games"
 uppercase = true
 
-[node name="RefreshButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer/HeaderContainer"]
+[node name="RefreshButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer/HeaderContainer" unique_id=1313103222]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 text = "Refresh"
 
-[node name="GameList" type="ItemList" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer"]
+[node name="GameList" type="ItemList" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/GameListPanel/Padding/GameListContainer" unique_id=690890078]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 180)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ServerConnectPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel"]
+[node name="ServerConnectPanel" type="PanelContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel" unique_id=131482686]
 layout_mode = 2
 
-[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel"]
+[node name="Padding" type="MarginContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel" unique_id=145433686]
 layout_mode = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
-theme_override_constants/margin_left = 16
 
-[node name="ServerConnectContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding"]
+[node name="ServerConnectContainer" type="VBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding" unique_id=547408675]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer"]
+[node name="Label" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer" unique_id=1489137441]
 layout_mode = 2
-text = "Direct Connect"
 theme_type_variation = &"HeaderLabel"
+text = "Direct Connect"
 uppercase = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer" unique_id=781878264]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="AddressLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer"]
+[node name="AddressLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer" unique_id=1158567837]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Address"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="AddressInput" type="LineEdit" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer"]
+[node name="AddressInput" type="LineEdit" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer" unique_id=243546075]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
@@ -231,40 +226,40 @@ size_flags_horizontal = 3
 text = "localhost"
 placeholder_text = "IP Address"
 
-[node name="PortLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer"]
+[node name="PortLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer" unique_id=1152668804]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Port"
 vertical_alignment = 1
-theme_type_variation = &"MutedLabel"
 
-[node name="PortInput" type="LineEdit" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer"]
+[node name="PortInput" type="LineEdit" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/HBoxContainer" unique_id=615401747]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 38)
 layout_mode = 2
 text = "8080"
 placeholder_text = "Port"
 
-[node name="ButtonContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer"]
+[node name="ButtonContainer" type="HBoxContainer" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer" unique_id=1733194955]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="JoinButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/ButtonContainer"]
+[node name="JoinButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/ButtonContainer" unique_id=156726522]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Join Game"
 
-[node name="HostButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/ButtonContainer"]
+[node name="HostButton" type="Button" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer/ButtonContainer" unique_id=923513884]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Host Game"
 theme_type_variation = &"AccentButton"
+text = "Host Game"
 
-[node name="StatusLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer"]
+[node name="StatusLabel" type="Label" parent="MarginContainer/ContentPanel/VBoxContainer/HBoxContainer/RightPanel/ServerConnectPanel/Padding/ServerConnectContainer" unique_id=1515026575]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"

@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3 uid="uid://k2ipqfhrhy6c"]
 
 [ext_resource type="Script" uid="uid://bm634rd026621" path="res://src/entities/weapons/weapon_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://src/entities/weapons/katana.tscn" id="2_view"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/katana_swing.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/weapons/katana_equip.tres" id="snd_2"]
+[ext_resource type="PackedScene" uid="uid://b36auegmlpgxp" path="res://src/entities/weapons/katana.tscn" id="2_view"]
+[ext_resource type="AudioStream" uid="uid://djfs6ah05k2se" path="res://src/assets/sounds/weapons/katana_swing.tres" id="snd_1"]
+[ext_resource type="AudioStream" uid="uid://clyg7tovsautl" path="res://src/assets/sounds/weapons/katana_equip.tres" id="snd_2"]
 
 [resource]
 script = ExtResource("1_def")
@@ -18,7 +18,7 @@ reload_time = 0.1
 melee = true
 durability = 1
 kills_in_one_hit = true
-one_location = true
-view_scene = ExtResource("2_view")
 fire_sound = ExtResource("snd_1")
 equip_sound = ExtResource("snd_2")
+one_location = true
+view_scene = ExtResource("2_view")

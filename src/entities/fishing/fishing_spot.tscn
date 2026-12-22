@@ -1,26 +1,26 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bbekxrqwldbi5"]
 
-[ext_resource type="Script" path="res://src/entities/fishing/fishing_spot.gd" id="1_spot"]
-[ext_resource type="Texture2D" path="res://src/assets/fishing/bucket (tmp).svg" id="2_bucket"]
-[ext_resource type="Texture2D" path="res://src/assets/fishing/bobber (tmp).svg" id="3_bobber"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/fishing_cast.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/fishing_bite.tres" id="snd_2"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/fishing_catch.tres" id="snd_3"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/fishing_away.tres" id="snd_4"]
+[ext_resource type="Script" uid="uid://dv3jn0b656rro" path="res://src/entities/fishing/fishing_spot.gd" id="1_spot"]
+[ext_resource type="Texture2D" uid="uid://b02sy5d62sm2v" path="res://src/assets/fishing/bucket (tmp).svg" id="2_bucket"]
+[ext_resource type="Texture2D" uid="uid://4fba4q0xaaj" path="res://src/assets/fishing/bobber (tmp).svg" id="3_bobber"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/fishing_cast.tres" id="snd_1"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/fishing_bite.tres" id="snd_2"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/fishing_catch.tres" id="snd_3"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/fishing_away.tres" id="snd_4"]
 
-[node name="FishingSpot" type="Node2D"]
+[node name="FishingSpot" type="Node2D" unique_id=104008553]
 script = ExtResource("1_spot")
 cast_sound = ExtResource("snd_1")
 bite_sound = ExtResource("snd_2")
 catch_sound = ExtResource("snd_3")
 away_sound = ExtResource("snd_4")
 
-[node name="Bucket" type="Sprite2D" parent="."]
+[node name="Bucket" type="Sprite2D" parent="." unique_id=306146015]
 texture = ExtResource("2_bucket")
 
-[node name="Cast" type="Marker2D" parent="."]
+[node name="Cast" type="Marker2D" parent="." unique_id=350067382]
 position = Vector2(0, -96)
 
-[node name="Bobber" type="Sprite2D" parent="Cast"]
+[node name="Bobber" type="Sprite2D" parent="Cast" unique_id=49509696]
 z_index = 1
 texture = ExtResource("3_bobber")

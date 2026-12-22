@@ -1,30 +1,26 @@
-[gd_resource type="Resource" script_class="PowerupDef" format=3]
+[gd_resource type="Resource" script_class="PowerupDef" format=3 uid="uid://by7p1dg3a0cya"]
 
-[ext_resource type="Script" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://src/assets/cards/sixth_sense (tmp).svg" id="2_card"]
-[ext_resource type="Script" path="res://src/entities/powerups/card_modifiers.gd" id="3_mods"]
-[ext_resource type="Script" path="res://src/entities/powerups/abilities/sixth_sense_ability.gd" id="4_ability"]
+[ext_resource type="Script" uid="uid://8pfmt6luk2o4" path="res://src/entities/powerups/powerup_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://cmrr75ntnj2v6" path="res://src/assets/cards/sixth_sense (tmp).svg" id="2_card"]
+[ext_resource type="Script" uid="uid://dvitq10durxbh" path="res://src/entities/powerups/card_modifiers.gd" id="3_mods"]
+[ext_resource type="Script" uid="uid://boj4me4bg0fnn" path="res://src/entities/powerups/abilities/sixth_sense_ability.gd" id="4_ability"]
+
+[sub_resource type="Resource" id="Resource_ability"]
+script = ExtResource("4_ability")
 
 [sub_resource type="Resource" id="Resource_mods"]
 script = ExtResource("3_mods")
 move_speed_mult = 0.1
 
-[sub_resource type="Resource" id="Resource_ability"]
-script = ExtResource("4_ability")
-
 [resource]
 script = ExtResource("1_def")
 id = &"sixth_sense"
 display_name = "Sixth Sense"
-card_texture = ExtResource("2_card")
 description = "Sense nearby enemies and walk faster."
+card_texture = ExtResource("2_card")
 rarity_color = Color(0.18, 0.82, 0.91, 1)
 duration = 15.0
 duration_per_stack = 6.0
-max_uses = 0
-uses_per_stack = 0
-consume_use_on_fire = false
-max_stack_count = 4
 stack_multiplier = 1.0
 stack_bonus_per_card = 0.5
 modifiers = SubResource("Resource_mods")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://cslbakgrwn56g"]
+[gd_scene format=3 uid="uid://cslbakgrwn56g"]
 
 [ext_resource type="Script" uid="uid://mdurqy28abs5" path="res://src/entities/weapons/weapon_view.gd" id="1_bttd4"]
 [ext_resource type="Texture2D" uid="uid://brfoniiux05cq" path="res://src/assets/weapons/pistol/Pistol.base.png" id="3_cc8qp"]
@@ -40,26 +40,22 @@ _data = {
 &"Shooting": SubResource("Animation_qba67")
 }
 
-[node name="Pistol" type="Node2D" node_paths=PackedStringArray("muzzle", "sprite", "animation_player")]
+[node name="Pistol" type="Node2D" unique_id=1876456653 node_paths=PackedStringArray("muzzle", "sprite", "animation_player")]
 script = ExtResource("1_bttd4")
-shooting_animation = "Shooting"
-idle_animation = "Idle"
 muzzle = NodePath("Sprite2D/Muzzle")
 sprite = NodePath("Sprite2D")
 animation_player = NodePath("AnimationPlayer")
 metadata/_edit_vertical_guides_ = [290.0]
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1154137677]
 texture_filter = 1
 texture = ExtResource("3_cc8qp")
 hframes = 7
 
-[node name="Muzzle" type="Marker2D" parent="Sprite2D"]
+[node name="Muzzle" type="Marker2D" parent="Sprite2D" unique_id=427301304]
 position = Vector2(22, 0)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_8gak3")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=830651945]
+libraries/ = SubResource("AnimationLibrary_8gak3")
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

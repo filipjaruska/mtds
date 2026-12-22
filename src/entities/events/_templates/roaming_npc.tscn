@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bsnrqmhn03bkb"]
 
-[ext_resource type="Script" path="res://src/entities/events/roaming_npc/roaming_npc_event.gd" id="1_event"]
-[ext_resource type="Script" path="res://src/entities/events/npc_body.gd" id="2_body"]
-[ext_resource type="Texture2D" path="res://src/assets/icon.svg" id="3_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/npcs/shady_fella/cigarette (tmp).svg" id="4_cigarette"]
-[ext_resource type="Script" path="res://src/entities/events/glow_pulse.gd" id="5_glow"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/shady_appear.tres" id="snd_1"]
-[ext_resource type="AudioStreamRandomizer" path="res://src/assets/sounds/world/shady_leave.tres" id="snd_2"]
+[ext_resource type="Script" uid="uid://dfslwgtcwgupi" path="res://src/entities/events/roaming_npc/roaming_npc_event.gd" id="1_event"]
+[ext_resource type="Script" uid="uid://6sriw8h43y73" path="res://src/entities/events/npc_body.gd" id="2_body"]
+[ext_resource type="Texture2D" uid="uid://drgp18whtsyeg" path="res://src/assets/icon.svg" id="3_icon"]
+[ext_resource type="Texture2D" uid="uid://dpyxmx7j5bpms" path="res://src/assets/npcs/shady_fella/cigarette (tmp).svg" id="4_cigarette"]
+[ext_resource type="Script" uid="uid://o5cmtpy77k1j" path="res://src/entities/events/glow_pulse.gd" id="5_glow"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/shady_appear.tres" id="snd_1"]
+[ext_resource type="AudioStream" path="res://src/assets/sounds/world/shady_leave.tres" id="snd_2"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 22.0
@@ -19,7 +19,7 @@ properties/0/path = NodePath("Body:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
-[node name="RoamingNpc" type="Node2D"]
+[node name="RoamingNpc" type="Node2D" unique_id=936160197]
 editor_description = "A roaming NPC (like Shady Fella): wanders the map with cards; walk up to trade, shoot him and he drops one.
 1. Duplicate this scene into its own folder under src/entities/events/.
 2. On this root: name, numbers, lines, sounds (every field has a tooltip).
@@ -30,49 +30,49 @@ npc_name = "Roaming NPC"
 appear_sound = ExtResource("snd_1")
 leave_sound = ExtResource("snd_2")
 
-[node name="Body" type="CharacterBody2D" parent="."]
+[node name="Body" type="CharacterBody2D" parent="." unique_id=1406557378]
 collision_layer = 16
 collision_mask = 36
 script = ExtResource("2_body")
 
-[node name="Shape" type="CollisionShape2D" parent="Body"]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=577495116]
 shape = SubResource("CircleShape2D_body")
 
-[node name="Look" type="Node2D" parent="Body"]
+[node name="Look" type="Node2D" parent="Body" unique_id=569685192]
 
-[node name="Coat" type="Sprite2D" parent="Body/Look"]
+[node name="Coat" type="Sprite2D" parent="Body/Look" unique_id=73967278]
 modulate = Color(0.24, 0.2, 0.28, 1)
 scale = Vector2(0.44, 0.44)
 texture = ExtResource("3_icon")
 
-[node name="Shirt" type="Sprite2D" parent="Body/Look"]
+[node name="Shirt" type="Sprite2D" parent="Body/Look" unique_id=2145741263]
 modulate = Color(2.6, 2.4, 1.9, 1)
 rotation = 0.785398
 scale = Vector2(0.3, 0.3)
 texture = ExtResource("3_icon")
 
-[node name="Hat" type="Sprite2D" parent="Body/Look"]
+[node name="Hat" type="Sprite2D" parent="Body/Look" unique_id=1624131565]
 modulate = Color(0.14, 0.12, 0.16, 1)
 scale = Vector2(0.24, 0.24)
 texture = ExtResource("3_icon")
 
-[node name="Cigarette" type="Sprite2D" parent="Body/Look"]
+[node name="Cigarette" type="Sprite2D" parent="Body/Look" unique_id=911595268]
 position = Vector2(26, 12)
 rotation = 0.35
 texture = ExtResource("4_cigarette")
 script = ExtResource("5_glow")
 
-[node name="Name" type="Label" parent="Body"]
-theme_type_variation = &"WorldText"
-theme_override_colors/font_color = Color(0.8156863, 0.83137256, 0.85882354, 1)
+[node name="Name" type="Label" parent="Body" unique_id=844746670]
 offset_left = -90.0
 offset_top = 26.0
 offset_right = 90.0
 offset_bottom = 46.0
+theme_type_variation = &"WorldText"
+theme_override_colors/font_color = Color(0.8156863, 0.83137256, 0.85882354, 1)
 text = "Roaming NPC"
 horizontal_alignment = 1
 
-[node name="Prompt" type="Label" parent="Body"]
+[node name="Prompt" type="Label" parent="Body" unique_id=932157616]
 offset_left = -90.0
 offset_top = 48.0
 offset_right = 90.0
@@ -81,13 +81,12 @@ theme_type_variation = &"PromptTag"
 text = "[E] Trade"
 horizontal_alignment = 1
 
-[node name="Reach" type="Area2D" parent="Body"]
+[node name="Reach" type="Area2D" parent="Body" unique_id=871436081]
 collision_layer = 0
-collision_mask = 1
 monitorable = false
 
-[node name="Shape" type="CollisionShape2D" parent="Body/Reach"]
+[node name="Shape" type="CollisionShape2D" parent="Body/Reach" unique_id=504050791]
 shape = SubResource("CircleShape2D_reach")
 
-[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+[node name="Sync" type="MultiplayerSynchronizer" parent="." unique_id=610227590]
 replication_config = SubResource("SceneReplicationConfig_fella")

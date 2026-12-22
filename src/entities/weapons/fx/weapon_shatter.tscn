@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ckj8ni7365x7f"]
 
-[ext_resource type="Script" path="res://src/entities/weapons/fx/one_shot_effect.gd" id="1_iid0r"]
+[ext_resource type="Script" uid="uid://p62o8vb32okq" path="res://src/entities/weapons/fx/one_shot_effect.gd" id="1_iid0r"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ckr1k"]
 blend_mode = 1

@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://7g2tofuqmf8r"]
 
-[ext_resource type="Script" path="res://src/entities/powerups/decoy.gd" id="1_decoy"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_theme"]
+[ext_resource type="Script" uid="uid://dy2nemcrt17gq" path="res://src/entities/powerups/decoy.gd" id="1_decoy"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="2_theme"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_decoy"]
 radius = 26.0
@@ -14,40 +14,40 @@ properties/1/path = NodePath("Look:rotation")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="Decoy" type="CharacterBody2D"]
+[node name="Decoy" type="CharacterBody2D" unique_id=2144567597]
 collision_layer = 16
 collision_mask = 36
 motion_mode = 1
 script = ExtResource("1_decoy")
 
-[node name="Shape" type="CollisionShape2D" parent="."]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1414253053]
 shape = SubResource("CircleShape2D_decoy")
 
-[node name="Look" type="Node2D" parent="."]
+[node name="Look" type="Node2D" parent="." unique_id=1256632359]
 
-[node name="Sprite" type="Sprite2D" parent="Look"]
+[node name="Sprite" type="Sprite2D" parent="Look" unique_id=867408908]
 
-[node name="Hand" type="Node2D" parent="Look"]
+[node name="Hand" type="Node2D" parent="Look" unique_id=794900582]
 position = Vector2(38, 0)
 
-[node name="NameLabel" type="Label" parent="."]
+[node name="NameLabel" type="Label" parent="." unique_id=1983711982]
 z_index = 10
 offset_left = -23.0
 offset_top = -49.0
 offset_right = 24.0
 offset_bottom = -26.0
 theme = ExtResource("2_theme")
-text = "Name"
 theme_type_variation = &"NameTag"
+text = "Name"
 
-[node name="HealthBar" type="ProgressBar" parent="."]
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=1247016346]
 offset_left = -25.0
 offset_top = -52.0
 offset_right = 25.0
 offset_bottom = -44.0
 theme = ExtResource("2_theme")
-show_percentage = false
 theme_type_variation = &"HealthBar"
+show_percentage = false
 
-[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+[node name="Sync" type="MultiplayerSynchronizer" parent="." unique_id=72774448]
 replication_config = SubResource("SceneReplicationConfig_decoy")

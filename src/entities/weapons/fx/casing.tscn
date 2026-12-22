@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bujlbptaeqal8"]
 
 [node name="Casing" type="Polygon2D" unique_id=1915630022]
 z_index = 1

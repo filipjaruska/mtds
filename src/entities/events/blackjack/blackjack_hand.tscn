@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cmovvgi7a4kgc"]
 
-[node name="Hand" type="Node2D"]
+[node name="Hand" type="Node2D" unique_id=891178253]
 z_index = 2
 
-[node name="Total" type="Label" parent="."]
+[node name="Total" type="Label" parent="." unique_id=1161282899]
 offset_left = -60.0
 offset_top = 23.0
 offset_right = 60.0

@@ -1,28 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://vcrt330ktf1n"]
 
-[ext_resource type="Script" path="res://src/ui/library/history_row.gd" id="1_row"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
+[ext_resource type="Script" uid="uid://c3awbxu3psbc8" path="res://src/ui/library/history_row.gd" id="1_row"]
+[ext_resource type="Theme" uid="uid://ebvnu7nbl7jo" path="res://src/ui/theme/main_theme.tres" id="main_theme"]
 
-[node name="HistoryRow" type="PanelContainer"]
+[node name="HistoryRow" type="PanelContainer" unique_id=459740114]
 custom_minimum_size = Vector2(0, 40)
 mouse_filter = 2
 theme = ExtResource("main_theme")
 theme_type_variation = &"ScoreRow"
 script = ExtResource("1_row")
 
-[node name="Columns" type="HBoxContainer" parent="."]
+[node name="Columns" type="HBoxContainer" parent="." unique_id=249511083]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="Result" type="Label" parent="Columns"]
+[node name="Result" type="Label" parent="Columns" unique_id=1539480398]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 theme_type_variation = &"StatLabel"
 text = "Result"
 vertical_alignment = 1
 
-[node name="Mode" type="Label" parent="Columns"]
+[node name="Mode" type="Label" parent="Columns" unique_id=1280155119]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
@@ -31,7 +31,7 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="Kills" type="Label" parent="Columns"]
+[node name="Kills" type="Label" parent="Columns" unique_id=975770126]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"StatLabel"
@@ -39,7 +39,7 @@ text = "Kills"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Deaths" type="Label" parent="Columns"]
+[node name="Deaths" type="Label" parent="Columns" unique_id=1112412455]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"StatLabel"
@@ -47,7 +47,7 @@ text = "Deaths"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Damage" type="Label" parent="Columns"]
+[node name="Damage" type="Label" parent="Columns" unique_id=2046614070]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 theme_type_variation = &"StatLabel"
@@ -55,7 +55,7 @@ text = "Damage"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Xp" type="Label" parent="Columns"]
+[node name="Xp" type="Label" parent="Columns" unique_id=1009145627]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"StatLabel"
@@ -63,7 +63,7 @@ text = "Xp"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Date" type="Label" parent="Columns"]
+[node name="Date" type="Label" parent="Columns" unique_id=2040207723]
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 theme_type_variation = &"MutedLabel"

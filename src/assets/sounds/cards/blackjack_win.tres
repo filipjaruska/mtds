@@ -1,12 +1,11 @@
-[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3]
+[gd_resource type="AudioStreamRandomizer" script_class="SoundEffect" format=3 uid="uid://bhm7fqyxc0j8k"]
 
-[ext_resource type="Script" path="res://src/systems/sound_effect.gd" id="1_fx"]
-[ext_resource type="AudioStream" path="res://src/assets/sounds/cards/chips_gather_2.wav" id="2_take"]
+[ext_resource type="Script" uid="uid://y5f4pqu14jm5" path="res://src/systems/sound_effect.gd" id="1_fx"]
+[ext_resource type="AudioStream" uid="uid://ulivi0734j0c" path="res://src/assets/sounds/cards/chips_gather_2.wav" id="2_take"]
 
 [resource]
-script = ExtResource("1_fx")
-volume_db = -12.0
 playback_mode = 1
-random_pitch = 1.0
 streams_count = 1
 stream_0/stream = ExtResource("2_take")
+script = ExtResource("1_fx")
+volume_db = -12.0
