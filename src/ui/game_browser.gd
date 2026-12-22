@@ -12,6 +12,9 @@ const GAMES := [
 
 var peer: ENetMultiplayerPeer
 var _connection_timer: Timer
+## What was typed, saved once the connection works.
+var _joining_address := ""
+var _joining_port := 0
 
 @onready var _name_shown: Label = %NameShown
 @onready var address_input: LineEdit = %AddressInput
@@ -38,11 +41,15 @@ func _ready() -> void:
 	game_list.item_activated.connect(_on_game_selected)
 
 	_name_shown.text = GameSettings.player_name
+	if GameSettings.last_address != "":
+		address_input.text = GameSettings.last_address
+		port_input.text = str(GameSettings.last_port)
 	_show_status("")
 	_populate_game_list()
 
 func _join_game() -> void:
 	var address := address_input.text.strip_edges()
+	_joining_address = address
 	if address.to_lower() == "localhost":
 		address = "127.0.0.1"
 	if address.is_empty():
@@ -56,6 +63,7 @@ func _join_game() -> void:
 			return
 		address = found
 	var port := _port()
+	_joining_port = port
 	peer = ENetMultiplayerPeer.new()
 	var error := peer.create_client(address, port)
 	if error != OK:
@@ -85,6 +93,7 @@ func _host_game() -> void:
 
 func _on_connected_to_server() -> void:
 	_connection_timer.stop()
+	GameSettings.remember_server(_joining_address, _joining_port)
 	EventManager.connected_to_host.emit()
 	GameManager.local_player_name = GameSettings.player_name
 	get_tree().change_scene_to_file("res://src/ui/menus/lobby.tscn")

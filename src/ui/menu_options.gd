@@ -73,7 +73,7 @@ func _ready() -> void:
 	_tab_container.set_tab_title(0, "Game")
 	resolution.item_selected.connect(on_resolution_selected)
 	var screen := DisplayServer.screen_get_size()
-	var current := DisplayServer.window_get_size()
+	var current := GameSettings.window_size if GameSettings.window_size != Vector2i.ZERO else DisplayServer.window_get_size()
 	for label: String in RESOLUTION:
 		var size: Vector2i = RESOLUTION[label]
 		if size.x > screen.x or size.y > screen.y:
@@ -82,7 +82,7 @@ func _ready() -> void:
 		if size == current:
 			resolution.select(resolution.item_count - 1)
 
-	fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 	_setup_keybind_rows()
 	_refresh_all_binding_labels()
 	_apply_options_theme()
@@ -111,17 +111,11 @@ func _on_skip_splash_toggled(toggled_on: bool) -> void:
 func on_resolution_selected(index: int) -> void:
 	var selected_text := resolution.get_item_text(index)
 	if RESOLUTION.has(selected_text):
-		var size: Vector2i = RESOLUTION[selected_text]
-		DisplayServer.window_set_size(size)
-		var screen := DisplayServer.screen_get_usable_rect()
-		DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
+		GameSettings.set_window_size(RESOLUTION[selected_text])
 
 
 func _on_check_button_toggled(toggled_on: bool) -> void:
-	if toggled_on:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	GameSettings.set_fullscreen(toggled_on)
 
 
 func _setup_keybind_rows() -> void:

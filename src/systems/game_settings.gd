@@ -4,11 +4,11 @@ extends Node
 const SECTION := "game"
 const KEYBINDS_SECTION := "keybinds"
 const AUDIO_SECTION := "audio"
+const DISPLAY_SECTION := "display"
+const JOIN_SECTION := "join"
 
 ## Buses with a volume slider in Options. Defaults are in default_bus_layout.tres.
 const VOLUME_BUSES: Array[String] = ["Master", "Music", "SFX", "UI"]
-## Music volumes saved before the game had music reset to the default.
-const MUSIC_SET_KEY := "music_volume_chosen"
 
 ## Actions shown in Options > Keybinds (keyboard/mouse).
 const REBINDABLE_ACTIONS: Array[String] = [
@@ -34,11 +34,17 @@ const REBINDABLE_ACTIONS: Array[String] = [
 
 const MOVEMENT_ACTIONS: Array[String] = ["ui_up", "ui_down", "ui_left", "ui_right"]
 
-var skip_splash: bool = true
-## The tutorial auto-plays only on first launch. Old settings files count as seen.
+var skip_splash: bool = false
+## The tutorial auto-plays only on first launch.
 var tutorial_seen: bool = false
 var player_color: Color = Color.WHITE
 var player_name: String = "Player"
+## Windowed size; zero = the project's default.
+var window_size := Vector2i.ZERO
+var fullscreen := false
+## The last server joined, for the Play screen. Empty = none yet.
+var last_address := ""
+var last_port := 0
 
 ## Name or color changed.
 signal profile_changed
@@ -51,7 +57,7 @@ func _ready() -> void:
 	_settings_path = _resolve_settings_path()
 	_store_default_keybinds()
 	load_settings()
-	_ensure_dash_does_not_use_shift()
+	_apply_window()
 
 
 func _resolve_settings_path() -> String:
@@ -76,14 +82,17 @@ func load_settings() -> void:
 		return
 
 	skip_splash = bool(config.get_value(SECTION, "skip_splash", false))
-	tutorial_seen = bool(config.get_value(SECTION, "tutorial_seen", true))
+	tutorial_seen = bool(config.get_value(SECTION, "tutorial_seen", false))
 	var saved_color: Variant = config.get_value(SECTION, "player_color", Color.WHITE)
 	if saved_color is Color:
 		player_color = saved_color
-	elif typeof(saved_color) == TYPE_STRING:
-		player_color = Color.html(str(saved_color))
 	player_color.a = 1.0
 	player_name = clean_name(str(config.get_value(SECTION, "player_name", "Player")))
+	var saved_size: Variant = config.get_value(DISPLAY_SECTION, "window_size", Vector2i.ZERO)
+	window_size = saved_size if saved_size is Vector2i else Vector2i.ZERO
+	fullscreen = bool(config.get_value(DISPLAY_SECTION, "fullscreen", false))
+	last_address = str(config.get_value(JOIN_SECTION, "address", ""))
+	last_port = int(config.get_value(JOIN_SECTION, "port", 0))
 	_load_keybinds(config)
 	_load_volumes(config)
 
@@ -95,11 +104,14 @@ func save_settings() -> void:
 	config.set_value(SECTION, "tutorial_seen", tutorial_seen)
 	config.set_value(SECTION, "player_color", player_color)
 	config.set_value(SECTION, "player_name", player_name)
+	config.set_value(DISPLAY_SECTION, "window_size", window_size)
+	config.set_value(DISPLAY_SECTION, "fullscreen", fullscreen)
+	config.set_value(JOIN_SECTION, "address", last_address)
+	config.set_value(JOIN_SECTION, "port", last_port)
 	_save_keybinds(config)
 	for bus_name: String in VOLUME_BUSES:
 		if AudioServer.get_bus_index(bus_name) >= 0:
 			config.set_value(AUDIO_SECTION, bus_name, get_bus_volume(bus_name))
-	config.set_value(AUDIO_SECTION, MUSIC_SET_KEY, true)
 	config.save(_settings_path)
 
 
@@ -128,10 +140,7 @@ func _apply_bus_volume(bus_name: String, linear: float) -> void:
 		AudioServer.set_bus_volume_db(index, linear_to_db(linear))
 
 func _load_volumes(config: ConfigFile) -> void:
-	var music_set := config.has_section_key(AUDIO_SECTION, MUSIC_SET_KEY)
 	for bus_name: String in VOLUME_BUSES:
-		if bus_name == "Music" and not music_set:
-			continue
 		if config.has_section_key(AUDIO_SECTION, bus_name):
 			_apply_bus_volume(bus_name, float(config.get_value(AUDIO_SECTION, bus_name)))
 
@@ -144,6 +153,36 @@ func mark_tutorial_seen() -> void:
 
 func set_skip_splash(enabled: bool) -> void:
 	skip_splash = enabled
+	save_settings()
+
+
+## Sizes that don't fit the screen are kept for a bigger one.
+func set_window_size(size: Vector2i) -> void:
+	window_size = size
+	_apply_window()
+	save_settings()
+
+func set_fullscreen(enabled: bool) -> void:
+	fullscreen = enabled
+	_apply_window()
+	save_settings()
+
+func _apply_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if fullscreen:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	var screen := DisplayServer.screen_get_usable_rect()
+	if window_size == Vector2i.ZERO or window_size.x > screen.size.x or window_size.y > screen.size.y:
+		return
+	DisplayServer.window_set_size(window_size)
+	DisplayServer.window_set_position(screen.position + (screen.size - window_size) / 2)
+
+func remember_server(address: String, port: int) -> void:
+	last_address = address
+	last_port = port
 	save_settings()
 
 
@@ -204,28 +243,9 @@ func _load_keybinds(config: ConfigFile) -> void:
 			if _is_joypad_event(event):
 				InputMap.action_add_event(action, event.duplicate())
 
-	_ensure_dash_does_not_use_shift()
-
 
 func _is_joypad_event(event: InputEvent) -> bool:
 	return event is InputEventJoypadButton or event is InputEventJoypadMotion
-
-
-## Shift is the shuffle-merge key; old saves may still have it on dash.
-func _ensure_dash_does_not_use_shift() -> void:
-	if not InputMap.has_action("dash"):
-		return
-	var removed := false
-	for event: InputEvent in InputMap.action_get_events("dash"):
-		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_SHIFT:
-			InputMap.action_erase_event("dash", event)
-			removed = true
-	if removed and InputMap.action_get_events("dash").is_empty():
-		var space := InputEventKey.new()
-		space.physical_keycode = KEY_SPACE
-		InputMap.action_add_event("dash", space)
-	if removed:
-		save_settings()
 
 
 func reset_keybinds_to_defaults() -> void:
