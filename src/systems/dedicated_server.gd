@@ -57,14 +57,19 @@ func _ready() -> void:
 	min_players = options.min_players
 	GameManager.dedicated_server = true
 	GameManager.local_player_name = "Server"
+	var maps := _maps()
+	if maps.is_empty():
+		_log("no maps in %s; quitting" % MAPS_DIR)
+		get_tree().quit(1)
+		return
 	if not _listen(port):
 		_log("could not listen on port %d (in use?); quitting" % port)
 		get_tree().quit(1)
 		return
-	var first_map := map_path(options.map) if options.map != "" else _maps()[0]
+	var first_map := map_path(options.map) if options.map != "" else maps[0]
 	if first_map == "":
-		_log("no map called %s; using %s" % [options.map, _maps()[0].get_file()])
-		first_map = _maps()[0]
+		_log("no map called %s; using %s" % [options.map, maps[0].get_file()])
+		first_map = maps[0]
 	GameManager.set_map(first_map)
 	_set_mode(options.mode)
 	multiplayer.peer_connected.connect(func(id: int) -> void: _log("player %d connected" % id))
@@ -91,11 +96,15 @@ static func is_tailscale(address: String) -> bool:
 	var parts := address.split(".")
 	return parts.size() == 4 and parts[0] == "100" and parts[1].to_int() >= 64 and parts[1].to_int() <= 127
 
+## Opens the new port before closing the old one, so a failure keeps the server where it was.
 func _listen(on_port: int) -> bool:
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_server(on_port, GameManager.MAX_PLAYERS) != OK:
 		return false
 	peer.get_host().compress(ENetConnection.COMPRESS_RANGE_CODER)
+	var old := multiplayer.multiplayer_peer
+	if old is ENetMultiplayerPeer:
+		old.close()
 	multiplayer.multiplayer_peer = peer
 	return true
 
@@ -222,6 +231,8 @@ func run_command(line: String) -> bool:
 				_log("the port can only change in the lobby")
 			elif not arg.is_valid_int():
 				_log("usage: port N")
+			elif arg.to_int() == port:
+				_log("already on port %d" % port)
 			else:
 				_log("moving to port %s: everyone connected is dropped" % arg)
 				if _listen(arg.to_int()):
@@ -231,7 +242,6 @@ func run_command(line: String) -> bool:
 					get_tree().change_scene_to_file(LOBBY_SCENE)
 				else:
 					_log("could not listen on port %s; staying on %d" % [arg, port])
-					_listen(port)
 		"start":
 			start_match()
 		"end":
