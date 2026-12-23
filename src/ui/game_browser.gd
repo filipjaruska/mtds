@@ -1,7 +1,8 @@
 extends Control
-## Play screen: host, or join by address. The server list is a placeholder.
+## Play screen: host, or join by address. The list holds the local server and
+## every server joined before (GameSettings.servers): click fills the address,
+## double-click joins, Delete forgets a saved one.
 
-## Placeholder until there's a real server list.
 const GAMES := [
 	{"name": "Local Server", "address": "localhost", "port": 8080},
 ]
@@ -15,6 +16,7 @@ var _connection_timer: Timer
 ## What was typed, saved once the connection works.
 var _joining_address := ""
 var _joining_port := 0
+var _address_before := ""
 
 @onready var _name_shown: Label = %NameShown
 @onready var address_input: LineEdit = %AddressInput
@@ -38,16 +40,21 @@ func _ready() -> void:
 	join_button.pressed.connect(_join_game)
 	host_button.pressed.connect(_host_game)
 	refresh_button.pressed.connect(_populate_game_list)
-	game_list.item_activated.connect(_on_game_selected)
+	game_list.item_selected.connect(_on_game_selected)
+	game_list.item_activated.connect(_on_game_activated)
+	game_list.gui_input.connect(_on_game_list_input)
+	address_input.text_changed.connect(_on_address_changed)
 
 	_name_shown.text = GameSettings.player_name
 	if GameSettings.last_address != "":
 		address_input.text = GameSettings.last_address
 		port_input.text = str(GameSettings.last_port)
+	_address_before = address_input.text
 	_show_status("")
 	_populate_game_list()
 
 func _join_game() -> void:
+	_split_typed_address()
 	var address := address_input.text.strip_edges()
 	_joining_address = address
 	if address.to_lower() == "localhost":
@@ -131,11 +138,79 @@ func _set_ui_enabled(enabled: bool) -> void:
 
 func _populate_game_list() -> void:
 	game_list.clear()
-	for game in GAMES:
-		game_list.add_item("%s - %s:%d" % [game.name, game.address, game.port])
+	for game in list_entries(GAMES, GameSettings.servers):
+		var index := game_list.add_item(game.label)
+		game_list.set_item_metadata(index, game)
+		if game.saved:
+			game_list.set_item_tooltip(index, "Del: forget")
 
 func _on_game_selected(index: int) -> void:
-	if index < 0 or index >= GAMES.size():
+	var game: Dictionary = game_list.get_item_metadata(index)
+	address_input.text = game.address
+	port_input.text = str(game.port)
+	_address_before = address_input.text
+
+func _on_game_activated(index: int) -> void:
+	_on_game_selected(index)
+	_join_game()
+
+func _on_game_list_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and event.keycode == KEY_DELETE):
 		return
-	address_input.text = GAMES[index].address
-	port_input.text = str(GAMES[index].port)
+	for index in game_list.get_selected_items():
+		var game: Dictionary = game_list.get_item_metadata(index)
+		if game.saved:
+			GameSettings.forget_server(game.entry)
+	_populate_game_list()
+
+## A pasted "address:port" goes into both fields. Typing waits for Join, so
+## the port isn't split off halfway.
+func _on_address_changed(text: String) -> void:
+	# Ctrl+V (even over a longer selection), or several characters at once (the right-click menu).
+	var pasted := Input.is_action_pressed(&"ui_paste") or text.length() - _address_before.length() > 1
+	_address_before = text
+	if pasted:
+		_split_typed_address()
+
+func _split_typed_address() -> void:
+	var parts := split_address(address_input.text)
+	if parts.is_empty():
+		return
+	address_input.text = parts.address
+	address_input.caret_column = address_input.text.length()
+	port_input.text = str(parts.port)
+	_address_before = address_input.text
+
+## "host:port" or "[ipv6]:port" -> {address, port}; {} when there's no port in it.
+static func split_address(text: String) -> Dictionary:
+	var trimmed := text.strip_edges()
+	var host := ""
+	var port_text := ""
+	if trimmed.begins_with("["):
+		var close := trimmed.find("]")
+		if close < 0 or not trimmed.substr(close + 1).begins_with(":"):
+			return {}
+		host = trimmed.substr(1, close - 1)
+		port_text = trimmed.substr(close + 2)
+	elif trimmed.count(":") == 1:
+		host = trimmed.get_slice(":", 0)
+		port_text = trimmed.get_slice(":", 1)
+	else:
+		return {} # no port, or a bare IPv6 address
+	if host.is_empty() or not port_text.is_valid_int() or port_text.to_int() < 1 or port_text.to_int() > 65535:
+		return {}
+	return {"address": host, "port": port_text.to_int()}
+
+## The fixed games, then saved servers ("address:port", newest first) that aren't one of them.
+static func list_entries(games: Array, saved: Array) -> Array:
+	var out: Array = []
+	for game in games:
+		out.append({"label": "%s - %s:%d" % [game.name, game.address, game.port], "address": game.address,
+			"port": game.port, "saved": false, "entry": "%s:%d" % [game.address, game.port]})
+	for entry: String in saved:
+		var cut := entry.rfind(":")
+		if cut <= 0 or out.any(func(g): return g.entry == entry):
+			continue
+		out.append({"label": entry, "address": entry.substr(0, cut), "port": entry.substr(cut + 1).to_int(),
+			"saved": true, "entry": entry})
+	return out

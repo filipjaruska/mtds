@@ -45,6 +45,9 @@ var fullscreen := false
 ## The last server joined, for the Play screen. Empty = none yet.
 var last_address := ""
 var last_port := 0
+## Servers joined before, newest first ("address:port"), listed on the Play screen.
+var servers: Array[String] = []
+const MAX_SERVERS := 10
 
 ## Name or color changed.
 signal profile_changed
@@ -93,6 +96,9 @@ func load_settings() -> void:
 	fullscreen = bool(config.get_value(DISPLAY_SECTION, "fullscreen", false))
 	last_address = str(config.get_value(JOIN_SECTION, "address", ""))
 	last_port = int(config.get_value(JOIN_SECTION, "port", 0))
+	servers.clear()
+	for entry in config.get_value(JOIN_SECTION, "servers", PackedStringArray()):
+		servers.append(str(entry))
 	_load_keybinds(config)
 	_load_volumes(config)
 
@@ -108,6 +114,7 @@ func save_settings() -> void:
 	config.set_value(DISPLAY_SECTION, "fullscreen", fullscreen)
 	config.set_value(JOIN_SECTION, "address", last_address)
 	config.set_value(JOIN_SECTION, "port", last_port)
+	config.set_value(JOIN_SECTION, "servers", PackedStringArray(servers))
 	_save_keybinds(config)
 	for bus_name: String in VOLUME_BUSES:
 		if AudioServer.get_bus_index(bus_name) >= 0:
@@ -183,6 +190,14 @@ func _apply_window() -> void:
 func remember_server(address: String, port: int) -> void:
 	last_address = address
 	last_port = port
+	var entry := "%s:%d" % [address, port]
+	servers.erase(entry)
+	servers.push_front(entry)
+	servers.resize(mini(servers.size(), MAX_SERVERS))
+	save_settings()
+
+func forget_server(entry: String) -> void:
+	servers.erase(entry)
 	save_settings()
 
 
