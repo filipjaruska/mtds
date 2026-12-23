@@ -19,6 +19,8 @@ var regen_tick_interval: float = RULES.regen_tick_seconds
 var max_health: float
 var current_health: float
 var is_dead: bool = false
+## Host: match time of the last death (NetClock); shots fired before it still land.
+var died_at := -INF
 ## Every peer: temporarily out of the match (maid fight). See pocket().
 var pocketed: bool = false
 var _pocket_layers := {}
@@ -150,6 +152,7 @@ func heal(amount: float) -> void:
 
 func _die(attacker_id: int) -> void:
 	is_dead = true
+	died_at = NetClock.now()
 	heal_timer.stop()
 	if _burn_until > 0:
 		_stop_burning()

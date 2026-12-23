@@ -68,7 +68,7 @@ func _process(_delta: float) -> void:
 	if powerup_manager == null:
 		return
 	if powerup_manager.has_free_slot():
-		_request_pickup.rpc_id(1)
+		NetClock.ask_host(self, &"_request_pickup")
 	else:
 		_show_inventory_full_feedback()
 

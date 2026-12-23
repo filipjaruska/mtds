@@ -23,6 +23,8 @@ const MAX_DELAY := 0.25
 const RETIME := 0.1
 ## Before any updates arrived.
 const START_DELAY := 0.03
+## The host's own requests wait at most this long (s).
+const MAX_HOST_LAG := 0.15
 
 ## Seconds other players are drawn in the past.
 var delay := START_DELAY
@@ -47,6 +49,33 @@ func now() -> float:
 ## When other players are drawn (and where the host rewinds them to for this peer's shots).
 func render_time() -> float:
 	return now() - delay
+
+## Host: about how long the other players' requests take to reach it (half
+## their average round trip). Its own shots and pickups wait this long, so
+## hosting wins no races. Zero on a client, alone, or off ENet.
+func host_lag() -> float:
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if peer == null or not multiplayer.is_server():
+		return 0.0
+	var total := 0.0
+	var count := 0
+	for id in multiplayer.get_peers():
+		var other := peer.get_peer(id)
+		if other:
+			total += other.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) / 2000.0
+			count += 1
+	return minf(total / count, MAX_HOST_LAG) if count > 0 else 0.0
+
+## Asks the host to run `method` on `node` (an "any_peer", "call_local" RPC).
+## On the host it waits host_lag() first, like everyone else's request.
+func ask_host(node: Node, method: StringName) -> void:
+	if multiplayer.is_server():
+		var wait := host_lag()
+		if wait > 0.0:
+			await get_tree().create_timer(wait, true, true).timeout
+			if not is_instance_valid(node) or not node.is_inside_tree():
+				return
+	node.rpc_id(1, method)
 
 ## A player's update stamped `stamp` arrived; `step` is the time since its previous one.
 func note_update(stamp: float, step: float) -> void:

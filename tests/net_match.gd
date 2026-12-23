@@ -67,6 +67,27 @@ func finish() -> void:
 func _map() -> Node:
 	return root.get_node_or_null(_map_name)
 
+## Client: when the host kills it, asks for one shot pulled just before dying
+## (a trade: it lands) and one pulled after (refused).
+func _trade_on_death(me: Node2D, host: Node2D) -> void:
+	var clock = root.get_node("NetClock")
+	var health = me.get_health_component()
+	var alive_at: float = clock.now()
+	var start := Time.get_ticks_msec()
+	while not health.is_dead and Time.get_ticks_msec() - start < 30000:
+		alive_at = clock.now()
+		await process_frame
+	if not health.is_dead:
+		return
+	# At the host where it's drawn (it may still be sliding back from _dodge).
+	var seen: float = clock.render_time()
+	var direction: Vector2 = (host.motion.position_at(seen) - me.global_position).normalized()
+	var origin: Vector2 = me.global_position + direction * 40.0
+	var combat = _map().get_node("Combat")
+	var aim := PackedFloat32Array([direction.angle()])
+	combat.request_fire.rpc_id(1, origin, aim, &"pistol", seen, alive_at - 0.1)
+	combat.request_fire.rpc_id(1, origin, aim, &"pistol", seen, clock.now())
+
 ## Host: moves `me` side to side across `shooter`'s line (up to 1500 px/s) until `done`.
 func _dodge(me: Node2D, shooter: Node2D, done: Callable) -> void:
 	var center := me.global_position
@@ -117,6 +138,8 @@ func _run_host() -> void:
 	lobby._on_start_pressed()
 	check(await wait_until(func(): return _player(1) != null and _player(client_id) != null, 5.0), "players spawned")
 	var host_health = _player(1).get_health_component()
+	var lag: float = root.get_node("NetClock").host_lag()
+	check(lag > 0.0 and lag < 0.05, "the host's own shots wait about as long as the client's take to arrive (%.1f ms)" % (lag * 1000.0))
 	# Lag compensation: the host dodges side to side while the client shoots at where it sees it.
 	_dodge(_player(1), _player(client_id), func() -> bool: return host_health.current_health < 100.0)
 	await seconds(1.0)
@@ -141,6 +164,11 @@ func _run_host() -> void:
 	client_health.apply_damage(500.0, 0.0, 1)
 	check(client_health.is_dead, "client dead on host")
 	check(gm.match_stats.get(1, {}).get("kills", 0) == 1, "kill recorded for host")
+	# Trades (see _trade_on_death): pulled before dying lands, pulled after doesn't.
+	var dealt_by_client := func() -> float: return gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0)
+	check(await wait_until(func(): return dealt_by_client.call() >= 20.0, 4.0), "a shot the client fired just before dying still lands")
+	await seconds(0.5)
+	check(is_equal_approx(dealt_by_client.call(), 20.0), "one fired after dying is refused (dealt %s)" % dealt_by_client.call())
 	check(await wait_until(func(): return not client_health.is_dead, 4.0), "client respawned")
 	check(is_equal_approx(client_health.current_health, 100.0), "client respawned with full health")
 
@@ -173,9 +201,9 @@ func _run_host() -> void:
 
 	# Cards (see _client_cards): the client's Railshot lands once, the second beam is refused.
 	var dealt := func() -> float: return gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0)
-	check(await wait_until(func(): return dealt.call() > 10.0, 25.0), "the client's Railshot hit the host")
+	check(await wait_until(func(): return dealt.call() > 20.0, 25.0), "the client's Railshot hit the host")
 	await seconds(1.0)
-	check(is_equal_approx(dealt.call(), 50.0), "one beam of 16 pistol rounds: 40 damage, the second refused (dealt %s)" % dealt.call())
+	check(is_equal_approx(dealt.call(), 60.0), "one beam of 16 pistol rounds: 40 damage, the second refused (dealt %s)" % dealt.call())
 
 	# Switcheroo: the client stands in the host's aim; three cards swap them and daze it.
 	var host_player := _player(1)
@@ -322,6 +350,7 @@ func _run_client() -> void:
 	var host_health = host.get_health_component()
 	check(await wait_until(func(): return host_health.current_health < 100.0, 6.0), "client sees host damaged")
 	check(is_equal_approx(host_health.current_health, 90.0), "client sees host at 90, got %s" % host_health.current_health)
+	_trade_on_death(me, host)
 	
 	var my_pm = me.get_node("PowerupManager")
 	my_pm._sync_activate.rpc(&"armor", 1)

@@ -110,3 +110,10 @@ func test_shots_are_checked_at_most_a_quarter_second_back() -> void:
 	check_eq(Rewind.time_for(5.0, 10.0), 10.0 - Rewind.MAX_BACK, "a very slow connection gets %.2f s" % Rewind.MAX_BACK)
 	check_eq(Rewind.time_for(10.5, 10.0), 10.0, "never ahead of now")
 	check_eq(Rewind.time_for(-1.0, 10.0), 10.0, "no time sent: now")
+
+func test_a_shot_fired_before_dying_still_lands() -> void:
+	check(CombatServer.fired_in_time(true, -INF, -1.0, 10.0), "alive: always")
+	check(CombatServer.fired_in_time(false, 10.0, 9.98, 10.05), "fired 20 ms before dying, arrived after: a trade")
+	check(not CombatServer.fired_in_time(false, 10.0, 10.01, 10.05), "fired after dying: no")
+	check(not CombatServer.fired_in_time(false, 10.0, 9.9, 10.0 + Rewind.MAX_BACK + 0.01), "arrived too long after: no")
+	check(not CombatServer.fired_in_time(false, 10.0, -1.0, 10.01), "no trigger time sent: no")

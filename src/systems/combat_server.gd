@@ -39,20 +39,33 @@ const RAIL_SCENE := preload("res://src/entities/weapons/fx/rail.tscn")
 ## Called on the shooting player's machine for every trigger pull.
 func fire(shooter: Node2D, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, max_range: float) -> void:
 	var seen := NetClock.render_time()
+	var fired := NetClock.now()
 	_pending.append({"kind": &"predict", "shooter": shooter, "origin": origin, "rotations": rotations, "range": max_range, "def": def_id, "seen": seen})
 	if multiplayer.is_server():
-		_queue_resolve(multiplayer.get_unique_id(), origin, rotations, def_id, seen)
+		_queue_resolve(multiplayer.get_unique_id(), origin, rotations, def_id, seen, fired)
 	else:
-		request_fire.rpc_id(1, origin, rotations, def_id, seen)
+		request_fire.rpc_id(1, origin, rotations, def_id, seen, fired)
 
-## `seen`: the match time the shooter drew the others at (below zero: now).
+## `seen`: the match time the shooter drew the others at; `fired`: when it
+## pulled the trigger (below zero: now).
 @rpc("any_peer", "reliable")
-func request_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float = -1.0) -> void:
+func request_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float = -1.0, fired: float = -1.0) -> void:
 	if multiplayer.is_server():
-		_queue_resolve(multiplayer.get_remote_sender_id(), origin, rotations, def_id, seen)
+		_queue_resolve(multiplayer.get_remote_sender_id(), origin, rotations, def_id, seen, fired)
 
-func _queue_resolve(shooter_id: int, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float) -> void:
-	_pending.append({"kind": &"resolve", "shooter_id": shooter_id, "origin": origin, "rotations": rotations, "def": def_id, "seen": seen})
+func _queue_resolve(shooter_id: int, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float, fired: float) -> void:
+	_pending.append({"kind": &"resolve", "shooter_id": shooter_id, "origin": origin, "rotations": rotations, "def": def_id,
+		"seen": seen, "fired": fired, "due": _due(shooter_id)})
+
+## The host's own shots wait as long as the others' take to arrive (NetClock.host_lag).
+func _due(shooter_id: int) -> float:
+	return NetClock.now() + (NetClock.host_lag() if shooter_id == multiplayer.get_unique_id() else 0.0)
+
+## Alive, or died after pulling the trigger (the shot was on its way): trades count.
+static func fired_in_time(alive: bool, died_at: float, fired: float, now: float) -> bool:
+	if alive:
+		return true
+	return fired >= 0.0 and fired <= died_at and now - died_at <= Rewind.MAX_BACK
 
 ## Shooter's machine. The card entry is read now because the spent card is
 ## gone from the active list before the next physics step.
@@ -61,23 +74,25 @@ func fire_rail(shooter: Node2D, origin: Vector2, rotation: float, def_id: String
 	if entry.is_empty():
 		return
 	var seen := NetClock.render_time()
+	var fired := NetClock.now()
 	_pending.append({"kind": &"rail_predict", "shooter": shooter, "origin": origin, "rotation": rotation, "entry": entry, "seen": seen})
 	if multiplayer.is_server():
-		_queue_rail(multiplayer.get_unique_id(), origin, rotation, def_id, rounds, seen)
+		_queue_rail(multiplayer.get_unique_id(), origin, rotation, def_id, rounds, seen, fired)
 	else:
-		request_rail.rpc_id(1, origin, rotation, def_id, rounds, seen)
+		request_rail.rpc_id(1, origin, rotation, def_id, rounds, seen, fired)
 
 @rpc("any_peer", "reliable")
-func request_rail(origin: Vector2, rotation: float, def_id: StringName, rounds: int, seen: float = -1.0) -> void:
+func request_rail(origin: Vector2, rotation: float, def_id: StringName, rounds: int, seen: float = -1.0, fired: float = -1.0) -> void:
 	if multiplayer.is_server():
-		_queue_rail(multiplayer.get_remote_sender_id(), origin, rotation, def_id, rounds, seen)
+		_queue_rail(multiplayer.get_remote_sender_id(), origin, rotation, def_id, rounds, seen, fired)
 
-func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: StringName, rounds: int, seen: float) -> void:
+func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: StringName, rounds: int, seen: float, fired: float) -> void:
 	var shooter := _find_player(shooter_id)
 	var entry := _rail_entry(shooter) if shooter else {}
 	if entry.is_empty():
 		return # no Railshot active in the host's view
-	_pending.append({"kind": &"rail", "shooter_id": shooter_id, "origin": origin, "rotation": rotation, "def": def_id, "rounds": rounds, "entry": entry, "seen": seen})
+	_pending.append({"kind": &"rail", "shooter_id": shooter_id, "origin": origin, "rotation": rotation, "def": def_id, "rounds": rounds,
+		"entry": entry, "seen": seen, "fired": fired, "due": _due(shooter_id)})
 
 ## Host: shots in flight, slowed by hazes.
 ## {start, dir, speed, shooter, travelled, elapsed, events: [{reach, fire, due, track, at_due}]}
@@ -87,7 +102,11 @@ func _physics_process(delta: float) -> void:
 	_step_flights(delta)
 	var batch := _pending
 	_pending = []
+	var now := NetClock.now()
 	for item in batch:
+		if item.get("due", 0.0) > now:
+			_pending.append(item) # the host's own, waiting (see _due)
+			continue
 		var shooter = item.shooter if item.has("shooter") else _find_player(item.shooter_id)
 		if not is_instance_valid(shooter):
 			continue
@@ -129,7 +148,8 @@ func _resolve(item: Dictionary) -> void:
 	var holder: WeaponHolder = shooter.get_weapon_holder()
 	var health: HealthComponent = shooter.get_health_component()
 	var def := WeaponDefs.get_def(item.def)
-	if holder == null or health == null or not health.in_play() or def == null:
+	if holder == null or health == null or def == null or health.pocketed \
+			or not fired_in_time(health.in_play(), health.died_at, item.fired, NetClock.now()):
 		return
 	if PeaceZone.covers(shooter):
 		return # no fighting here (the owner's game stops the trigger too)
@@ -191,7 +211,8 @@ func _resolve_rail(item: Dictionary) -> void:
 	var health: HealthComponent = shooter.get_health_component()
 	var weapon := WeaponDefs.get_def(item.def)
 	var entry: Dictionary = item.entry
-	if holder == null or health == null or not health.in_play() or weapon == null or weapon.melee:
+	if holder == null or health == null or weapon == null or weapon.melee or health.pocketed \
+			or not fired_in_time(health.in_play(), health.died_at, item.fired, NetClock.now()):
 		return
 	if PeaceZone.covers(shooter) or not holder.has_weapon(weapon.id):
 		return

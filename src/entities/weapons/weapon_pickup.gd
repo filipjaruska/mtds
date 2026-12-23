@@ -51,7 +51,7 @@ func _process(_delta: float) -> void:
 		return
 	var holder: WeaponHolder = _local_player_inside.get_weapon_holder()
 	if holder and holder.can_pick_up():
-		request_pickup.rpc_id(1)
+		NetClock.ask_host(self, &"request_pickup")
 
 @rpc("any_peer", "call_local", "reliable")
 func request_pickup() -> void:
