@@ -94,6 +94,11 @@ static func stepped_off(fired_at: Vector2, stood: Vector2, start: Vector2, dir: 
 		return off_line(stood, start, dir) > off_line(fired_at, start, dir)
 	return false
 
+## Whether a haze-slowed shot lands: it touches the body where it stands `now`,
+## or the player didn't step off the line after `due`.
+static func slowed_shot_lands(fired_at: Vector2, at_due: Vector2, now: Vector2, start: Vector2, dir: Vector2, reach: float) -> bool:
+	return on_line(now, start, dir, reach) or not stepped_off(fired_at, dodge_point(fired_at, at_due, now), start, dir, reach)
+
 static func off_line(point: Vector2, start: Vector2, dir: Vector2) -> float:
 	return (start + dir * maxf((point - start).dot(dir), 0.0)).distance_to(point)
 

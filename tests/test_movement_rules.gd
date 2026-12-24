@@ -101,3 +101,14 @@ func test_a_haze_left_behind_fades() -> void:
 	check(is_equal_approx(MovementRules.haze_fade(1.0, 0.1, 0.2), 0.5), "halfway gone")
 	check_eq(MovementRules.haze_fade(1.0, 0.3, 0.2), 0.0, "gone")
 	check(is_equal_approx(MovementRules.haze_fade(0.4, 0.1, 0.2), 0.2), "a half-built haze fades from where it was")
+
+func test_a_slowed_shot_that_touches_the_body_lands() -> void:
+	var start := Vector2.ZERO
+	var spot := Vector2(300, 0)
+	var lands := func(at_due: Vector2, now: Vector2) -> bool:
+		return MovementRules.slowed_shot_lands(spot, at_due, now, start, Vector2.RIGHT, 26.0)
+	check(lands.call(spot, spot), "stood still: hit")
+	check(lands.call(spot, spot + Vector2(0, 22)), "the bullet still touches the body: hit")
+	check(not lands.call(spot, spot + Vector2(0, 40)), "stepped clear of it: dodged")
+	check(lands.call(spot + Vector2(0, 30), spot), "moved off and back onto the line: hit")
+	check(lands.call(spot + Vector2(0, 30), spot + Vector2(0, 45)), "only moving after it was due counts as dodging")

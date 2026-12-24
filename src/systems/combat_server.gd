@@ -25,6 +25,8 @@ const MAX_SHOTS_PER_REQUEST := 4
 const HITBOX_RADIUS := 26.0
 ## Clients get this many px of leeway dodging slowed shots (the host sees them late).
 const REMOTE_DODGE_GRACE := 8.0
+## Steps a shot on its way takes each physics tick.
+const FLIGHT_STEPS := 3
 ## One-cut weapons against NPCs and targets.
 const ONE_CUT_DAMAGE := 1000000.0
 
@@ -117,7 +119,10 @@ func _queue_rail(shooter_id: int, origin: Vector2, rotation: float, def_id: Stri
 var _flights: Array = []
 
 func _physics_process(delta: float) -> void:
-	_step_flights(delta)
+	# Finer than a tick (a bullet covers 50 px in one), so shots slow down in a
+	# haze and arrive when the drawn ones do.
+	for i in range(FLIGHT_STEPS):
+		_step_flights(delta / FLIGHT_STEPS)
 	var batch := _pending
 	_pending = []
 	var now := NetClock.now()
@@ -193,7 +198,8 @@ func _resolve(item: Dictionary) -> void:
 	if stats.melee:
 		_resolve_swing(shooter, shooter_id, def.id, holder.is_dual_wield_active(), item.rotations[0], stats, space, exclude, from)
 		return
-	_shoot(origin, item.rotations, def, stats, exclude, space, shooter_id, from, item.get("shot", -1))
+	_shoot(origin, item.rotations, def, stats, exclude, space, shooter_id, from, item.get("shot", -1),
+		Rewind.time_for(item.seen, NetClock.now()))
 	_copy_to_decoys(shooter, shooter_id, def.id, item.rotations)
 
 ## Host: the shooter's decoys that copy shots fire harmless copies (Decoy card).
@@ -329,7 +335,8 @@ static func cast_rail(space: PhysicsDirectSpaceState2D, origin: Vector2, rotatio
 ## Host: hits land when the bullets arrive. shooter_id 0 = an NPC.
 ## `from`: where the shooter stands (see cast_piercing).
 func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stats: Dictionary,
-		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF, shot: int = -1) -> void:
+		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF, shot: int = -1,
+		seen: float = -1.0) -> void:
 	var ends := PackedVector2Array()
 	var impacts := PackedByteArray()
 	var shooter: Node = _find_player(shooter_id) if shooter_id != 0 else null
@@ -347,19 +354,19 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 			# Where the shooter saw them; only moving after that counts as dodging.
 			var fired_at: Vector2 = _seen_at(victim)
 			var reach := maxf(start.distance_to(fired_at) - HITBOX_RADIUS, 0.0)
-			var line_reach := HITBOX_RADIUS - _remote_grace(victim)
+			# Judged on the shooter's screen, the whole body counts; an NPC has no screen.
+			var line_reach := HITBOX_RADIUS - (_remote_grace(victim) if seen < 0.0 else 0.0)
 			var victim_id: int = victim.get_instance_id() # by id: it may be freed before the shot lands
 			# The bullet everyone sees ends in this player: tell them whether it landed.
 			var drawn_here: bool = hit.impact == BulletFx.Impact.PLAYER and victim == hit.healths[-1] and shot >= 0
 			var end: Vector2 = hit.end
 			events.append({"reach": reach, "due": reach / speed, "track": victim,
-				"fire": func(at_due: Vector2) -> void:
+				"fire": func(at_due: Vector2, at_now: Vector2) -> void:
 					var health := instance_from_id(victim_id) as HealthComponent
 					var landed := health != null
 					# Only a slowed shot can be dodged (at_due is INF otherwise).
 					if landed and at_due.is_finite():
-						var stood := MovementRules.dodge_point(fired_at, at_due, health.global_position)
-						landed = not MovementRules.stepped_off(fired_at, stood, start, dir, line_reach)
+						landed = MovementRules.slowed_shot_lands(fired_at, at_due, at_now, start, dir, line_reach)
 					if landed:
 						health.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
 						health.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)
@@ -367,19 +374,19 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 						_tell_hit.rpc(shooter_id, shot, pellet, landed, end)})
 		if hit.shield:
 			var shield_id: int = hit.shield.get_instance_id()
-			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2) -> void:
+			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2, _at_now: Vector2) -> void:
 				var shield := instance_from_id(shield_id) as RiotShield
 				if shield:
 					shield.take_hit(stats.damage)})
 		if hit.target:
 			var target_id: int = hit.target.get_instance_id()
-			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2) -> void:
+			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2, _at_now: Vector2) -> void:
 				var target := instance_from_id(target_id)
 				if target:
 					target.take_hit(stats.damage, shooter_id)})
 		if not events.is_empty():
 			events.sort_custom(func(a, b): return a.reach < b.reach)
-			_flights.append({"start": start, "dir": dir, "speed": speed, "shooter": shooter,
+			_flights.append({"start": start, "dir": dir, "speed": speed, "shooter": shooter, "seen": seen,
 				"travelled": 0.0, "elapsed": 0.0, "events": events})
 
 	for peer in multiplayer.get_peers():
@@ -417,13 +424,21 @@ func _step_flights(delta: float) -> void:
 			# Where each victim was when the shot would have landed without hazes.
 			if event.has("track") and not event.has("at_due") and flight.elapsed >= event.due \
 					and is_instance_valid(event.track):
-				event.at_due = event.track.global_position
+				event.at_due = _drawn_at(event.track, flight.seen, flight.elapsed)
 		while not flight.events.is_empty() and flight.events[0].reach <= flight.travelled:
 			var event: Dictionary = flight.events.pop_front()
-			var now: Vector2 = event.track.global_position if event.has("track") and is_instance_valid(event.track) else Vector2.ZERO
-			event.fire.call(event.get("at_due", now) if flight.get("slowed", false) else Vector2.INF)
+			var now := _drawn_at(event.track, flight.seen, flight.elapsed) if event.has("track") and is_instance_valid(event.track) else Vector2.ZERO
+			event.fire.call(event.get("at_due", now) if flight.get("slowed", false) else Vector2.INF, now)
 		if flight.events.is_empty():
 			_flights.erase(flight)
+
+## Where the shooter's screen shows a hit player (its HealthComponent) `elapsed`
+## after a shot fired at match time `seen`. Below zero (NPC shots): where it is.
+func _drawn_at(victim: Node2D, seen: float, elapsed: float) -> Vector2:
+	var player := victim.get_parent() as Player
+	if seen < 0.0 or player == null or player.motion.is_empty():
+		return victim.global_position
+	return victim.global_position + player.motion.position_at(minf(seen + elapsed, NetClock.now())) - player.global_position
 
 ## Where the shooter saw a hit player (its HealthComponent) during the shot being checked.
 func _seen_at(victim: Node2D) -> Vector2:
