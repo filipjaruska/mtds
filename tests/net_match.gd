@@ -345,7 +345,11 @@ func _run_client() -> void:
 	var direction := (seen - me.global_position).normalized()
 	var origin := me.global_position + direction * 40.0
 	var combat = _map().get_node("Combat")
+	var told: Array = []
+	combat.hit_told.connect(func(shooter_id: int, landed: bool) -> void: told.append([shooter_id, landed]))
 	combat.fire(me, origin, PackedFloat32Array([direction.angle()]), &"pistol", 2000.0)
+	check(await wait_until(func(): return not told.is_empty(), 6.0), "the host told the client whether its bullet landed")
+	check(told.size() > 0 and told[0] == [my_id, true], "it landed, so the client shows the hit: %s" % [told])
 
 	var host_health = host.get_health_component()
 	check(await wait_until(func(): return host_health.current_health < 100.0, 6.0), "client sees host damaged")

@@ -1,7 +1,8 @@
 extends Node2D
 class_name BulletFx
 ## The visible bullet, cosmetic only (CombatServer decides hits). Slows in
-## hazes the same way the host does (MovementRules.slow_at).
+## hazes the same way the host does (MovementRules.slow_at). One drawn hitting
+## a player shows the hit only when the host says it landed (HitConfirms).
 
 enum Impact { NONE, WALL, PLAYER, SHIELD }
 
@@ -23,18 +24,27 @@ var _speed := DEFAULT_SPEED
 var _arrived := false
 var _slowed := false
 var _shooter: Node = null
+## HitConfirms key, "" = shows its impact as drawn (NPC shots).
+var _confirm_key := ""
+var _confirms: HitConfirms
 
 @onready var _trail: Line2D = $Trail
 @onready var _slug: Node2D = $Slug
 
-## `look`: WeaponDef.bullet_scene, or null for the default.
-static func spawn(parent: Node, from: Vector2, to: Vector2, impact: int, speed: float = DEFAULT_SPEED, look: PackedScene = null) -> BulletFx:
+## `look`: WeaponDef.bullet_scene, or null for the default. `confirms` + `confirm_key`:
+## a player hit waits for the host's word there.
+static func spawn(parent: Node, from: Vector2, to: Vector2, impact: int, speed: float = DEFAULT_SPEED, look: PackedScene = null,
+		confirms: HitConfirms = null, confirm_key: String = "") -> BulletFx:
 	var fx: BulletFx = (look if look else load(SCENE_PATH)).instantiate()
 	fx._speed = maxf(speed, 1.0)
 	fx.top_level = true
 	fx._from = from
 	fx._to = to
 	fx._impact = impact as Impact
+	if confirms and confirm_key != "" and impact == Impact.PLAYER:
+		fx._confirms = confirms
+		fx._confirm_key = confirm_key
+		confirms.expect(confirm_key, NetClock.now())
 	parent.add_child(fx)
 	return fx
 
@@ -67,7 +77,11 @@ func _update(delta: float) -> void:
 
 func _arrive() -> void:
 	_arrived = true
-	if _impact == Impact.PLAYER and _slowed and not _player_at(_to):
+	if _confirms:
+		# The host's word decides; without it yet, CombatServer shows the hit when it comes.
+		var said: Variant = _confirms.arrived(_confirm_key, _to, _dir, NetClock.now())
+		_impact = Impact.PLAYER if said == true else Impact.NONE
+	elif _impact == Impact.PLAYER and _slowed and not _player_at(_to):
 		_impact = Impact.NONE # dodged
 	_slug.visible = _impact == Impact.NONE
 	ImpactFx.play(get_parent(), _to, _dir, _impact)

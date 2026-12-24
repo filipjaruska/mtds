@@ -117,3 +117,32 @@ func test_a_shot_fired_before_dying_still_lands() -> void:
 	check(not CombatServer.fired_in_time(false, 10.0, 10.01, 10.05), "fired after dying: no")
 	check(not CombatServer.fired_in_time(false, 10.0, 9.9, 10.0 + Rewind.MAX_BACK + 0.01), "arrived too long after: no")
 	check(not CombatServer.fired_in_time(false, 10.0, -1.0, 10.01), "no trigger time sent: no")
+
+func test_a_bullet_shows_a_hit_only_when_the_host_says_so() -> void:
+	var c := HitConfirms.new()
+	var a := HitConfirms.key(5, 1, 0)
+	c.expect(a, 0.0)
+	check(c.arrived(a, Vector2(10, 0), Vector2.RIGHT, 0.2) == null, "reached the player: waits for the word")
+	check_eq(c.confirm(a, true, Vector2(99, 0), 0.23), {"at": Vector2(10, 0), "dir": Vector2.RIGHT}, "landed: blood where it was drawn")
+	var b := HitConfirms.key(5, 2, 0)
+	c.expect(b, 0.0)
+	c.arrived(b, Vector2.ZERO, Vector2.RIGHT, 0.2)
+	check(c.confirm(b, false, Vector2.ZERO, 0.22).is_empty(), "dodged: nothing")
+	var early := HitConfirms.key(5, 3, 0)
+	c.expect(early, 0.0)
+	c.confirm(early, true, Vector2.ZERO, 0.05)
+	check(c.arrived(early, Vector2.ZERO, Vector2.RIGHT, 0.1) == true, "the word came first: shown on arrival")
+	check_eq(c.confirm(HitConfirms.key(5, 4, 0), true, Vector2(7, 7), 0.3).get("at"), Vector2(7, 7),
+		"drawn missing here but it landed: shown where the host saw it")
+	var lost := HitConfirms.key(5, 5, 0)
+	c.expect(lost, 0.0)
+	c.arrived(lost, Vector2.ZERO, Vector2.RIGHT, 0.2)
+	c.expire(0.2 + HitConfirms.WAIT + 0.01)
+	check(c.confirm(lost, true, Vector2(1, 1), 1.0).get("at") == Vector2(1, 1), "a word too late shows at the host's spot")
+	c.expire(10.0)
+	check_eq(c.waiting_count(), 0, "nothing kept")
+
+func test_shots_start_where_the_shooter_stood() -> void:
+	check_eq(CombatServer.shooter_spot(Vector2(130, 0), Vector2(100, 0), 150.0), Vector2(130, 0), "its own spot (the host's view trails)")
+	check_eq(CombatServer.shooter_spot(Vector2(400, 0), Vector2(100, 0), 150.0), Vector2(100, 0), "too far from the host's view: the host's")
+	check_eq(CombatServer.shooter_spot(Vector2.INF, Vector2(100, 0), 150.0), Vector2(100, 0), "not sent: the host's")

@@ -35,27 +35,45 @@ var _recent_shots: Dictionary = {} # peer id -> Array of msec timestamps
 var _swings: Dictionary = {} # peer id -> [{t, dual}]
 var _rails: Dictionary = {} # peer id -> expires_at of the Railshot already fired
 const RAIL_SCENE := preload("res://src/entities/weapons/fx/rail.tscn")
+## Every peer: the host's word on a bullet drawn hitting a player.
+signal hit_told(shooter_id: int, landed: bool)
+
+## Every peer: bullets drawn hitting a player wait here for the host's word.
+var confirms := HitConfirms.new()
+## This peer's trigger pulls, numbered for HitConfirms keys.
+var _shots_fired := 0
 
 ## Called on the shooting player's machine for every trigger pull.
 func fire(shooter: Node2D, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, max_range: float) -> void:
 	var seen := NetClock.render_time()
 	var fired := NetClock.now()
-	_pending.append({"kind": &"predict", "shooter": shooter, "origin": origin, "rotations": rotations, "range": max_range, "def": def_id, "seen": seen})
+	var from := shooter.global_position
+	_shots_fired += 1
+	_pending.append({"kind": &"predict", "shooter": shooter, "origin": origin, "rotations": rotations, "range": max_range, "def": def_id,
+		"seen": seen, "shot": _shots_fired})
 	if multiplayer.is_server():
-		_queue_resolve(multiplayer.get_unique_id(), origin, rotations, def_id, seen, fired)
+		_queue_resolve(multiplayer.get_unique_id(), origin, rotations, def_id, seen, fired, from, _shots_fired)
 	else:
-		request_fire.rpc_id(1, origin, rotations, def_id, seen, fired)
+		request_fire.rpc_id(1, origin, rotations, def_id, seen, fired, from, _shots_fired)
 
 ## `seen`: the match time the shooter drew the others at; `fired`: when it
-## pulled the trigger (below zero: now).
+## pulled the trigger (below zero: now); `from`: where it stood (shots are
+## traced from there, see cast_piercing); `shot`: its number (HitConfirms).
 @rpc("any_peer", "reliable")
-func request_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float = -1.0, fired: float = -1.0) -> void:
+func request_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float = -1.0, fired: float = -1.0,
+		from: Vector2 = Vector2.INF, shot: int = -1) -> void:
 	if multiplayer.is_server():
-		_queue_resolve(multiplayer.get_remote_sender_id(), origin, rotations, def_id, seen, fired)
+		_queue_resolve(multiplayer.get_remote_sender_id(), origin, rotations, def_id, seen, fired, from, shot)
 
-func _queue_resolve(shooter_id: int, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float, fired: float) -> void:
+func _queue_resolve(shooter_id: int, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, seen: float, fired: float,
+		from: Vector2 = Vector2.INF, shot: int = -1) -> void:
 	_pending.append({"kind": &"resolve", "shooter_id": shooter_id, "origin": origin, "rotations": rotations, "def": def_id,
-		"seen": seen, "fired": fired, "due": _due(shooter_id)})
+		"seen": seen, "fired": fired, "from": from, "shot": shot, "due": _due(shooter_id)})
+
+## Where the shooter stood: as it says, unless that's far from where the host
+## sees it (the host's view trails a moving shooter by its ping).
+static func shooter_spot(said: Vector2, host_view: Vector2, max_distance: float) -> Vector2:
+	return said if said.is_finite() and said.distance_to(host_view) <= max_distance else host_view
 
 ## The host's own shots wait as long as the others' take to arrive (NetClock.host_lag).
 func _due(shooter_id: int) -> float:
@@ -136,9 +154,10 @@ func _predict(item: Dictionary) -> void:
 	var pierce: int = holder.stats_for(item.def).pierce if holder and WeaponDefs.has(item.def) else 0
 	var speed: float = WeaponDefs.get_def(item.def).bullet_speed if WeaponDefs.has(item.def) else BulletFx.DEFAULT_SPEED
 	var look: PackedScene = WeaponDefs.get_def(item.def).bullet_scene if WeaponDefs.has(item.def) else null
-	for rot in item.rotations:
-		var hit := cast_piercing(space, item.origin, rot, item.range, exclude, pierce, shooter.global_position)
-		BulletFx.spawn(get_parent(), item.origin, hit.end, hit.impact, speed, look)
+	for i in range(item.rotations.size()):
+		var hit := cast_piercing(space, item.origin, item.rotations[i], item.range, exclude, pierce, shooter.global_position)
+		BulletFx.spawn(get_parent(), item.origin, hit.end, hit.impact, speed, look, confirms,
+			HitConfirms.key(multiplayer.get_unique_id(), item.shot, i))
 
 func _resolve(item: Dictionary) -> void:
 	var shooter_id: int = item.shooter_id
@@ -162,6 +181,7 @@ func _resolve(item: Dictionary) -> void:
 	var origin: Vector2 = item.origin
 	if origin.distance_to(shooter.global_position) > MAX_ORIGIN_DISTANCE:
 		origin = shooter.global_position
+	var from := shooter_spot(item.get("from", Vector2.INF), shooter.global_position, MAX_ORIGIN_DISTANCE)
 	if def.health_cost > 0.0:
 		if health.current_health <= def.health_cost:
 			return # too weak to pay for the shot
@@ -171,9 +191,9 @@ func _resolve(item: Dictionary) -> void:
 	var space := shooter.get_world_2d().direct_space_state
 	var exclude := _exclude_for(shooter)
 	if stats.melee:
-		_resolve_swing(shooter, shooter_id, def.id, holder.is_dual_wield_active(), item.rotations[0], stats, space, exclude)
+		_resolve_swing(shooter, shooter_id, def.id, holder.is_dual_wield_active(), item.rotations[0], stats, space, exclude, from)
 		return
-	_shoot(origin, item.rotations, def, stats, exclude, space, shooter_id, shooter.global_position)
+	_shoot(origin, item.rotations, def, stats, exclude, space, shooter_id, from, item.get("shot", -1))
 	_copy_to_decoys(shooter, shooter_id, def.id, item.rotations)
 
 ## Host: the shooter's decoys that copy shots fire harmless copies (Decoy card).
@@ -309,12 +329,13 @@ static func cast_rail(space: PhysicsDirectSpaceState2D, origin: Vector2, rotatio
 ## Host: hits land when the bullets arrive. shooter_id 0 = an NPC.
 ## `from`: where the shooter stands (see cast_piercing).
 func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stats: Dictionary,
-		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF) -> void:
+		exclude: Array[RID], space: PhysicsDirectSpaceState2D, shooter_id: int, from: Vector2 = Vector2.INF, shot: int = -1) -> void:
 	var ends := PackedVector2Array()
 	var impacts := PackedByteArray()
 	var shooter: Node = _find_player(shooter_id) if shooter_id != 0 else null
 	var start := from if from.is_finite() else origin
-	for rot in rotations:
+	for pellet in range(rotations.size()):
+		var rot := rotations[pellet]
 		var dir := Vector2.RIGHT.rotated(rot)
 		var hit := cast_piercing(space, origin, rot, stats.max_range, exclude, stats.pierce, from)
 		ends.append(hit.end)
@@ -328,16 +349,22 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 			var reach := maxf(start.distance_to(fired_at) - HITBOX_RADIUS, 0.0)
 			var line_reach := HITBOX_RADIUS - _remote_grace(victim)
 			var victim_id: int = victim.get_instance_id() # by id: it may be freed before the shot lands
+			# The bullet everyone sees ends in this player: tell them whether it landed.
+			var drawn_here: bool = hit.impact == BulletFx.Impact.PLAYER and victim == hit.healths[-1] and shot >= 0
+			var end: Vector2 = hit.end
 			events.append({"reach": reach, "due": reach / speed, "track": victim,
 				"fire": func(at_due: Vector2) -> void:
 					var health := instance_from_id(victim_id) as HealthComponent
-					if health == null:
-						return
-					var stood := MovementRules.dodge_point(fired_at, at_due, health.global_position)
-					if MovementRules.stepped_off(fired_at, stood, start, dir, line_reach):
-						return # stepped off the line in time
-					health.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
-					health.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)})
+					var landed := health != null
+					# Only a slowed shot can be dodged (at_due is INF otherwise).
+					if landed and at_due.is_finite():
+						var stood := MovementRules.dodge_point(fired_at, at_due, health.global_position)
+						landed = not MovementRules.stepped_off(fired_at, stood, start, dir, line_reach)
+					if landed:
+						health.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
+						health.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)
+					if drawn_here:
+						_tell_hit.rpc(shooter_id, shot, pellet, landed, end)})
 		if hit.shield:
 			var shield_id: int = hit.shield.get_instance_id()
 			events.append({"reach": start.distance_to(hit.end), "fire": func(_at_due: Vector2) -> void:
@@ -357,9 +384,20 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 
 	for peer in multiplayer.get_peers():
 		if peer != shooter_id:
-			_show_tracers.rpc_id(peer, origin, ends, impacts, def.id)
+			_show_tracers.rpc_id(peer, origin, ends, impacts, def.id, shooter_id, shot)
 	if shooter_id != multiplayer.get_unique_id():
-		_spawn_tracers(origin, ends, impacts, def.id)
+		_spawn_tracers(origin, ends, impacts, def.id, shooter_id, shot)
+
+## Host -> everyone in the match: whether a bullet drawn hitting a player landed.
+@rpc("authority", "call_local", "reliable")
+func _tell_hit(shooter_id: int, shot: int, pellet: int, landed: bool, at: Vector2) -> void:
+	hit_told.emit(shooter_id, landed)
+	var show := confirms.confirm(HitConfirms.key(shooter_id, shot, pellet), landed, at, NetClock.now())
+	if not show.is_empty():
+		ImpactFx.play(get_parent(), show.at, show.dir, BulletFx.Impact.PLAYER)
+
+func _process(_delta: float) -> void:
+	confirms.expire(NetClock.now())
 
 ## Host: moves every shot on its way along its line, slowed by the hazes it is
 ## in (never the shooter's own).
@@ -371,7 +409,10 @@ func _step_flights(delta: float) -> void:
 		var hazes := HazeComponent.hazes_in(get_tree(), shooter)
 		flight.elapsed += delta
 		var at: Vector2 = flight.start + flight.dir * flight.travelled
-		flight.travelled += flight.speed * delta * MovementRules.slow_at(at, hazes, RULES.haze_radius, HITBOX_RADIUS, RULES.haze_slowest)
+		var slow := MovementRules.slow_at(at, hazes, RULES.haze_radius, HITBOX_RADIUS, RULES.haze_slowest)
+		if slow < 0.97: # the same as BulletFx: only a shot that slowed can be dodged
+			flight.slowed = true
+		flight.travelled += flight.speed * delta * slow
 		for event in flight.events:
 			# Where each victim was when the shot would have landed without hazes.
 			if event.has("track") and not event.has("at_due") and flight.elapsed >= event.due \
@@ -380,7 +421,7 @@ func _step_flights(delta: float) -> void:
 		while not flight.events.is_empty() and flight.events[0].reach <= flight.travelled:
 			var event: Dictionary = flight.events.pop_front()
 			var now: Vector2 = event.track.global_position if event.has("track") and is_instance_valid(event.track) else Vector2.ZERO
-			event.fire.call(event.get("at_due", now))
+			event.fire.call(event.get("at_due", now) if flight.get("slowed", false) else Vector2.INF)
 		if flight.events.is_empty():
 			_flights.erase(flight)
 
@@ -447,7 +488,7 @@ func _after(delay: float, effect: Callable) -> void:
 ## Melee hits the closest enemy in the arc (a shield in the way takes it).
 ## With two blades the second hits the next-closest.
 func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: bool, aim: float,
-		stats: Dictionary, space: PhysicsDirectSpaceState2D, exclude: Array[RID]) -> void:
+		stats: Dictionary, space: PhysicsDirectSpaceState2D, exclude: Array[RID], from: Vector2 = Vector2.INF) -> void:
 	var now := Time.get_ticks_msec()
 	var window := int(WeaponRules.interval_msec(stats.fire_rate) * 0.8)
 	var recent: Array = _swings.get(shooter_id, []).filter(func(s): return now - s.t < window)
@@ -457,7 +498,7 @@ func _resolve_swing(shooter: Node2D, shooter_id: int, def_id: StringName, dual: 
 		return # faster than the blade(s) can swing
 	recent.append({"t": now, "dual": dual})
 	_swings[shooter_id] = recent
-	var origin := shooter.global_position
+	var origin := from if from.is_finite() else shooter.global_position
 	var candidates: Array = []
 	for player in get_tree().get_nodes_in_group("Player"):
 		var id: int = player.get_multiplayer_authority()
@@ -508,15 +549,19 @@ func _within_budget(shooter_id: int, shot_count: int, now: int) -> bool:
 	return result.allowed
 
 @rpc("authority", "call_remote", "unreliable")
-func _show_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName) -> void:
-	_spawn_tracers(origin, ends, impacts, def_id)
+func _show_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName,
+		shooter_id: int = 0, shot: int = -1) -> void:
+	_spawn_tracers(origin, ends, impacts, def_id, shooter_id, shot)
 
-func _spawn_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName) -> void:
+## `shot` below zero (NPCs): player hits show as drawn, without waiting for the host's word.
+func _spawn_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName,
+		shooter_id: int = 0, shot: int = -1) -> void:
 	var def := WeaponDefs.get_def(def_id)
 	var speed := def.bullet_speed if def else BulletFx.DEFAULT_SPEED
 	var look: PackedScene = def.bullet_scene if def else null
 	for i in range(ends.size()):
-		BulletFx.spawn(get_parent(), origin, ends[i], impacts[i] if i < impacts.size() else BulletFx.Impact.NONE, speed, look)
+		BulletFx.spawn(get_parent(), origin, ends[i], impacts[i] if i < impacts.size() else BulletFx.Impact.NONE, speed, look,
+			confirms if shot >= 0 else null, HitConfirms.key(shooter_id, shot, i))
 
 ## Returns {end: Vector2, health: HealthComponent or null, shield: RiotShield or null}.
 static func cast_shot(space: PhysicsDirectSpaceState2D, origin: Vector2, rotation: float, max_range: float, exclude: Array[RID]) -> Dictionary:
