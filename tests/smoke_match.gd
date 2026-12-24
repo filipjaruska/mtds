@@ -4,6 +4,7 @@ extends SceneTree
 ## the tests, so editing game maps cannot break this.
 ##   godot --headless --path . -s res://tests/smoke_match.gd
 
+var STANDING_HAZE: float = load("res://src/game_rules.tres").haze_standing
 var _failures: Array[String] = []
 var _started := false
 
@@ -419,23 +420,23 @@ func _haze(map: Node, player: Node2D) -> void:
 	var no_one: Array[RID] = []
 	health.heal(1000.0)
 	player.global_position = spot
-	check(await wait_until(func(): return haze.strength >= 0.65, 2.0), "standing still: a haze (%s)" % haze.strength)
+	check(await wait_until(func(): return haze.strength >= STANDING_HAZE - 0.05, 2.0), "standing still: a haze (%s)" % haze.strength)
 	player.global_position = spot + side * 0.5
 	await physics_frame
 	await physics_frame
 	check(haze.strength < 0.05, "moving breaks it (%s)" % haze.strength)
-	check(haze.left_strength > 0.4 and haze.left_center.distance_to(spot) < 6.0, "and it stays where you were (%s at %s)" % [haze.left_strength, haze.left_center])
+	check(haze.left_strength > STANDING_HAZE * 0.55 and haze.left_center.distance_to(spot) < 6.0, "and it stays where you were (%s at %s)" % [haze.left_strength, haze.left_center])
 	await create_timer(0.3).timeout
 	check(haze.left_strength == 0.0, "and fades out")
 	# Shooting breaks it too, and leaves nothing behind.
-	await wait_until(func(): return haze.strength >= 0.65, 2.0)
+	await wait_until(func(): return haze.strength >= STANDING_HAZE - 0.05, 2.0)
 	events.weapon_fired.emit(player, 0, 0)
 	check(haze.strength == 0.0, "shooting breaks it")
 	await physics_frame
 	check(haze.left_strength == 0.0, "standing where you shot: nothing left behind")
 	# Into a haze: the bullet drags; stepping off its line in time, it misses.
 	player.global_position = spot
-	await wait_until(func(): return haze.strength >= 0.69, 3.0)
+	await wait_until(func(): return haze.strength >= STANDING_HAZE - 0.01, 3.0)
 	var hp: float = health.current_health
 	combat.npc_fire(gun, PackedFloat32Array([aim]), &"pistol", no_one, gun)
 	await create_timer(0.3).timeout

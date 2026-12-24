@@ -10,10 +10,11 @@
 script = ExtResource("1_def")
 id = &"pistol"
 display_name = "Pistol"
-fire_rate = 2.0
+fire_rate = 2.5
+damage = 13.0
 spread_degrees = 1.4
 max_range = 650.0
-bullet_speed = 2400.0
+bullet_speed = 3000.0
 mag_size = 16
 move_speed_mult = 0.85
 slow_duration = 0.3

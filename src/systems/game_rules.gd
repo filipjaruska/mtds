@@ -39,9 +39,9 @@ class_name GameRules
 ## down and breaks when you dash or shoot. This is how fast momentum fades.
 @export_range(0.02, 1.0, 0.01, "suffix:s") var haze_ebb_seconds: float = 0.1
 ## Haze strength standing still (crouched is full)...
-@export_range(0.0, 1.0, 0.05) var haze_standing: float = 0.7
+@export_range(0.0, 1.0, 0.05) var haze_standing: float = 0.5
 ## ...and walking.
-@export_range(0.0, 1.0, 0.05) var haze_walking: float = 0.15
+@export_range(0.0, 1.0, 0.05) var haze_walking: float = 0.1
 ## No haze above this speed.
 @export_range(200.0, 1000.0, 10.0, "suffix:px/s") var haze_fast_speed: float = 330.0
 ## How long a left-behind haze takes to fade.

@@ -8,6 +8,7 @@ extends SceneTree
 ## Each process exits 0 when all of its checks passed.
 
 const PORT := 18734 # core; events uses the next port
+var PISTOL: float = load("res://src/entities/weapons/defs/pistol.tres").damage
 const MAP_PATH := "res://tests/maps/test_arena.tscn"
 const MAP_NAME := "TestArena"
 const EVENTS_MAP := "res://tests/maps/events_test.tscn"
@@ -149,8 +150,8 @@ func _run_host() -> void:
 
 	# The client shoots the host once (see _run_client).
 	check(await wait_until(func(): return host_health.current_health < 100.0, 6.0), "client shot the dodging host where it saw it")
-	check(is_equal_approx(host_health.current_health, 90.0), "host took 10 damage, has %s" % host_health.current_health)
-	check(is_equal_approx(gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0), 10.0), "damage stat recorded for client")
+	check(is_equal_approx(host_health.current_health, 100.0 - PISTOL), "host took a pistol shot (%s), has %s" % [PISTOL, host_health.current_health])
+	check(is_equal_approx(gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0), PISTOL), "damage stat recorded for client")
 
 	# The client activates Armor and Dual Wield; the host must mirror both.
 	var client_pm = _player(client_id).get_node("PowerupManager")
@@ -166,9 +167,9 @@ func _run_host() -> void:
 	check(gm.match_stats.get(1, {}).get("kills", 0) == 1, "kill recorded for host")
 	# Trades (see _trade_on_death): pulled before dying lands, pulled after doesn't.
 	var dealt_by_client := func() -> float: return gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0)
-	check(await wait_until(func(): return dealt_by_client.call() >= 20.0, 4.0), "a shot the client fired just before dying still lands")
+	check(await wait_until(func(): return dealt_by_client.call() >= 2.0 * PISTOL, 4.0), "a shot the client fired just before dying still lands")
 	await seconds(0.5)
-	check(is_equal_approx(dealt_by_client.call(), 20.0), "one fired after dying is refused (dealt %s)" % dealt_by_client.call())
+	check(is_equal_approx(dealt_by_client.call(), 2.0 * PISTOL), "one fired after dying is refused (dealt %s)" % dealt_by_client.call())
 	check(await wait_until(func(): return not client_health.is_dead, 4.0), "client respawned")
 	check(is_equal_approx(client_health.current_health, 100.0), "client respawned with full health")
 
@@ -201,9 +202,10 @@ func _run_host() -> void:
 
 	# Cards (see _client_cards): the client's Railshot lands once, the second beam is refused.
 	var dealt := func() -> float: return gm.match_stats.get(client_id, {}).get("damage_dealt", 0.0)
-	check(await wait_until(func(): return dealt.call() > 20.0, 25.0), "the client's Railshot hit the host")
+	var beam := PowerupRules.rail_damage(PowerupDefs.get_def(&"railshot"), 1, 16, PISTOL, 1)
+	check(await wait_until(func(): return dealt.call() > 2.0 * PISTOL, 25.0), "the client's Railshot hit the host")
 	await seconds(1.0)
-	check(is_equal_approx(dealt.call(), 60.0), "one beam of 16 pistol rounds: 40 damage, the second refused (dealt %s)" % dealt.call())
+	check(is_equal_approx(dealt.call(), 2.0 * PISTOL + beam), "one beam of 16 pistol rounds (%s damage), the second refused (dealt %s)" % [beam, dealt.call()])
 
 	# Switcheroo: the client stands in the host's aim; three cards swap them and daze it.
 	var host_player := _player(1)
@@ -353,7 +355,7 @@ func _run_client() -> void:
 
 	var host_health = host.get_health_component()
 	check(await wait_until(func(): return host_health.current_health < 100.0, 6.0), "client sees host damaged")
-	check(is_equal_approx(host_health.current_health, 90.0), "client sees host at 90, got %s" % host_health.current_health)
+	check(is_equal_approx(host_health.current_health, 100.0 - PISTOL), "client sees host at %s, got %s" % [100.0 - PISTOL, host_health.current_health])
 	_trade_on_death(me, host)
 	
 	var my_pm = me.get_node("PowerupManager")
@@ -398,7 +400,7 @@ func _run_client() -> void:
 func _client_cards(me: Node2D, host: Node2D) -> void:
 	var my_pm = me.get_node("PowerupManager")
 	var combat = _map().get_node("Combat")
-	# Railshot: a full pistol magazine (16 x 10) at one stack is 40 damage. The
+	# Railshot: a full pistol magazine at one stack (PowerupRules.rail_damage). The
 	# host takes the card from its own view, so a second beam on the same card is refused.
 	my_pm._sync_activate.rpc(&"railshot", 1)
 	await seconds(0.3)

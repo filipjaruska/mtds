@@ -10,9 +10,9 @@
 script = ExtResource("1_def")
 id = &"m1903"
 display_name = "M1903"
-fire_rate = 0.7
+fire_rate = 0.55
 spread_degrees = 0.3
-damage = 55.0
+damage = 50.0
 armor_penetration = 0.5
 max_range = 1350.0
 range_class = "marksman"
