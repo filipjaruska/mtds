@@ -470,6 +470,18 @@ max_powerups = 1
 enabled = false
 spawn_area_size = Vector2(320, 192)
 
+[node name="CardsCistern" parent="CardDrops" unique_id=1425301226 instance=ExtResource("9_vg5cl")]
+position = Vector2(4384, 1312)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(256, 128)
+
+[node name="CardsTomb" parent="CardDrops" unique_id=1932245937 instance=ExtResource("9_vg5cl")]
+position = Vector2(448, 2592)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(384, 128)
+
 [node name="Links" type="Node2D" parent="." unique_id=1391083009]
 
 [node name="Crypt_Gallery" type="Node2D" parent="Links" unique_id=104676901]

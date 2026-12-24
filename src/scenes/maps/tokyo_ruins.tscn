@@ -390,15 +390,15 @@ weapon_def = ExtResource("def_shotgun")
 [node name="CardDrops" type="Node2D" parent="." unique_id=919618216]
 
 [node name="CardsPlatform" parent="CardDrops" unique_id=932105256 instance=ExtResource("11_cards")]
-position = Vector2(2560, 416)
+position = Vector2(2560, 448)
 max_powerups = 2
-spawn_area_size = Vector2(512, 192)
+spawn_area_size = Vector2(512, 128)
 
 [node name="CardsApartments" parent="CardDrops" unique_id=250066983 instance=ExtResource("11_cards")]
-position = Vector2(3968, 512)
+position = Vector2(3968, 528)
 spawn_frequency = 20.0
 max_powerups = 1
-spawn_area_size = Vector2(256, 192)
+spawn_area_size = Vector2(256, 160)
 
 [node name="CardsRamen" parent="CardDrops" unique_id=1412646156 instance=ExtResource("11_cards")]
 position = Vector2(512, 2944)
@@ -412,6 +412,18 @@ spawn_frequency = 30.0
 max_powerups = 1
 enabled = false
 spawn_area_size = Vector2(320, 192)
+
+[node name="CardsOffice" parent="CardDrops" unique_id=2011557997 instance=ExtResource("11_cards")]
+position = Vector2(512, 1696)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(384, 128)
+
+[node name="CardsArcade" parent="CardDrops" unique_id=563971151 instance=ExtResource("11_cards")]
+position = Vector2(3936, 1920)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(192, 384)
 
 [node name="Links" type="Node2D" parent="." unique_id=711081680]
 
