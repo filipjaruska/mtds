@@ -21,4 +21,5 @@ kills_in_one_hit = true
 fire_sound = ExtResource("snd_1")
 equip_sound = ExtResource("snd_2")
 one_location = true
+despawns = false
 view_scene = ExtResource("2_view")

@@ -70,6 +70,9 @@ class_name WeaponDef
 @export_group("Map")
 ## At most one spot per map may hold this weapon.
 @export var one_location: bool = false
+## Dropped on the ground, it disappears after a while (dropped_weapon_seconds
+## in the game rules). Off for boss weapons: they stay until someone takes them.
+@export var despawns: bool = true
 
 @export_group("Visuals")
 ## Scene with a WeaponView root (sprite, animations, muzzle marker).

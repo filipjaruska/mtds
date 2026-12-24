@@ -25,5 +25,6 @@ move_speed_mult = 0.9
 slow_duration = 0.2
 fire_sound = ExtResource("snd_1")
 equip_sound = ExtResource("snd_2")
+despawns = false
 view_scene = ExtResource("2_view")
 bullet_scene = ExtResource("3_ball")

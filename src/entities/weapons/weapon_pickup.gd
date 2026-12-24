@@ -68,6 +68,17 @@ func request_pickup() -> void:
 	holder.grant_weapon.rpc_id(sender, weapon_def.id)
 	despawn.rpc()
 
+## Host: gone for everyone after `seconds`, unless someone takes it first.
+func despawn_after(seconds: float) -> void:
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.wait_time = seconds
+	timer.autostart = true
+	timer.timeout.connect(func() -> void:
+		if not _taken:
+			despawn.rpc())
+	add_child(timer)
+
 @rpc("authority", "call_local", "reliable")
 func despawn() -> void:
 	_taken = true

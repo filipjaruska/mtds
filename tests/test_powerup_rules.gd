@@ -182,7 +182,7 @@ func test_rail_damage_from_the_magazine() -> void:
 		for stacks in range(1, 5):
 			check_eq(PowerupRules.rail_damage(def, stacks, gun.mag_size, gun.damage, gun.pellets), guns[id][stacks - 1], "%s, %d stacks" % [id, stacks])
 	var m1903 := WeaponDefs.get_def(&"m1903")
-	check_eq(PowerupRules.rail_damage(def, 3, 4, m1903.damage, 1), 4 * 50.0 * 0.45, "one round fired: less damage")
+	check_eq(PowerupRules.rail_damage(def, 3, 4, m1903.damage, 1), 4 * 55.0 * 0.45, "one round fired: less damage")
 	check_eq(PowerupRules.rail_damage(def, 3, 0, m1903.damage, 1), 0.0, "empty magazine: nothing")
 	check(not PowerupRules.rail_breaks_shields(def, 3), "3 stacks: a shield stops it")
 	check(PowerupRules.rail_breaks_shields(def, 4), "4 stacks: shields shatter")

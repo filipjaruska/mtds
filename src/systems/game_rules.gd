@@ -72,6 +72,8 @@ class_name GameRules
 @export_group("Weapons")
 @export_range(0.0, 2.0, 0.05, "suffix:s") var switch_cooldown_seconds: float = 0.3
 @export_range(0.0, 5.0, 0.1, "suffix:s") var drop_cooldown_seconds: float = 1.0
+## A dropped weapon disappears after this long (weapons with Despawns on).
+@export_range(1.0, 300.0, 1.0, "suffix:s") var dropped_weapon_seconds: float = 30.0
 
 @export_group("Chat")
 @export_range(10, 200) var chat_max_length: int = 80

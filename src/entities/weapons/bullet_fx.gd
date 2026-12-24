@@ -24,7 +24,7 @@ var _speed := DEFAULT_SPEED
 var _arrived := false
 var _slowed := false
 var _shooter: Node = null
-## HitConfirms key, "" = shows its impact as drawn (NPC shots).
+## HitConfirms key, "" = shows its impact as drawn.
 var _confirm_key := ""
 var _confirms: HitConfirms
 

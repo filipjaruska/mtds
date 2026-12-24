@@ -82,6 +82,22 @@ func _run() -> void:
 	await frames(3)
 	check(holder.loadout.slots.size() == 1 and LoadoutRules.active(holder.loadout).def == &"pistol", "reset to pistol on death")
 	check(map.has_node("DroppedWeapon_2"), "death dropped the shotgun")
+	# Dropped weapons disappear after a while; boss weapons stay.
+	map.spawn_weapon_pickup(&"mp5", player.global_position + Vector2(300, 0))
+	map.spawn_weapon_pickup(&"pharaoh_staff", player.global_position + Vector2(-300, 0))
+	await frames(2)
+	var clocks := {}
+	for n in [2, 3, 4]:
+		var timers: Array = map.get_node("DroppedWeapon_%d" % n).get_children().filter(func(c): return c is Timer)
+		clocks[n] = timers[0] if not timers.is_empty() else null
+	check(clocks[2] != null and is_equal_approx(clocks[2].wait_time, 30.0), "a weapon dropped on death lies there 30 s")
+	check(clocks[3] != null and is_equal_approx(clocks[3].wait_time, 30.0), "so does any dropped weapon")
+	check(clocks[4] == null, "the boss's staff has no clock")
+	clocks[3].start(0.2) # its 30 s are nearly up
+	await create_timer(0.5).timeout
+	check(not map.has_node("DroppedWeapon_3"), "the MP5 is gone after its time")
+	check(map.has_node("DroppedWeapon_4") and map.has_node("DroppedWeapon_2"), "the others still lie there")
+	map.get_node("DroppedWeapon_4").despawn()
 	await _powerups(map, player, holder)
 	await _event_blocks(map, player, holder)
 	await _movement(map, player)

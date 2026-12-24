@@ -198,6 +198,8 @@ func _spawn_weapon_pickup(def_id: StringName, pos: Vector2, node_name: String) -
 	pickup.position = pos
 	pickup.setup(def)
 	add_child(pickup)
+	if def.despawns and multiplayer.is_server():
+		pickup.despawn_after(RULES.dropped_weapon_seconds)
 
 # --- Rooms --------------------------------------------------------------------------
 

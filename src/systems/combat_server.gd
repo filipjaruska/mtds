@@ -44,6 +44,7 @@ signal hit_told(shooter_id: int, landed: bool)
 var confirms := HitConfirms.new()
 ## This peer's trigger pulls, numbered for HitConfirms keys.
 var _shots_fired := 0
+var _npc_shots := 0 # host
 
 ## Called on the shooting player's machine for every trigger pull.
 func fire(shooter: Node2D, origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, max_range: float) -> void:
@@ -368,8 +369,10 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 					if landed and at_due.is_finite():
 						landed = MovementRules.slowed_shot_lands(fired_at, at_due, at_now, start, dir, line_reach)
 					if landed:
+						var hp := health.current_health
 						health.apply_damage(stats.damage, stats.armor_penetration, shooter_id)
 						health.apply_burn(stats.burn_damage_per_second, stats.burn_seconds, shooter_id)
+						landed = health.current_health < hp # already dead, or in a no-fighting zone: no blood
 					if drawn_here:
 						_tell_hit.rpc(shooter_id, shot, pellet, landed, end)})
 		if hit.shield:
@@ -479,7 +482,8 @@ func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName
 		return
 	var space := get_viewport().world_2d.direct_space_state
 	_play_npc_shot.rpc(origin, def_id)
-	_shoot(origin, rotations, def, WeaponRules.effective_stats(def), exclude, space, 0, from)
+	_npc_shots += 1
+	_shoot(origin, rotations, def, WeaponRules.effective_stats(def), exclude, space, 0, from, _npc_shots)
 
 ## Every peer: NPC shot sound (player shots play theirs in WeaponHolder).
 @rpc("authority", "call_local", "unreliable")
@@ -568,7 +572,7 @@ func _show_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByt
 		shooter_id: int = 0, shot: int = -1) -> void:
 	_spawn_tracers(origin, ends, impacts, def_id, shooter_id, shot)
 
-## `shot` below zero (NPCs): player hits show as drawn, without waiting for the host's word.
+## `shot` below zero: player hits show as drawn, without waiting for the host's word.
 func _spawn_tracers(origin: Vector2, ends: PackedVector2Array, impacts: PackedByteArray, def_id: StringName,
 		shooter_id: int = 0, shot: int = -1) -> void:
 	var def := WeaponDefs.get_def(def_id)

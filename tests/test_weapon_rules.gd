@@ -44,6 +44,10 @@ func test_cannot_fire_empty() -> void:
 	var r := WeaponRules.fire(state, WeaponRules.effective_stats(def), 0, _rng())
 	check(r.shots.is_empty())
 
+func test_only_boss_weapons_stay_on_the_ground() -> void:
+	for def in WeaponDefs.all():
+		check_eq(def.despawns, not def.id in [&"pharaoh_staff", &"katana"], "%s despawns" % def.id)
+
 func test_pellets_and_spread_bounds() -> void:
 	var def := _def({"pellets": 5, "spread_degrees": 12.0})
 	var r := WeaponRules.fire(WeaponRules.new_state(def), WeaponRules.effective_stats(def), 0, _rng())
