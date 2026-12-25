@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://2iieesj84kw5"]
 
 [ext_resource type="Script" uid="uid://mdurqy28abs5" path="res://src/entities/weapons/weapon_view.gd" id="1_5i0fo"]
-[ext_resource type="Texture2D" uid="uid://fe5oe1dr5jtv" path="res://src/assets/weapons/m4/M4.base (tmp).png" id="3_k83dr"]
+[ext_resource type="Texture2D" uid="uid://fe5oe1dr5jtv" path="res://src/assets/weapons/m4/M4.base.png" id="3_k83dr"]
 
 [sub_resource type="Animation" id="Animation_3aled"]
 resource_name = "Idle"
@@ -16,12 +16,12 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [15]
+"values": [0]
 }
 
 [sub_resource type="Animation" id="Animation_tor5g"]
 resource_name = "Shooting"
-length = 0.09
+length = 0.1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -29,10 +29,10 @@ tracks/0/path = NodePath("Sprite2D:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.03, 0.06),
+"times": PackedFloat32Array(0, 0.035, 0.07),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [1, 2, 15]
+"values": [1, 2, 3]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_vod60"]
@@ -46,20 +46,17 @@ script = ExtResource("1_5i0fo")
 muzzle = NodePath("Sprite2D/Muzzle")
 sprite = NodePath("Sprite2D")
 animation_player = NodePath("AnimationPlayer")
-casing_size = Vector2(6, 2)
-casing_port = Vector2(24, 0)
+flash_in_art = true
+casing_size = Vector2(0, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2018373607]
 texture_filter = 1
-position = Vector2(31.5, 0)
-scale = Vector2(0.75, 0.75)
+position = Vector2(37, 0)
 texture = ExtResource("3_k83dr")
-hframes = 18
-frame = 15
+hframes = 4
 
 [node name="Muzzle" type="Marker2D" parent="Sprite2D" unique_id=1807105564]
-position = Vector2(39, 0)
-scale = Vector2(0.666667, 0.666667)
+position = Vector2(5, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=119491792]
 libraries/ = SubResource("AnimationLibrary_vod60")

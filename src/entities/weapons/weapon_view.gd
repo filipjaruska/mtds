@@ -11,13 +11,15 @@ const CASING_SCENE := preload("res://src/entities/weapons/fx/casing.tscn")
 @export var animation_player: AnimationPlayer
 @export var shooting_animation: String = "Shooting"
 @export var idle_animation: String = "Idle"
+## The shooting frames already have a muzzle flash drawn in: no particles on top.
+@export var flash_in_art: bool = false
 @export_group("Melee swing")
 ## Melee swing arc (0 = gun).
 @export var swing_degrees: float = 0.0
 ## Radius of the slash trail around the player.
 @export var slash_radius: float = 70.0
 @export_group("Shell casing")
-## Shell casing size, (0, 0) = none.
+## Shell casing size, (0, 0) = none (or drawn into the frames).
 @export var casing_size: Vector2 = Vector2(5, 2)
 @export var casing_color: Color = Color(0.85, 0.66, 0.25)
 ## Local position the casing ejects from.
@@ -33,7 +35,7 @@ func play_fire() -> void:
 	if animation_player and not shooting_animation.is_empty():
 		animation_player.stop()
 		animation_player.play(shooting_animation)
-	if muzzle:
+	if muzzle and not flash_in_art:
 		# Position before adding, particles start emitting on enter. top_level = global coords.
 		var flash: Node2D = MUZZLE_FLASH_SCENE.instantiate()
 		flash.position = muzzle.global_position

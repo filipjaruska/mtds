@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fe5oe1dr5jtv"
-path="res://.godot/imported/M4.base (tmp).png-9eb288a77409a6de20cac6763ac24185.ctex"
+path="res://.godot/imported/M4.base.png-bfd2bea6b2e3cf94b685434d79baa797.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://src/assets/weapons/m4/M4.base (tmp).png"
-dest_files=["res://.godot/imported/M4.base (tmp).png-9eb288a77409a6de20cac6763ac24185.ctex"]
+source_file="res://src/assets/weapons/m4/M4.base.png"
+dest_files=["res://.godot/imported/M4.base.png-bfd2bea6b2e3cf94b685434d79baa797.ctex"]
 
 [params]
 
