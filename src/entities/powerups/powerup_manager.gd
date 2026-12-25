@@ -200,13 +200,10 @@ func _receive_hand(ids: Array[StringName], slots_used: int) -> void:
 		hand_ids = ids
 		hand_slots_used = slots_used
 
-func clear_on_death() -> void:
-	if not is_multiplayer_authority():
-		return
-	inventory = PowerupRules.empty_inventory(MAX_INVENTORY_SLOTS)
-	_shuffle_selected_slot = -1
-	inventory_updated.emit(get_inventory_display_data())
-	_sync_clear_active.rpc()
+## Dying ends the cards already played; the hand is kept (only events take it).
+func end_played_on_death() -> void:
+	if is_multiplayer_authority():
+		_sync_clear_active.rpc()
 
 func _on_weapon_fired(shooter: Node, _current_ammo: int, _max_ammo: int) -> void:
 	if shooter != player_node or not is_multiplayer_authority():

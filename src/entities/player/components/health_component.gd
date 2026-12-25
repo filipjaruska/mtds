@@ -205,7 +205,7 @@ func _on_died() -> void:
 	player.visible = false
 	if player.is_multiplayer_authority():
 		if powerup_manager:
-			powerup_manager.clear_on_death()
+			powerup_manager.end_played_on_death()
 		var weapon_holder = player.get_node_or_null("PlayerController/WeaponHolder")
 		if weapon_holder:
 			weapon_holder.reset_on_death()
