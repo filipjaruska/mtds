@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Not a Problem"
 config/description="A Description"
-config/version="0.5.3"
+config/version="0.5.4"
 run/main_scene="res://src/ui/menus/splash.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://src/assets/icon.svg"
