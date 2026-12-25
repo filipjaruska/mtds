@@ -23,6 +23,8 @@ var _offhand_view_def: StringName = &""
 var _rng := RandomNumberGenerator.new()
 var _next_switch_at: int = 0
 var _next_drop_at: int = 0
+## The weapon just taken in hand can't shoot before this (msec).
+var _drawn_at: int = 0
 
 func _ready() -> void:
 	_rng.randomize()
@@ -52,27 +54,33 @@ func _process(_delta: float) -> void:
 func _handle_inventory_input(now: int) -> void:
 	if LoadoutRules.is_dual(loadout):
 		return
-	if InputManager.is_weapon_switch_pressed() and now >= _next_switch_at:
-		_next_switch_at = now + SWITCH_COOLDOWN_MSEC
-		_equip(LoadoutRules.switch_next(loadout))
+	if InputManager.is_weapon_switch_pressed():
+		_switch_to(LoadoutRules.switch_next(loadout), now)
 	if InputManager.is_weapon_1_pressed():
-		_equip(LoadoutRules.equip(loadout, 0))
+		_switch_to(LoadoutRules.equip(loadout, 0), now)
 	if InputManager.is_weapon_2_pressed():
-		_equip(LoadoutRules.equip(loadout, 1))
+		_switch_to(LoadoutRules.equip(loadout, 1), now)
 	if InputManager.is_drop_weapon_pressed() and now >= _next_drop_at:
 		_next_drop_at = now + DROP_COOLDOWN_MSEC
 		var result := LoadoutRules.drop(loadout, loadout.active)
 		_drop_on_ground(result.dropped)
 		_commit(result.loadout, true)
+		_draw_weapon()
 
-func _equip(next: Dictionary) -> void:
-	if next.active == loadout.active:
+## Any switch key: one switch per cooldown, and the new weapon takes as long to draw.
+func _switch_to(next: Dictionary, now: int) -> void:
+	if next.active == loadout.active or now < _next_switch_at:
 		return
+	_next_switch_at = now + SWITCH_COOLDOWN_MSEC
 	_commit(next, true)
+	_draw_weapon()
 	var def := WeaponDefs.get_def(LoadoutRules.active(loadout).def)
 	if def:
 		AudioManager.play_flat(def.equip_sound)
 	EventManager.weapon_switched.emit(player, loadout.active, def)
+
+func _draw_weapon() -> void:
+	_drawn_at = Time.get_ticks_msec() + SWITCH_COOLDOWN_MSEC
 
 func _tick_hands(now: int) -> void:
 	for hand in _hands():
@@ -89,7 +97,7 @@ func _handle_fire_input(now: int) -> void:
 	if primary.is_empty() or LoadoutRules.any_bursting(loadout):
 		return
 	# Calm zone: reloading is fine, shooting isn't.
-	if InputManager.is_shoot_pressed() and not PeaceZone.covers(player) and not player_controller.is_dazed():
+	if InputManager.is_shoot_pressed() and now >= _drawn_at and not PeaceZone.covers(player) and not player_controller.is_dazed():
 		if not _can_pay(_stats_for(primary)):
 			return
 		if _try_fire_rail(now):
@@ -410,6 +418,7 @@ func grant_weapon(def_id: StringName) -> void:
 		return
 	_drop_on_ground(result.dropped)
 	_commit(result.loadout, true)
+	_draw_weapon()
 	EventManager.weapon_picked_up.emit(player, def)
 
 ## Host -> owner: a swing landed. Breakable blades lose a use; with two blades
@@ -437,6 +446,7 @@ func melee_hit_landed(def_id: StringName) -> void:
 	if LoadoutRules.active(remaining).is_empty():
 		remaining = LoadoutRules.with_weapon(WeaponDefs.default_def())
 	_commit(remaining, true)
+	_draw_weapon()
 	var now_held := LoadoutRules.active(loadout)
 	EventManager.weapon_switched.emit(player, loadout.active, WeaponDefs.get_def(now_held.def) if not now_held.is_empty() else null)
 

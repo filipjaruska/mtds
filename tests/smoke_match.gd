@@ -30,6 +30,39 @@ func tap(action: String) -> void:
 	Input.action_release(action)
 	await frames(1)
 
+## Fire, switch, trigger held: the other gun has to be drawn first (all three keys).
+func _quick_switch(holder) -> void:
+	var gun: WeaponDef = load("res://src/entities/weapons/defs/m1903.tres")
+	for key in ["switch_weapon", "switch_weapon_1", "switch_weapon_2"]:
+		await create_timer(0.35).timeout
+		var two: Dictionary = LoadoutRules.with_weapon(gun)
+		two = LoadoutRules.add(two, WeaponRules.new_state(gun)).loadout
+		if key == "switch_weapon_2":
+			two = LoadoutRules.equip(two, 0)
+		holder._commit(two, true)
+		var fired := func() -> int: return 2 * gun.mag_size - int(holder.loadout.slots[0].ammo) - int(holder.loadout.slots[1].ammo)
+		var held: int = holder.loadout.active
+		Input.action_press("shoot")
+		await wait_until(func(): return fired.call() == 1, 1.0)
+		await process_frame
+		var at := Time.get_ticks_msec()
+		await tap(key)
+		check(holder.loadout.active != held, "%s: the other gun is out" % key)
+		check(fired.call() == 1, "%s: it can't shoot at once (%d shots)" % [key, fired.call()])
+		await wait_until(func(): return fired.call() == 2, 1.5)
+		var took := Time.get_ticks_msec() - at
+		check(took >= 280 and took < 1000, "%s: the next shot waits for the draw (%d ms)" % [key, took])
+		Input.action_release("shoot")
+	# Number keys back and forth: one switch per cooldown.
+	await create_timer(0.35).timeout
+	holder._commit(LoadoutRules.equip(holder.loadout, 0), true)
+	await frames(1) # a key pressed right after a timer misses its frame
+	await tap("switch_weapon_2")
+	await tap("switch_weapon_1")
+	check(holder.loadout.active == 1, "switching straight back waits too")
+	holder._commit(LoadoutRules.with_weapon(WeaponDefs.default_def()), true)
+	await create_timer(0.35).timeout
+
 func _run() -> void:
 	var peer := ENetMultiplayerPeer.new()
 	peer.create_server(18733, 4)
@@ -98,6 +131,7 @@ func _run() -> void:
 	check(not map.has_node("DroppedWeapon_3"), "the MP5 is gone after its time")
 	check(map.has_node("DroppedWeapon_4") and map.has_node("DroppedWeapon_2"), "the others still lie there")
 	map.get_node("DroppedWeapon_4").despawn()
+	await _quick_switch(holder)
 	await _powerups(map, player, holder)
 	await _event_blocks(map, player, holder)
 	await _movement(map, player)
@@ -760,6 +794,7 @@ func _tutankhamun(game_manager) -> void:
 	check(LoadoutRules.active(holder.loadout).def == &"pharaoh_staff", "picked up the staff: %s" % [holder.loadout.slots])
 	var before: float = health.current_health
 	var ammo_before: int = LoadoutRules.active(holder.loadout).ammo
+	await create_timer(0.35).timeout # drawing it
 	await tap("shoot")
 	check(await wait_until(func(): return health.current_health < before, 2.0), "a fireball costs health (%s -> %s)" % [before, health.current_health])
 	check(LoadoutRules.active(holder.loadout).ammo == ammo_before, "and no ammo")

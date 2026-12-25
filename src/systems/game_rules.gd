@@ -70,6 +70,7 @@ class_name GameRules
 @export_range(0.0, 500.0, 10.0, "suffix:px") var camera_center_radius: float = 200.0
 
 @export_group("Weapons")
+## Between weapon switches, and before a weapon just taken in hand can shoot.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var switch_cooldown_seconds: float = 0.3
 @export_range(0.0, 5.0, 0.1, "suffix:s") var drop_cooldown_seconds: float = 1.0
 ## A dropped weapon disappears after this long (weapons with Despawns on).
