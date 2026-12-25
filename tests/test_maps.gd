@@ -113,7 +113,8 @@ func test_outdoor_maps_are_one_walled_rectangle() -> void:
 ## other one (so corridors really connect the doorways), and walls are solid.
 func test_every_spawn_point_can_walk_to_every_other() -> void:
 	for path in _maps():
-		for seed_value in [1, 2, 3]:
+		# 20, 1004 and 700027: catacombs layouts once cut in half by the closed blackjack room.
+		for seed_value in [1, 2, 3, 20, 1004, 700027]:
 			var map: GameMap = load(path).instantiate()
 			var has_layout := map.has_layout()
 			if has_layout:

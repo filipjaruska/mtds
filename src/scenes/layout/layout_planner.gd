@@ -441,7 +441,9 @@ static func _connect(w: Work, x: String, y: String, width: int, limit: int) -> b
 					w.floor_grid[_index(w, cell)] = 1
 		_use_door(w, x, pair[2], width)
 		_use_door(w, y, pair[3], width)
-		w.groups[_root(w, x)] = _root(w, y)
+		# A closed room is no way through: it doesn't join what's on either side.
+		if not w.rooms[x].gated and not w.rooms[y].gated:
+			w.groups[_root(w, x)] = _root(w, y)
 		return true
 	return false
 

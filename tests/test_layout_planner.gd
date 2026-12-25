@@ -139,6 +139,18 @@ func test_semi_permanent_room_gets_a_gate() -> void:
 	check(states.has(LayoutPlanner.GATE), "a gate into the closed room: %s" % [states])
 	check(not states.has(LayoutPlanner.OPEN), "never an open way in")
 
+func test_a_closed_room_is_no_way_through() -> void:
+	# a and c only share the closed room: they still get a corridor of their own.
+	var input := _input([
+		_room("a", Vector2i(0, 0), Vector2i(9, 9), [E, S]),
+		_room("table", Vector2i(15, 0), Vector2i(9, 9), [W, E], {"gated": true}),
+		_room("c", Vector2i(30, 0), Vector2i(9, 9), [W, S]),
+	], [_link("a", "table"), _link("table", "c")])
+	for seed_value in range(5):
+		var plan := LayoutPlanner.plan(input, seed_value)
+		check(plan.ok, str(plan.problems))
+		check(plan.links.any(func(l): return [l[0], l[1]] == ["a", "c"] or [l[0], l[1]] == ["c", "a"]), "seed %d: a way round the closed room: %s" % [seed_value, plan.links])
+
 func test_overlapping_rooms_are_a_problem() -> void:
 	var plan := LayoutPlanner.plan(_input([_room("a", Vector2i(0, 0), Vector2i(9, 9), [E]), _room("b", Vector2i(5, 5), Vector2i(9, 9), [W])]), 1)
 	check(not plan.ok)
