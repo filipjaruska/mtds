@@ -10,12 +10,12 @@
 script = ExtResource("1_def")
 id = &"mp5"
 display_name = "MP5"
-fire_rate = 14.0
-spread_degrees = 6.0
+fire_rate = 17.0
+spread_degrees = 8.0
 damage = 5.0
 max_range = 620.0
 bullet_speed = 2300.0
-mag_size = 35
+mag_size = 45
 reload_time = 1.5
 fire_sound = ExtResource("snd_1")
 reload_sound = ExtResource("snd_2")
