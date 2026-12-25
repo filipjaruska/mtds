@@ -30,38 +30,47 @@ func tap(action: String) -> void:
 	Input.action_release(action)
 	await frames(1)
 
-## Fire, switch, trigger held: the other gun has to be drawn first (all three keys).
+## Fire, press Q, trigger held: the other gun has to be drawn first. The card keys never switch.
 func _quick_switch(holder) -> void:
 	var gun: WeaponDef = load("res://src/entities/weapons/defs/m1903.tres")
-	for key in ["switch_weapon", "switch_weapon_1", "switch_weapon_2"]:
-		await create_timer(0.35).timeout
-		var two: Dictionary = LoadoutRules.with_weapon(gun)
-		two = LoadoutRules.add(two, WeaponRules.new_state(gun)).loadout
-		if key == "switch_weapon_2":
-			two = LoadoutRules.equip(two, 0)
-		holder._commit(two, true)
-		var fired := func() -> int: return 2 * gun.mag_size - int(holder.loadout.slots[0].ammo) - int(holder.loadout.slots[1].ammo)
-		var held: int = holder.loadout.active
-		Input.action_press("shoot")
-		await wait_until(func(): return fired.call() == 1, 1.0)
-		await process_frame
-		var at := Time.get_ticks_msec()
-		await tap(key)
-		check(holder.loadout.active != held, "%s: the other gun is out" % key)
-		check(fired.call() == 1, "%s: it can't shoot at once (%d shots)" % [key, fired.call()])
-		await wait_until(func(): return fired.call() == 2, 1.5)
-		var took := Time.get_ticks_msec() - at
-		check(took >= 280 and took < 1000, "%s: the next shot waits for the draw (%d ms)" % [key, took])
-		Input.action_release("shoot")
-	# Number keys back and forth: one switch per cooldown.
+	var two: Dictionary = LoadoutRules.with_weapon(gun)
+	two = LoadoutRules.add(two, WeaponRules.new_state(gun)).loadout
+	holder._commit(two, true)
 	await create_timer(0.35).timeout
-	holder._commit(LoadoutRules.equip(holder.loadout, 0), true)
 	await frames(1) # a key pressed right after a timer misses its frame
-	await tap("switch_weapon_2")
-	await tap("switch_weapon_1")
-	check(holder.loadout.active == 1, "switching straight back waits too")
+	var fired := func() -> int: return 2 * gun.mag_size - int(holder.loadout.slots[0].ammo) - int(holder.loadout.slots[1].ammo)
+	for key in ["powerup_slot_1", "powerup_slot_2"]:
+		await tap(key)
+		check(holder.loadout.active == 1, "%s is for cards, not weapons" % key)
+	Input.action_press("shoot")
+	await wait_until(func(): return fired.call() == 1, 1.0)
+	await process_frame
+	var at := Time.get_ticks_msec()
+	await tap("switch_weapon")
+	check(holder.loadout.active == 0, "the other gun is out")
+	check(fired.call() == 1, "it can't shoot at once (%d shots)" % fired.call())
+	await tap("switch_weapon")
+	check(holder.loadout.active == 0, "switching straight back waits too")
+	await wait_until(func(): return fired.call() == 2, 1.5)
+	var took := Time.get_ticks_msec() - at
+	check(took >= 280 and took < 1000, "the next shot waits for the draw (%d ms)" % took)
+	Input.action_release("shoot")
+	# Out of ammo: half a second, then it reloads itself.
 	holder._commit(LoadoutRules.with_weapon(WeaponDefs.default_def()), true)
+	var last: Dictionary = LoadoutRules.active(holder.loadout).duplicate()
+	last.ammo = 1
+	holder.loadout = LoadoutRules.with_active_state(holder.loadout, last)
 	await create_timer(0.35).timeout
+	await frames(1)
+	await tap("shoot")
+	var empty_at := Time.get_ticks_msec()
+	var reloading := func() -> bool: return WeaponRules.is_reloading(LoadoutRules.active(holder.loadout), Time.get_ticks_msec())
+	check(LoadoutRules.active(holder.loadout).ammo == 0 and not reloading.call(), "the last shot doesn't reload at once")
+	await wait_until(reloading, 2.0)
+	var waited := Time.get_ticks_msec() - empty_at
+	check(waited > 350 and waited < 650, "it reloads itself half a second later (%d ms)" % waited)
+	await wait_until(func(): return LoadoutRules.active(holder.loadout).ammo == WeaponDefs.default_def().mag_size, 4.0)
+	check(LoadoutRules.active(holder.loadout).ammo == WeaponDefs.default_def().mag_size, "and is full again")
 
 ## Dropping and taking a gun back: no free reload, no skipped wait, no second M1903.
 func _drop_keeps_state(map: Node, player: Node2D, holder) -> void:

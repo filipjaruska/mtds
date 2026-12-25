@@ -87,12 +87,6 @@ func is_interact_pressed() -> bool:
 func is_weapon_switch_pressed() -> bool:
 	return not _muted() and Input.is_action_just_pressed("switch_weapon")
 
-func is_weapon_1_pressed() -> bool:
-	return not _muted() and Input.is_action_just_pressed("switch_weapon_1")
-
-func is_weapon_2_pressed() -> bool:
-	return not _muted() and Input.is_action_just_pressed("switch_weapon_2")
-
 func is_drop_weapon_pressed() -> bool:
 	return not _muted() and Input.is_action_just_pressed("ui_drop_weapon")
 

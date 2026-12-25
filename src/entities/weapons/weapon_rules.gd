@@ -84,6 +84,10 @@ static func fire(state: Dictionary, stats: Dictionary, now: int, rng: RandomNumb
 	var shots := shot_offsets(stats.fire_pattern, stats.pellets, stats.spread_degrees, rng)
 	return _result(next, shots, [&"fired"])
 
+## An empty gun with nothing going on (blades and health-cost weapons have no magazine).
+static func needs_reload(state: Dictionary, stats: Dictionary, now: int) -> bool:
+	return state.ammo <= 0 and is_idle(state, now) and not stats.melee and stats.health_cost <= 0.0
+
 static func start_reload(state: Dictionary, stats: Dictionary, now: int) -> Dictionary:
 	if not is_idle(state, now) or state.ammo >= stats.mag_size:
 		return _result(state)

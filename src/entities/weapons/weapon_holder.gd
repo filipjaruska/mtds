@@ -6,6 +6,7 @@ class_name WeaponHolder
 const RULES: GameRules = preload("res://src/game_rules.tres")
 var SWITCH_COOLDOWN_MSEC: int = int(RULES.switch_cooldown_seconds * 1000.0)
 var DROP_COOLDOWN_MSEC: int = int(RULES.drop_cooldown_seconds * 1000.0)
+var AUTO_RELOAD_MSEC: int = int(RULES.auto_reload_seconds * 1000.0)
 const DUAL_WIELD_VERTICAL_SPACING := 18.0
 
 @onready var player: Node2D = $"../.."
@@ -25,6 +26,8 @@ var _next_switch_at: int = 0
 var _next_drop_at: int = 0
 ## The weapon just taken in hand can't shoot before this (msec).
 var _drawn_at: int = 0
+## When the empty weapon in hand reloads itself (msec, 0 = not waiting).
+var _auto_reload_at: int = 0
 
 func _ready() -> void:
 	_rng.randomize()
@@ -48,6 +51,7 @@ func _process(_delta: float) -> void:
 	_handle_inventory_input(now)
 	_tick_hands(now)
 	_handle_fire_input(now)
+	_reload_when_empty(now)
 	if LoadoutRules.dual_magazines_empty(loadout) and not LoadoutRules.any_bursting(loadout):
 		_end_dual_wield()
 
@@ -56,10 +60,6 @@ func _handle_inventory_input(now: int) -> void:
 		return
 	if InputManager.is_weapon_switch_pressed():
 		_switch_to(LoadoutRules.switch_next(loadout), now)
-	if InputManager.is_weapon_1_pressed():
-		_switch_to(LoadoutRules.equip(loadout, 0), now)
-	if InputManager.is_weapon_2_pressed():
-		_switch_to(LoadoutRules.equip(loadout, 1), now)
 	if InputManager.is_drop_weapon_pressed() and now >= _next_drop_at:
 		_next_drop_at = now + DROP_COOLDOWN_MSEC
 		var result := LoadoutRules.drop(loadout, loadout.active)
@@ -67,7 +67,7 @@ func _handle_inventory_input(now: int) -> void:
 		_commit(result.loadout, true)
 		_draw_weapon()
 
-## Any switch key: one switch per cooldown, and the new weapon takes as long to draw.
+## One switch per cooldown, and the new weapon takes as long to draw.
 func _switch_to(next: Dictionary, now: int) -> void:
 	if next.active == loadout.active or now < _next_switch_at:
 		return
@@ -81,6 +81,25 @@ func _switch_to(next: Dictionary, now: int) -> void:
 
 func _draw_weapon() -> void:
 	_drawn_at = Time.get_ticks_msec() + SWITCH_COOLDOWN_MSEC
+	_auto_reload_at = 0
+
+## An empty gun reloads itself a moment after its last shot.
+func _reload_when_empty(now: int) -> void:
+	var state := LoadoutRules.active(loadout)
+	if state.is_empty() or LoadoutRules.is_dual(loadout) or not WeaponRules.needs_reload(state, _stats_for(state), now):
+		_auto_reload_at = 0
+	elif _auto_reload_at == 0:
+		_auto_reload_at = now + AUTO_RELOAD_MSEC
+	elif now >= _auto_reload_at:
+		_start_reload(now)
+
+func _start_reload(now: int) -> void:
+	var state := LoadoutRules.active(loadout)
+	var stats := _stats_for(state)
+	var result := WeaponRules.start_reload(state, stats, now)
+	if not result.events.is_empty():
+		loadout = LoadoutRules.with_active_state(loadout, result.state)
+		_apply_result(&"primary", result, stats)
 
 func _tick_hands(now: int) -> void:
 	for hand in _hands():
@@ -122,11 +141,7 @@ func _handle_fire_input(now: int) -> void:
 			loadout = LoadoutRules.after_dual_shot(loadout, hand, WeaponRules.interval_msec(stats.fire_rate), now)
 		_apply_result(hand, result, stats)
 	elif InputManager.is_reload_pressed() and not LoadoutRules.is_dual(loadout):
-		var stats := _stats_for(primary)
-		var result := WeaponRules.start_reload(primary, stats, now)
-		if not result.events.is_empty():
-			loadout = LoadoutRules.with_active_state(loadout, result.state)
-			_apply_result(&"primary", result, stats)
+		_start_reload(now)
 
 ## Health-cost weapons need more health than the price.
 func _can_pay(stats: Dictionary) -> bool:

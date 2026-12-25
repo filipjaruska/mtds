@@ -73,6 +73,8 @@ class_name GameRules
 ## Between weapon switches, and before a weapon just taken in hand can shoot.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var switch_cooldown_seconds: float = 0.3
 @export_range(0.0, 5.0, 0.1, "suffix:s") var drop_cooldown_seconds: float = 1.0
+## An empty weapon in hand reloads itself this long after its last shot.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var auto_reload_seconds: float = 0.5
 ## A dropped weapon disappears after this long (weapons with Despawns on).
 @export_range(1.0, 300.0, 1.0, "suffix:s") var dropped_weapon_seconds: float = 30.0
 

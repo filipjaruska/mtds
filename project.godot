@@ -445,14 +445,6 @@ ui_crouch={
 "script": null
 )]
 }
-switch_weapon_1={
-"deadzone": 0.5,
-"events": []
-}
-switch_weapon_2={
-"deadzone": 0.5,
-"events": []
-}
 ui_drop_weapon={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
