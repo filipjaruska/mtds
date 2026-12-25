@@ -63,6 +63,44 @@ func _quick_switch(holder) -> void:
 	holder._commit(LoadoutRules.with_weapon(WeaponDefs.default_def()), true)
 	await create_timer(0.35).timeout
 
+## Dropping and taking a gun back: no free reload, no skipped wait, no second M1903.
+func _drop_keeps_state(map: Node, player: Node2D, holder) -> void:
+	var gun: WeaponDef = load("res://src/entities/weapons/defs/m1903.tres")
+	holder._commit(LoadoutRules.add(holder.loadout, WeaponRules.new_state(gun, 3)).loadout, true)
+	await create_timer(1.1).timeout # the drop cooldown
+	await frames(1)
+	await tap("shoot")
+	var fired_at := Time.get_ticks_msec()
+	await tap("ui_drop_weapon")
+	check(not holder.has_weapon(&"m1903"), "dropped it")
+	await frames(2)
+	await tap("interact")
+	await frames(2)
+	var state := LoadoutRules.active(holder.loadout)
+	check(state.def == &"m1903" and state.ammo == 2, "taken back with the 2 rounds it had: %s" % state)
+	var wait: int = state.next_shot_at - fired_at
+	check(wait > 1800 and wait < 2300, "and the wait for its next shot (%d of 2000 ms)" % wait)
+	map.spawn_weapon_pickup(&"m1903", player.global_position)
+	await frames(4)
+	var second: Node = map.get_node("DroppedWeapon_%d" % map._dropped_pickup_count)
+	await tap("interact")
+	await frames(2)
+	check(is_instance_valid(second) and holder.loadout.slots.size() == 2, "a second M1903 stays on the ground")
+	check(second.label.text == "Already have one", "and says why: %s" % second.label.text)
+	second.despawn()
+	await frames(2)
+	# Dying: the hand is kept, cards already played end.
+	var pm = player.get_node("PowerupManager")
+	pm.add_to_inventory(&"armor")
+	pm._sync_activate.rpc(&"sixth_sense", 1)
+	player.get_health_component()._on_died.rpc()
+	await frames(3)
+	check(pm.get_used_inventory_slots() == 1 and pm.hand_ids == ([&"armor"] as Array[StringName]), "dying keeps the cards in hand: %s" % [pm.hand_ids])
+	check(pm.active.is_empty(), "but ends the ones in play")
+	player.get_health_component()._on_respawned.rpc(player.global_position, 100.0, 100.0)
+	pm.take_all_cards.rpc_id(1)
+	await create_timer(0.35).timeout
+
 func _run() -> void:
 	var peer := ENetMultiplayerPeer.new()
 	peer.create_server(18733, 4)
@@ -131,7 +169,9 @@ func _run() -> void:
 	check(not map.has_node("DroppedWeapon_3"), "the MP5 is gone after its time")
 	check(map.has_node("DroppedWeapon_4") and map.has_node("DroppedWeapon_2"), "the others still lie there")
 	map.get_node("DroppedWeapon_4").despawn()
+	map.get_node("DroppedWeapon_2").despawn()
 	await _quick_switch(holder)
+	await _drop_keeps_state(map, player, holder)
 	await _powerups(map, player, holder)
 	await _event_blocks(map, player, holder)
 	await _movement(map, player)

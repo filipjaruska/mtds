@@ -22,7 +22,7 @@ func test_add_when_full_replaces_active_and_reports_drop() -> void:
 	var loadout := LoadoutRules.equip(_loadout_with([&"a", &"b"]), 0)
 	var r := LoadoutRules.add(loadout, WeaponRules.new_state(_def(&"c")))
 	check(r.accepted)
-	check_eq(r.dropped, [&"a"] as Array[StringName])
+	check_eq(r.dropped.map(func(s): return s.def), [&"a"])
 	check_eq(r.loadout.slots.size(), LoadoutRules.MAX_SLOTS)
 	check_eq(LoadoutRules.active(r.loadout).def, &"c")
 	check_eq(r.loadout.slots[1].def, &"b")
@@ -30,11 +30,27 @@ func test_add_when_full_replaces_active_and_reports_drop() -> void:
 func test_drop_keeps_active_index_valid() -> void:
 	var loadout := _loadout_with([&"a", &"b"]) # active = 1
 	var r := LoadoutRules.drop(loadout, 1)
-	check_eq(r.dropped, [&"b"] as Array[StringName])
+	check_eq(r.dropped.map(func(s): return s.def), [&"b"])
 	check_eq(r.loadout.active, 0)
 	check_eq(LoadoutRules.active(r.loadout).def, &"a")
 	var r2 := LoadoutRules.drop(r.loadout, 0)
 	check(LoadoutRules.active(r2.loadout).is_empty(), "no weapon left")
+
+func test_a_dropped_weapon_keeps_its_ammo() -> void:
+	var loadout := _loadout_with([&"a"])
+	var spent: Dictionary = LoadoutRules.active(loadout).duplicate()
+	spent.ammo = 2
+	var r := LoadoutRules.drop(LoadoutRules.with_active_state(loadout, spent), 0)
+	check_eq(r.dropped[0].ammo, 2)
+
+func test_some_weapons_only_once() -> void:
+	var once := _def(&"a")
+	once.allow_two = false
+	check(LoadoutRules.can_pick_up(_loadout_with([&"b"]), once), "the first one")
+	check(not LoadoutRules.can_pick_up(_loadout_with([&"a", &"b"]), once), "not a second one, even with the other in hand")
+	check(LoadoutRules.can_pick_up(_loadout_with([&"b"]), _def(&"b")), "two of the others are fine")
+	for def in WeaponDefs.all():
+		check_eq(def.allow_two, def.id != &"m1903", "%s: two allowed" % def.id)
 
 func test_equip_bounds() -> void:
 	# Regression: equip_weapon used to accept index == size.

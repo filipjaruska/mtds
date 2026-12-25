@@ -376,8 +376,8 @@ func _apply_dual_offsets() -> void:
 
 # --- API for other systems --------------------------------------------------
 
-func can_pick_up() -> bool:
-	return LoadoutRules.can_pick_up(loadout)
+func can_pick_up(def: WeaponDef = null) -> bool:
+	return LoadoutRules.can_pick_up(loadout, def)
 
 func has_weapon(def_id: StringName) -> bool:
 	return LoadoutRules.has_weapon(loadout, def_id) or (LoadoutRules.is_dual(loadout) and loadout.offhand.def == def_id)
@@ -388,32 +388,38 @@ func is_dual_wield_active() -> bool:
 func reset_on_death() -> void:
 	if not is_multiplayer_authority():
 		return
-	var candidates: Array[StringName] = []
+	var candidates: Array[Dictionary] = []
 	for state in loadout.slots:
 		if state.def != WeaponDefs.DEFAULT_ID:
-			candidates.append(state.def)
+			candidates.append(state)
 	if not candidates.is_empty():
-		_drop_on_ground([candidates.pick_random()])
+		var left_behind: Array[Dictionary] = [candidates.pick_random()]
+		_drop_on_ground(left_behind)
 	_commit(LoadoutRules.with_weapon(WeaponDefs.default_def()), true)
 
-func _drop_on_ground(def_ids: Array[StringName]) -> void:
+## Weapon states: they lie there with the ammo they had, and dropping one
+## doesn't skip the wait for its next shot.
+func _drop_on_ground(states: Array[Dictionary]) -> void:
 	var map := player.get_parent()
-	for def_id in def_ids:
+	for state in states:
 		if map and map.has_method("request_weapon_drop"):
-			map.request_weapon_drop.rpc_id(1, def_id, player.global_position)
-		EventManager.weapon_dropped.emit(player, WeaponDefs.get_def(def_id))
+			var wait := maxi(int(state.next_shot_at) - Time.get_ticks_msec(), 0)
+			map.request_weapon_drop.rpc_id(1, state.def, player.global_position, int(state.ammo), wait)
+		EventManager.weapon_dropped.emit(player, WeaponDefs.get_def(state.def))
 
 # --- Network ----------------------------------------------------------------
 
-## Host -> owner.
+## Host -> owner. `ammo` below zero = full; `wait`: msec until it can shoot.
 @rpc("any_peer", "call_local", "reliable")
-func grant_weapon(def_id: StringName) -> void:
+func grant_weapon(def_id: StringName, ammo: int = -1, wait: int = 0) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
 		return
 	var def := WeaponDefs.get_def(def_id)
-	if def == null:
+	if def == null or not can_pick_up(def):
 		return
-	var result := LoadoutRules.add(loadout, WeaponRules.new_state(def))
+	var state := WeaponRules.new_state(def, ammo)
+	state.next_shot_at = Time.get_ticks_msec() + wait
+	var result := LoadoutRules.add(loadout, state)
 	if not result.accepted:
 		return
 	_drop_on_ground(result.dropped)

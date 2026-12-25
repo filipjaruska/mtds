@@ -10,6 +10,7 @@ const RULES: GameRules = preload("res://src/game_rules.tres")
 const WEAPON_PICKUP_SCENE := preload("res://src/entities/weapons/weapon_pickup.tscn")
 ## Rejects drop requests farther than this from the player.
 const MAX_DROP_DISTANCE := 200.0
+const MAX_SHOT_WAIT_MSEC := 10000
 ## Respawn away from enemies: best of this many random spawn points.
 const RESPAWN_PICKS := 3
 ## The empty sync that keeps a node's RPCs to the match (see _scope_rpcs).
@@ -158,7 +159,7 @@ func _player_color_from_data(player_data: Dictionary) -> Color:
 
 ## Owner -> host. Send before the new loadout syncs, so the host still sees the weapon.
 @rpc("any_peer", "call_local", "reliable")
-func request_weapon_drop(def_id: StringName, pos: Vector2) -> void:
+func request_weapon_drop(def_id: StringName, pos: Vector2, ammo: int = -1, wait: int = 0) -> void:
 	if not multiplayer.is_server():
 		return
 	var player := get_node_or_null(str(multiplayer.get_remote_sender_id()))
@@ -170,7 +171,9 @@ func request_weapon_drop(def_id: StringName, pos: Vector2) -> void:
 	if pos.distance_to(player.global_position) > MAX_DROP_DISTANCE:
 		pos = player.global_position
 	_dropped_pickup_count += 1
-	_spawn_weapon_pickup.rpc(def_id, pos, "DroppedWeapon_%d" % _dropped_pickup_count)
+	var pickup_name := "DroppedWeapon_%d" % _dropped_pickup_count
+	_spawn_weapon_pickup.rpc(def_id, pos, pickup_name)
+	get_node(pickup_name).keep_state(ammo, clampi(wait, 0, MAX_SHOT_WAIT_MSEC))
 
 ## Host only.
 func spawn_weapon_pickup(def_id: StringName, pos: Vector2) -> void:

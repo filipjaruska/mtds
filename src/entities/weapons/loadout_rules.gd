@@ -42,8 +42,13 @@ static func has_weapon(loadout: Dictionary, def_id: StringName) -> bool:
 			return true
 	return false
 
-static func can_pick_up(loadout: Dictionary) -> bool:
-	return not is_dual(loadout)
+## `def`: the weapon on the ground; some may only be carried once (allow_two).
+static func can_pick_up(loadout: Dictionary, def: WeaponDef = null) -> bool:
+	return not is_dual(loadout) and not has_only_one(loadout, def)
+
+## Already carries this weapon, and two aren't allowed.
+static func has_only_one(loadout: Dictionary, def: WeaponDef) -> bool:
+	return def != null and not def.allow_two and has_weapon(loadout, def.id)
 
 static func with_active_state(loadout: Dictionary, state: Dictionary) -> Dictionary:
 	var next := loadout.duplicate(true)
@@ -57,26 +62,26 @@ static func with_offhand_state(loadout: Dictionary, state: Dictionary) -> Dictio
 	return next
 
 ## Adds a weapon and equips it. With full slots the active weapon is replaced.
-## Returns {loadout, accepted: bool, dropped: Array[StringName]}.
+## Returns {loadout, accepted: bool, dropped: Array[Dictionary]} (weapon states).
 static func add(loadout: Dictionary, state: Dictionary) -> Dictionary:
 	if not can_pick_up(loadout):
 		return {"loadout": loadout, "accepted": false, "dropped": []}
 	var next := loadout.duplicate(true)
-	var dropped: Array[StringName] = []
+	var dropped: Array[Dictionary] = []
 	if next.slots.size() >= MAX_SLOTS:
-		dropped.append(next.slots[next.active].def)
+		dropped.append(next.slots[next.active])
 		next.slots[next.active] = state
 	else:
 		next.slots.append(state)
 		next.active = next.slots.size() - 1
 	return {"loadout": next, "accepted": true, "dropped": dropped}
 
-## Returns {loadout, dropped: Array[StringName]}.
+## Returns {loadout, dropped: Array[Dictionary]} (weapon states).
 static func drop(loadout: Dictionary, index: int) -> Dictionary:
 	if is_dual(loadout) or index < 0 or index >= loadout.slots.size():
 		return {"loadout": loadout, "dropped": []}
 	var next := loadout.duplicate(true)
-	var dropped: Array[StringName] = [next.slots[index].def]
+	var dropped: Array[Dictionary] = [next.slots[index]]
 	next.slots.remove_at(index)
 	if next.active > index or next.active >= next.slots.size():
 		next.active = maxi(next.active - 1, 0)

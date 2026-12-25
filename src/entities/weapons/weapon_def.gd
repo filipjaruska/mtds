@@ -43,6 +43,10 @@ class_name WeaponDef
 ## Above 0: no ammo, each shot costs this much of your health instead.
 @export_range(0.0, 50.0, 0.5, "suffix:HP") var health_cost: float = 0.0
 
+@export_group("Carrying")
+## A player may carry two of these. Off: the second one can't be picked up.
+@export var allow_two: bool = true
+
 @export_group("Movement")
 ## Movement speed multiplier applied briefly after each shot (1.0 = no slow).
 @export_range(0.1, 1.0, 0.05) var move_speed_mult: float = 1.0

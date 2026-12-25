@@ -11,6 +11,9 @@ const PICKUP_RANGE := 120.0
 var _view: Node2D = null
 var _local_player_inside: Node = null
 var _taken := false
+## Host: what the weapon had when it was dropped. Below zero = full.
+var _ammo := -1
+var _shoots_at := 0 # msec
 
 func _ready() -> void:
 	add_to_group(FogOfWar.PICKUPS)
@@ -35,7 +38,15 @@ func _refresh() -> void:
 		_view = weapon_def.view_scene.instantiate()
 		add_child(_view)
 	if label:
-		label.text = "[%s] %s" % [GameSettings.get_action_binding_text("interact"), weapon_def.get_display_name()]
+		label.text = _prompt()
+
+func _prompt() -> String:
+	return "[%s] %s" % [GameSettings.get_action_binding_text("interact"), weapon_def.get_display_name()]
+
+## Host: it was dropped with this much ammo and `wait` msec until its next shot.
+func keep_state(ammo: int, wait: int) -> void:
+	_ammo = ammo
+	_shoots_at = Time.get_ticks_msec() + wait
 
 func _process(_delta: float) -> void:
 	if _local_player_inside and not is_instance_valid(_local_player_inside):
@@ -45,12 +56,14 @@ func _process(_delta: float) -> void:
 		return
 	# Only the nearest thing shows its prompt and takes the interact key.
 	var focused := Interactables.focused(self)
+	var holder: WeaponHolder = _local_player_inside.get_weapon_holder()
 	if label:
 		label.visible = focused
+		if focused:
+			label.text = "Already have one" if holder and LoadoutRules.has_only_one(holder.loadout, weapon_def) else _prompt()
 	if not focused or not InputManager.is_interact_pressed():
 		return
-	var holder: WeaponHolder = _local_player_inside.get_weapon_holder()
-	if holder and holder.can_pick_up():
+	if holder and holder.can_pick_up(weapon_def):
 		NetClock.ask_host(self, &"request_pickup")
 
 @rpc("any_peer", "call_local", "reliable")
@@ -62,10 +75,10 @@ func request_pickup() -> void:
 	if player == null or player.global_position.distance_to(global_position) > PICKUP_RANGE:
 		return
 	var holder: WeaponHolder = player.get_weapon_holder()
-	if holder == null or not holder.can_pick_up():
+	if holder == null or not holder.can_pick_up(weapon_def):
 		return
 	_taken = true
-	holder.grant_weapon.rpc_id(sender, weapon_def.id)
+	holder.grant_weapon.rpc_id(sender, weapon_def.id, _ammo, maxi(_shoots_at - Time.get_ticks_msec(), 0))
 	despawn.rpc()
 
 ## Host: gone for everyone after `seconds`, unless someone takes it first.

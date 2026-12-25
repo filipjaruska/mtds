@@ -19,6 +19,7 @@ range_class = "marksman"
 bullet_speed = 5500.0
 mag_size = 5
 reload_time = 3.5
+allow_two = false
 move_speed_mult = 0.5
 slow_duration = 0.6
 fire_sound = ExtResource("snd_1")
