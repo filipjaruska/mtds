@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://src/entities/weapons/defs/shotgun.tres" id="def_shotgun"]
 [ext_resource type="PackedScene" uid="uid://bbekxrqwldbi5" path="res://src/entities/fishing/fishing_spot.tscn" id="fishing_spot"]
 [ext_resource type="PackedScene" uid="uid://g0foa8mk1asp" path="res://src/assets/music/tokyo_ruins/tokyo_ruins_music.tscn" id="music"]
+[ext_resource type="Resource" path="res://src/entities/powerups/defs/sixth_sense.tres" id="card_sense"]
 
 [sub_resource type="Resource" id="Resource_rules"]
 script = ExtResource("4_rules")
@@ -391,7 +392,7 @@ weapon_def = ExtResource("def_shotgun")
 
 [node name="CardsPlatform" parent="CardDrops" unique_id=932105256 instance=ExtResource("11_cards")]
 position = Vector2(2560, 448)
-max_powerups = 2
+max_powerups = 1
 spawn_area_size = Vector2(512, 128)
 
 [node name="CardsApartments" parent="CardDrops" unique_id=250066983 instance=ExtResource("11_cards")]
@@ -424,6 +425,19 @@ position = Vector2(3936, 1920)
 spawn_frequency = 20.0
 max_powerups = 1
 spawn_area_size = Vector2(192, 384)
+
+[node name="CardsConvenience" parent="CardDrops" unique_id=1866425269 instance=ExtResource("11_cards")]
+position = Vector2(3968, 2816)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(256, 64)
+
+[node name="SensePlatform" parent="CardDrops" unique_id=2117909015 instance=ExtResource("11_cards")]
+position = Vector2(2976, 256)
+powerup_def = ExtResource("card_sense")
+spawn_frequency = 30.0
+max_powerups = 1
+spawn_area_size = Vector2(192, 64)
 
 [node name="Links" type="Node2D" parent="." unique_id=711081680]
 

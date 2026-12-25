@@ -86,6 +86,40 @@ func test_things_move_with_their_room() -> void:
 					check(room.cells().has(cell), "%s layout %d: %s is still inside %s" % [path.get_file(), seed_value, node.name, room.name])
 			map.free()
 
+## Every room has one card spot; a second one there only gives Sixth Sense.
+## Rooms with an event have none (their cards come with the event), except
+## Tutankhamun's tomb.
+func test_every_room_without_an_event_has_a_card_spot() -> void:
+	for path in _maps():
+		if not path.begins_with(MAPS_DIR):
+			continue
+		var map: GameMap = load(path).instantiate()
+		var random := {}
+		for spot: PowerupSpawner in map.find_children("*", "PowerupSpawner", true, false):
+			var room: MapRoom = null
+			var tile := Vector2i((map._map_point(spot) / MapRoom.TILE).floor())
+			for candidate in map.map_rooms():
+				if candidate.cells().has(tile - Vector2i((candidate.position / MapRoom.TILE).floor())):
+					room = candidate
+			check(room != null, "%s: %s is in a room" % [path.get_file(), spot.name])
+			if room == null:
+				continue
+			if spot.powerup_def == null:
+				random[room] = random.get(room, 0) + (1 if spot.enabled else 0)
+			else:
+				check_eq(spot.powerup_def.id, &"sixth_sense", "%s: %s" % [path.get_file(), spot.name])
+			check_eq(spot.max_powerups, 1, "%s: one card at a time in %s" % [path.get_file(), spot.name])
+			for x in [-0.5, -0.25, 0.0, 0.25, 0.49]:
+				for y in [-0.5, -0.25, 0.0, 0.25, 0.49]:
+					var at: Vector2 = map._map_point(spot) + spot.spawn_area_size * Vector2(x, y) - room.position
+					var cell := Vector2i((at / MapRoom.TILE).floor())
+					check(room.walls_layer().get_cell_source_id(cell) == -1 and room.cells().has(cell), "%s: no card of %s lands in a wall" % [path.get_file(), spot.name])
+		for room in map.map_rooms():
+			var event := room.gated or not room.find_children("*", "BossLair", true, false).is_empty() \
+				or not room.find_children("*", "RoomGameTable", true, false).is_empty()
+			check_eq(random.get(room, 0), 0 if event and room.name != &"Tomb" else 1, "%s: card spots in %s" % [path.get_file(), room.name])
+		map.free()
+
 ## Outdoors: roads without walls, ground everywhere between, a wall round it all.
 func test_outdoor_maps_are_one_walled_rectangle() -> void:
 	# The setting is for future maps; try it on the template (catacombs tiles:

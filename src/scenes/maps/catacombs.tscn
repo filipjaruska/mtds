@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://dojgqwisc155n" path="res://src/scenes/spawn_point.gd" id="spawn_point"]
 [ext_resource type="PackedScene" uid="uid://ctb86yoa1hmp2" path="res://src/entities/events/tutankhamun/tutankhamun_sarcophagus.tscn" id="tut_coffin"]
 [ext_resource type="Resource" path="res://src/entities/events/tutankhamun/tutankhamun_spec.tres" id="tut_spec"]
+[ext_resource type="Resource" path="res://src/entities/powerups/defs/sixth_sense.tres" id="card_sense"]
 
 [sub_resource type="Resource" id="Resource_xbxl2"]
 script = ExtResource("3_vg5cl")
@@ -454,7 +455,7 @@ spawn_area_size = Vector2(256, 192)
 [node name="CardsGreatHall" parent="CardDrops" unique_id=143063384 instance=ExtResource("9_vg5cl")]
 position = Vector2(1664, 1152)
 spawn_frequency = 12.0
-max_powerups = 2
+max_powerups = 1
 spawn_area_size = Vector2(384, 256)
 
 [node name="CardsCatacomb" parent="CardDrops" unique_id=773542431 instance=ExtResource("9_vg5cl")]
@@ -481,6 +482,43 @@ position = Vector2(448, 2592)
 spawn_frequency = 20.0
 max_powerups = 1
 spawn_area_size = Vector2(384, 128)
+
+[node name="CardsCrypt" parent="CardDrops" unique_id=1816087198 instance=ExtResource("9_vg5cl")]
+position = Vector2(512, 384)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(256, 64)
+
+[node name="CardsGallery" parent="CardDrops" unique_id=642730241 instance=ExtResource("9_vg5cl")]
+position = Vector2(1696, 352)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(256, 64)
+
+[node name="CardsOssuary" parent="CardDrops" unique_id=799878127 instance=ExtResource("9_vg5cl")]
+position = Vector2(384, 1216)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(192, 64)
+
+[node name="CardsVault" parent="CardDrops" unique_id=523729283 instance=ExtResource("9_vg5cl")]
+position = Vector2(1664, 2432)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(192, 64)
+
+[node name="CardsCharnel" parent="CardDrops" unique_id=616455894 instance=ExtResource("9_vg5cl")]
+position = Vector2(4320, 2144)
+spawn_frequency = 20.0
+max_powerups = 1
+spawn_area_size = Vector2(256, 128)
+
+[node name="SenseGreatHall" parent="CardDrops" unique_id=514743897 instance=ExtResource("9_vg5cl")]
+position = Vector2(2048, 1216)
+powerup_def = ExtResource("card_sense")
+spawn_frequency = 30.0
+max_powerups = 1
+spawn_area_size = Vector2(128, 128)
 
 [node name="Links" type="Node2D" parent="." unique_id=1391083009]
 

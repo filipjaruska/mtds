@@ -8,7 +8,9 @@
 script = ExtResource("1_spec")
 scene = ExtResource("2_scene")
 display_name = "Shady Fella"
-first_after_min = 45.0
-first_after_max = 90.0
+first_after_min = 40.0
+first_after_max = 75.0
+every_min = 90.0
+every_max = 140.0
 alternative = ExtResource("3_maid")
 lasts_seconds = 90.0
