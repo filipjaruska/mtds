@@ -11,9 +11,6 @@ const LOBBY_SCENE := "res://src/ui/menus/lobby.tscn"
 const MAPS_DIR := "res://src/scenes/maps/"
 const DEFAULT_PORT := 8080
 const COUNTDOWN_SECONDS := 5.0
-## Headless Godot sleeps 6.9 ms between frames; players' updates are passed
-## on once a frame, so a short sleep gets them to the others sooner.
-const FRAME_SLEEP_USEC := 1000
 
 var port := DEFAULT_PORT
 var autostart := true
@@ -55,7 +52,9 @@ static func map_path(name: String) -> String:
 	return MAPS_DIR + file if ResourceLoader.exists(MAPS_DIR + file) else ""
 
 func _ready() -> void:
-	OS.low_processor_usage_mode_sleep_usec = FRAME_SLEEP_USEC
+	# Keep Godot's own headless pace (~144 frames/s). Its NPCs and events are
+	# sent to everyone once a frame: at 1000/s five players overloaded the
+	# server and it lost them all.
 	var options := parse_args(OS.get_cmdline_user_args())
 	port = options.port
 	autostart = options.autostart

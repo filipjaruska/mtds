@@ -127,6 +127,14 @@ func _scope_rpcs(node: Node) -> void:
 	scope.add_visibility_filter(_receives_updates)
 	node.add_child(scope, false, Node.INTERNAL_MODE_BACK)
 
+## Host: the other players in this match, for RPCs sent one by one.
+func peers_in_match() -> Array[int]:
+	var out: Array[int] = []
+	for peer in multiplayer.get_peers():
+		if _receives_updates(peer):
+			out.append(peer)
+	return out
+
 ## The host and players in this match. Not late joiners (they have no map yet).
 func _receives_updates(peer: int) -> bool:
 	return peer == 1 or has_node(str(peer))

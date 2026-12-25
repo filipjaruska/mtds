@@ -283,7 +283,7 @@ func _resolve_rail(item: Dictionary) -> void:
 			var stopper := instance_from_id(stopper_id) as RiotShield
 			if stopper:
 				stopper.take_hit(damage))
-	for peer in multiplayer.get_peers():
+	for peer in _peers_in_match():
 		if peer != shooter_id:
 			_show_rail.rpc_id(peer, origin, hit.end, hit.impact, a.beam_speed)
 	if shooter_id != multiplayer.get_unique_id():
@@ -392,7 +392,7 @@ func _shoot(origin: Vector2, rotations: PackedFloat32Array, def: WeaponDef, stat
 			_flights.append({"start": start, "dir": dir, "speed": speed, "shooter": shooter, "seen": seen,
 				"travelled": 0.0, "elapsed": 0.0, "events": events})
 
-	for peer in multiplayer.get_peers():
+	for peer in _peers_in_match():
 		if peer != shooter_id:
 			_show_tracers.rpc_id(peer, origin, ends, impacts, def.id, shooter_id, shot)
 	if shooter_id != multiplayer.get_unique_id():
@@ -647,6 +647,11 @@ func _exclude_for(shooter: Node) -> Array[RID]:
 		if shield:
 			exclude.append(shield.get_rid())
 	return exclude
+
+## Someone waiting in the lobby has no map to show shots on.
+func _peers_in_match() -> Array:
+	var map := get_parent() as GameMap
+	return map.peers_in_match() if map else Array(multiplayer.get_peers())
 
 func _find_player(peer_id: int) -> Node2D:
 	return get_parent().get_node_or_null(str(peer_id)) as Node2D
