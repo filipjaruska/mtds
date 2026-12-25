@@ -43,6 +43,15 @@ func test_staff_costs_health_not_ammo() -> void:
 	result = WeaponRules.fire(result.state, stats, 1000 + WeaponRules.interval_msec(stats.fire_rate), rng)
 	check_eq(result.shots.size(), 1, "and again: it never runs dry")
 
+func test_boss_weapons_are_worth_taking() -> void:
+	var staff := WeaponDefs.get_def(&"pharaoh_staff")
+	check(staff.burn_damage_per_second * staff.burn_seconds >= 40.0, "the burn alone does 40")
+	check(staff.health_cost <= 2.0, "for 2 health a shot")
+	var boss := (load("res://src/entities/events/tutankhamun/tutankhamun.tscn") as PackedScene).instantiate()
+	check_eq(boss.burn_damage_per_second * boss.burn_seconds, 15.0, "Tutankhamun himself burns as before")
+	boss.free()
+	check_eq(WeaponRules.new_state(WeaponDefs.get_def(&"katana")).ammo, 3, "the katana cuts three times")
+
 func test_fire_ignores_armor() -> void:
 	check_eq(DamageRules.final_damage(10.0, 1.0, 0.3), 10.0, "full damage through armor")
 	check(not WeaponDefs.get_def(&"pharaoh_staff").one_location, "not tied to a weapon spot")

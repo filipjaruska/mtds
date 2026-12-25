@@ -35,6 +35,10 @@ const FALLBACK_LAIR_SIZE := Vector2(640, 640)
 @export_group("Weapon and drops")
 ## WeaponDef id. Empty = his own blade (below).
 @export var weapon: StringName = &"pharaoh_staff"
+## If that weapon burns: how much his own shots burn (a player's burn as the weapon says),
+@export_range(0.0, 100.0, 0.5, "suffix:HP/s") var burn_damage_per_second: float = 5.0
+## for this long.
+@export_range(0.0, 10.0, 0.5, "suffix:s") var burn_seconds: float = 3.0
 ## Blade damage,
 @export_range(1.0, 500.0, 1.0) var blade_damage: float = 22.0
 ## reach,
@@ -231,7 +235,9 @@ func _fire(point: Vector2) -> void:
 		return
 	var aim := (point - body.global_position).angle() + deg_to_rad(rng.randf_range(-3.0, 3.0))
 	var origin := body.global_position + Vector2.RIGHT.rotated(aim) * 44.0
-	combat.npc_fire(origin, PackedFloat32Array([aim]), weapon, [body.get_rid()], body.global_position)
+	var def := WeaponDefs.get_def(weapon)
+	var burn := {"burn_damage_per_second": burn_damage_per_second, "burn_seconds": burn_seconds} if def and def.burn_seconds > 0.0 else {}
+	combat.npc_fire(origin, PackedFloat32Array([aim]), weapon, [body.get_rid()], body.global_position, burn)
 
 func _player(peer: int) -> Node2D:
 	return map.get_node_or_null(str(peer)) as Node2D if peer > 0 else null

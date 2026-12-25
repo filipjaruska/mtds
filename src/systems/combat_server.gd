@@ -475,15 +475,19 @@ func npc_swing(attacker: Node2D, target: Node2D, damage: float, reach: float, ar
 		blocked.collider.take_hit(damage)
 		_show_slash_hit.rpc(blocked.position, dir, BulletFx.Impact.SHIELD)
 
-## Host: NPC gunfire. `exclude`: the NPC's own body.
-func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, exclude: Array[RID], from: Vector2 = Vector2.INF) -> void:
+## Host: NPC gunfire. `exclude`: the NPC's own body. `changes`: stats that
+## differ from the weapon's (see WeaponRules.effective_stats).
+func npc_fire(origin: Vector2, rotations: PackedFloat32Array, def_id: StringName, exclude: Array[RID], from: Vector2 = Vector2.INF,
+		changes: Dictionary = {}) -> void:
 	var def := WeaponDefs.get_def(def_id)
 	if not multiplayer.is_server() or def == null:
 		return
 	var space := get_viewport().world_2d.direct_space_state
 	_play_npc_shot.rpc(origin, def_id)
 	_npc_shots += 1
-	_shoot(origin, rotations, def, WeaponRules.effective_stats(def), exclude, space, 0, from, _npc_shots)
+	var stats := WeaponRules.effective_stats(def)
+	stats.merge(changes, true)
+	_shoot(origin, rotations, def, stats, exclude, space, 0, from, _npc_shots)
 
 ## Every peer: NPC shot sound (player shots play theirs in WeaponHolder).
 @rpc("authority", "call_local", "unreliable")
